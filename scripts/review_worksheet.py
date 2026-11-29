@@ -6,12 +6,20 @@ import json
 from pathlib import Path
 import re
 
-from check_broader_coverage import save_json
-from discover_tickers import discover
-from prepare_snapshot import listing_key, prepare_snapshot
-from screen_etfs import (
-    FEE_METRICS, Filters, assess, bond_evidence, date_problem, fee_evidence, observation_date,
-)
+if __package__:
+    from .check_broader_coverage import save_json
+    from .discover_tickers import discover
+    from .prepare_snapshot import listing_key, prepare_snapshot
+    from .screen_etfs import (
+        FEE_METRICS, Filters, assess, bond_evidence, date_problem, fee_evidence, observation_date,
+    )
+else:  # Keep direct Python script callers working.
+    from check_broader_coverage import save_json
+    from discover_tickers import discover
+    from prepare_snapshot import listing_key, prepare_snapshot
+    from screen_etfs import (
+        FEE_METRICS, Filters, assess, bond_evidence, date_problem, fee_evidence, observation_date,
+    )
 
 
 def read_json(path):
@@ -123,8 +131,15 @@ def check_worksheet(worksheet, filters):
     return reviewed
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(
+        prog=prog, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Issuer source selection and review are manual; edit worksheet.json between init and export.
+Outputs: init writes a blank worksheet; export checks evidence and writes reviewed JSON.
+Examples:
+  {prog} init cohort.json --output worksheet.json
+  {prog} export worksheet.json --as-of 2026-11-20 --output reviewed.json""".format(prog=prog or "python scripts/review_worksheet.py"),
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     generate = commands.add_parser("init", help="Create a worksheet with blank issuer reviews")
     generate.add_argument("request", type=Path, help="Pinned ticker list or discovery cohort JSON")
@@ -135,7 +150,7 @@ def main():
     export.add_argument("worksheet", type=Path)
     export.add_argument("--as-of", type=date.fromisoformat, required=True)
     export.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.command == "init":
         if bool(args.directory) != bool(args.source_metadata):

@@ -6,8 +6,51 @@ Early phases use Python scripts and local JSON/Markdown files. No GUI, Docker, a
 
 ## Local workflow
 
-Install the locked Python environment with
-`uv sync --locked --dev --python 3.14.0`. Use the scripts in order.
+Install the locked Python environment and `etf-expert` command with
+`uv sync --locked --dev --python 3.14.0`. Run it from this checkout with
+`uv run --offline --no-sync etf-expert --help`, or activate `.venv` and run
+`etf-expert` directly. Python 3.12 or later is supported; CI uses 3.14.0.
+Installation needs access to the locked dependencies and the setuptools
+build backend. Offline operation afterward uses saved local evidence.
+
+The command also installs with `pip install .` in an existing Python
+environment, or from a wheel produced by `uv build`. The wheel includes
+the diagnostic universe used by discovery exclusions; raw provider responses
+and issuer reviews are kept separately in local run folders.
+
+Run `etf-expert COMMAND --help` for required inputs, outputs and examples.
+
+| Command | Inputs | Outputs |
+| --- | --- | --- |
+| `discover` | Run folder; `--fetch nasdaq xetra` for collection, omit for replay | Saved responses, `collection.json`, pinned `pilot-universe.json`, `coverage.json` |
+| `discover-tickers` | Pinned ticker JSON, saved Nasdaq directory, collection metadata | Cohort JSON with every request and its resolution |
+| `review init` / `review export` | Cohort or ticker list / manually edited worksheet and evidence date | Blank worksheet / checked issuer-review JSON |
+| `prepare-snapshot` | Cohort (or worksheet) and reviewed issuer JSON | Snapshot JSON retaining missing reviews and attempts |
+| `screen` | Snapshot and `--as-of` date; optional filters | Markdown on stdout or at `--output` |
+| `allocate` | Snapshot and profile JSON | Portfolio JSON on stdout or at `--output`, including blockers |
+
+```powershell
+$run = "data/runs/my-research"
+uv run --offline --no-sync etf-expert discover "$run" --fetch nasdaq xetra --per-group 10
+uv run --offline --no-sync etf-expert review init "$run/pilot-universe.json" --output "$run/worksheet.json"
+# Manually enter dated, source-backed issuer claims in worksheet.json.
+uv run --offline --no-sync etf-expert review export "$run/worksheet.json" --as-of 2026-11-20 --output "$run/reviewed.json"
+uv run --offline --no-sync etf-expert prepare-snapshot "$run/worksheet.json" "$run/reviewed.json" --output "$run/snapshot.json"
+uv run --offline --no-sync etf-expert screen "$run/snapshot.json" --as-of 2026-11-20 --output "$run/comparison.md"
+uv run --offline --no-sync etf-expert allocate "$run/snapshot.json" "$run/profile.json" --output "$run/portfolio.json"
+```
+
+Use your evidence date and create your own [allocation profile](docs/portfolio-rules.md).
+The `--offline` option controls uv's package access; `discover --fetch` still
+explicitly requests network collection. Omit `--fetch` to replay discovery.
+Discovery is research scope, not portfolio eligibility. Issuer review remains
+manual. Allocation returns status **1** when infeasible and still writes its
+full report and blockers when `--output` is supplied; invalid input returns **2**.
+All existing `python scripts/...` commands below remain supported and use
+the same handlers. The [unified CLI replay](docs/unified-cli-2026-11-29.md)
+records offline acceptance against the saved pilot.
+
+The original script workflow is:
 
 1. Run `scripts/check_broader_coverage.py` with a new local run folder,
    `--fetch nasdaq xetra --per-group 10`, and an optional timeout. The

@@ -6,8 +6,12 @@ import json
 from pathlib import Path
 import re
 
-from broader_snapshot import parse_nasdaq
-from check_broader_coverage import save_json
+if __package__:
+    from .broader_snapshot import parse_nasdaq
+    from .check_broader_coverage import save_json
+else:  # Keep direct Python script callers working.
+    from broader_snapshot import parse_nasdaq
+    from check_broader_coverage import save_json
 
 
 def discover(request, raw, source):
@@ -40,13 +44,17 @@ def discover(request, raw, source):
         **source, "source_date": source_date, "sha256": digest}}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("request", type=Path)
-    parser.add_argument("directory", type=Path)
-    parser.add_argument("source_metadata", type=Path)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(
+        prog=prog, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Output: cohort JSON with every requested ticker, resolution results and directory metadata.
+Example: {prog} tickers.json nasdaq.raw venue-source.json --output cohort.json""".format(prog=prog or "python scripts/discover_tickers.py"),
+    )
+    parser.add_argument("request", type=Path, help="Pinned JSON with a tickers array")
+    parser.add_argument("directory", type=Path, help="Saved Nasdaq Trader directory bytes")
+    parser.add_argument("source_metadata", type=Path, help="Directory collection JSON with source URL, date and optional hash")
+    parser.add_argument("--output", type=Path, required=True, help="Save cohort JSON, including unresolved requests and source metadata")
+    args = parser.parse_args(argv)
     outputs = {args.output.resolve(), args.output.with_suffix(".tmp").resolve()}
     if outputs & {p.resolve() for p in (args.request, args.directory, args.source_metadata)}:
         parser.error("Output must differ from inputs")

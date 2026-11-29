@@ -391,9 +391,13 @@ def number_arg(value):
     return amount
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("snapshot", type=Path, help="Saved full-cohort manual-coverage.json")
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(
+        prog=prog, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Output: source-linked Markdown (stdout unless --output is supplied).
+Example: {prog} snapshot.json --as-of 2026-11-20 --fee-cap ter=25 --output comparison.md""".format(prog=prog or "python scripts/screen_etfs.py"),
+    )
+    parser.add_argument("snapshot", type=Path, help="Saved issuer-reviewed snapshot JSON (records array)")
     parser.add_argument("--as-of", required=True, help="Comparison date, YYYY-MM-DD")
     parser.add_argument("--max-age-days", type=int, default=180)
     parser.add_argument("--market", choices=("US", "EU"))
@@ -405,7 +409,7 @@ def main():
     parser.add_argument("--max-below-ig", type=number_arg, help="Maximum below-investment-grade weight in percent for bonds")
     parser.add_argument("--hedged-to", help="Require a dated bond hedge target in this currency, or 'unhedged'")
     parser.add_argument("--output", type=Path, help="Save Markdown to this path. Default prints the report.")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.output and args.output.resolve() == args.snapshot.resolve():
         parser.error("Choose a report path distinct from the input snapshot")
     as_of = observation_date(args.as_of)

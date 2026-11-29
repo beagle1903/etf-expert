@@ -302,7 +302,7 @@ wheels = [
 [[package]]
 name = "etf-expert"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "pypdfium2" },
     { name = "yfinance" },
