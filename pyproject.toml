@@ -8,5 +8,19 @@ dependencies = [
     "yfinance>=0.2.66,<1",
 ]
 
+[build-system]
+requires = ["setuptools>=77,<81"]
+build-backend = "setuptools.build_meta"
+
+[project.scripts]
+etf-expert = "etf_expert.cli:main"
+
+[tool.setuptools]
+packages = ["etf_expert", "etf_expert.data"]
+package-dir = {etf_expert = "scripts", "etf_expert.data" = "data"}
+
+[tool.setuptools.package-data]
+"etf_expert.data" = ["universe.json"]
+
 [dependency-groups]
 dev = ["pytest>=8,<10"]

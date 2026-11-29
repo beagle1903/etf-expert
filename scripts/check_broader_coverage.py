@@ -10,7 +10,10 @@ from time import monotonic
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from broader_snapshot import GROUPS, PARSERS, parse_issuer_us, research, select_candidates
+if __package__:
+    from .broader_snapshot import GROUPS, PARSERS, parse_issuer_us, research, select_candidates
+else:  # Keep direct Python script callers working.
+    from broader_snapshot import GROUPS, PARSERS, parse_issuer_us, research, select_candidates
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,7 +101,12 @@ def build_report(folder, attempts, per_group):
     else:
         per_group = per_group or 10
         venues = parsed.get("nasdaq", []) + parsed.get("xetra", [])
-        baseline = {row["symbol"] for row in read_json(ROOT / "data/universe.json")}
+        if __package__:
+            from importlib.resources import files
+            baseline_rows = json.loads(files(f"{__package__}.data").joinpath("universe.json").read_text(encoding="utf-8"))
+        else:
+            baseline_rows = read_json(ROOT / "data/universe.json")
+        baseline = {row["symbol"] for row in baseline_rows}
         listings, groups, excluded = select_candidates(venues, baseline, per_group)
         universe = {
             "per_group": per_group, "groups": groups, "exclusions": excluded, "listings": listings,
@@ -142,15 +150,20 @@ def build_report(folder, attempts, per_group):
     return report
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(
+        prog=prog, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Outputs: raw responses, collection.json, pilot-universe.json and coverage.json in the run directory.
+Omit --fetch for offline replay; issuer review remains a separate manual step.
+Example: {prog} data/runs/my-research --fetch nasdaq xetra --per-group 10""".format(prog=prog or "python scripts/check_broader_coverage.py"),
+    )
     parser.add_argument("snapshot", type=Path, help="Local directory for raw inputs and results")
     parser.add_argument("--fetch", nargs="+", choices=SOURCES, help="Fetch named inputs; omit for offline replay")
     parser.add_argument("--refresh", action="store_true", help="Fetch even when a successful response is cached")
     parser.add_argument("--timeout", type=float, default=15)
     parser.add_argument("--per-group", type=int, help="Set the per-market/strategy quota for a new pilot (default 10)")
     parser.add_argument("--user-agent", default="ETF Expert research (https://github.com/beagle1903/etf-expert)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if (args.per_group is not None and args.per_group < 1) or args.timeout <= 0:
         parser.error("Quota and timeout must be positive")
     path = args.snapshot / "collection.json"

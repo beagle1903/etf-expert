@@ -1,0 +1,45 @@
+"""One entry point for the existing local JSON research workflow."""
+
+import argparse
+from importlib import import_module
+
+
+COMMANDS = {
+    "discover": ("check_broader_coverage", "Discover a pinned US/Xetra cohort; save raw inputs, collection.json, pilot-universe.json and coverage.json"),
+    "discover-tickers": ("discover_tickers", "Resolve pinned US tickers against a saved directory; save cohort JSON"),
+    "review": ("review_worksheet", "Initialize or export a worksheet; issuer fact review remains manual"),
+    "prepare-snapshot": ("prepare_snapshot", "Assemble cohort and explicitly reviewed issuer JSON into snapshot JSON"),
+    "screen": ("screen_etfs", "Screen a saved snapshot; print or save a Markdown report"),
+    "allocate": ("build_portfolio", "Allocate from snapshot and profile JSON; save all decisions and blockers (exit 1 if infeasible)"),
+}
+
+EXAMPLES = """Local workflow (paths are examples; supply your own evidence and profile):
+  etf-expert discover data/runs/my-research --fetch nasdaq xetra --per-group 10
+  etf-expert discover data/runs/my-research
+  etf-expert discover-tickers tickers.json nasdaq.raw venue-source.json --output cohort.json
+  etf-expert review init cohort.json --output worksheet.json
+  # Manually enter dated, source-backed issuer claims in worksheet.json.
+  etf-expert review export worksheet.json --as-of 2026-11-20 --output reviewed.json
+  etf-expert prepare-snapshot worksheet.json reviewed.json --output snapshot.json
+  etf-expert screen snapshot.json --as-of 2026-11-20 --output comparison.md
+  etf-expert allocate snapshot.json profile.json --output portfolio.json
+
+Issuer review is explicit. Discovery never establishes portfolio eligibility.
+Missing evidence, errors, dates and exclusions stay in the local handoffs.
+Run etf-expert COMMAND --help for required inputs and output options.
+"""
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="etf-expert", description=__doc__, epilog=EXAMPLES,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name, (_, description) in COMMANDS.items():
+        # Let each existing handler own its arguments, validation and --help.
+        commands.add_parser(name, help=description, add_help=False)
+    args, remaining = parser.parse_known_args(argv)
+    module_name = COMMANDS[args.command][0]
+    handler = import_module(f".{module_name}", __package__)
+    return handler.main(remaining, prog=f"{parser.prog} {args.command}")

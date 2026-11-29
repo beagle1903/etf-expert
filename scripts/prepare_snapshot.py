@@ -4,8 +4,12 @@ import argparse
 import json
 from pathlib import Path
 
-from check_broader_coverage import save_json
-from screen_etfs import FEE_METRICS, conflict, decimal, source_url
+if __package__:
+    from .check_broader_coverage import save_json
+    from .screen_etfs import FEE_METRICS, conflict, decimal, source_url
+else:  # Keep direct Python script callers working.
+    from check_broader_coverage import save_json
+    from screen_etfs import FEE_METRICS, conflict, decimal, source_url
 
 
 def listing_key(listing):
@@ -57,12 +61,17 @@ def prepare_snapshot(cohort, reviewed):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(
+        prog=prog, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Output: snapshot JSON retaining every pinned member, missing reviews and source attempts.
+Issuer claims must be reviewed explicitly before assembly.
+Example: {prog} cohort.json reviewed.json --output snapshot.json""".format(prog=prog or "python scripts/prepare_snapshot.py"),
+    )
     parser.add_argument("cohort", type=Path, help="Pinned pilot-universe.json from discovery")
     parser.add_argument("reviewed", type=Path, help="JSON with the manually verified records and source attempts")
     parser.add_argument("--output", type=Path, required=True, help="Path for the assembled JSON snapshot")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     outputs = {args.output.resolve(), args.output.with_suffix(".tmp").resolve()}
     if outputs & {args.cohort.resolve(), args.reviewed.resolve()}:
         parser.error("Choose an output path distinct from both inputs")

@@ -8,7 +8,10 @@ import json
 from pathlib import Path
 import re
 
-from screen_etfs import FEE_METRICS, Filters, assess, compare, decimal, fee_evidence, observation_date, source_url
+if __package__:
+    from .screen_etfs import FEE_METRICS, Filters, assess, compare, decimal, fee_evidence, observation_date, source_url
+else:  # Keep direct Python script callers working.
+    from screen_etfs import FEE_METRICS, Filters, assess, compare, decimal, fee_evidence, observation_date, source_url
 
 
 BPS = 10_000
@@ -257,12 +260,17 @@ def build(records, profile):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("snapshot", type=Path, help="Saved issuer-reviewed manual-coverage.json")
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(
+        prog=prog, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Output: portfolio JSON, including every candidate decision and blocker.
+Exit status: 0 allocated; 1 infeasible (report still saved); 2 invalid input.
+Example: {prog} snapshot.json profile.json --output portfolio.json""".format(prog=prog or "python scripts/build_portfolio.py"),
+    )
+    parser.add_argument("snapshot", type=Path, help="Saved issuer-reviewed snapshot JSON (records array)")
     parser.add_argument("profile", type=Path, help="Illustrative portfolio profile JSON")
-    parser.add_argument("--output", type=Path, help="Save full JSON report, including all candidate reasons")
-    args = parser.parse_args()
+    parser.add_argument("--output", type=Path, help="Save full JSON report, including all candidate reasons and infeasibility blockers; otherwise print JSON")
+    args = parser.parse_args(argv)
     if args.output and args.output.resolve() in {args.snapshot.resolve(), args.profile.resolve()}:
         parser.error("Choose an output path apart from the inputs")
     try:
