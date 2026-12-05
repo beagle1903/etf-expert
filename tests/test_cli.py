@@ -28,7 +28,7 @@ def write(path, data):
     return path
 
 
-@pytest.mark.parametrize("command", [None, "discover", "discover-tickers", "review", "prepare-snapshot", "screen", "refresh", "allocate"])
+@pytest.mark.parametrize("command", [None, "discover", "discover-tickers", "review", "prepare-snapshot", "screen", "refresh", "allocate", "compare"])
 def test_installed_help(tmp_path, command):
     args = [command, "--help"] if command else ["--help"]
     help_text = invoke(tmp_path, *args).stdout

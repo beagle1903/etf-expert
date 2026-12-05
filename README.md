@@ -324,3 +324,32 @@ uv run --offline --no-sync pytest
 ```
 
 See the [bounded issuer collection pilot](docs/issuer-registry.md) for candidate PDF retrieval, offline hash checks and manual review.
+
+## Compare two saved runs
+
+Supply each side in the order **snapshot JSON, allocation report JSON, profile JSON**.
+Use the complete report from `allocate`, including an infeasible result if applicable.
+The saved candidate decisions provide screening results. No standalone screen
+Markdown, network request or rerun of current selection rules is involved.
+
+```powershell
+etf-expert compare --before old/snapshot.json old/portfolio.json old/profile.json --after new/snapshot.json new/portfolio.json new/profile.json --output changes.md
+```
+
+Choose a new output file. Each supplied profile must match its report. The
+snapshot and report must cover the same market/venue/symbol keys on each
+side. Duplicate keys and inconsistent position membership are rejected.
+An absent venue uses the existing empty venue key. Matching keys cannot
+prove file provenance, so keep each run's inputs together.
+
+Read context first. The dates are the profiles' as_of values. The default
+max_age_days is 180. Profile and cohort changes can affect decisions even
+with identical evidence. The report shows saved reasons, blockers, eligibility,
+weights and cash alongside field changes. An identifier link is distinct from
+an exposure-label match. No causal or performance attribution is attempted.
+
+Changes read from left to right. `<missing>`, JSON null and numeric zero
+are distinct. Listings and positions are matched by key regardless of row
+order. Other arrays (including fees and collection attempts) compare by
+index, so reordering them may produce differences. Snapshot metadata is
+reported separately from listing evidence.

@@ -5,6 +5,7 @@ from importlib import import_module
 
 
 COMMANDS = {
+    "compare": ("compare_runs", "Compare two saved runs and their allocation decisions"),
     "collect-issuers": ("issuer_registry", "Collect bounded candidate PDFs or audit saved response hashes"),
     "discover": ("check_broader_coverage", "Discover a pinned US/Xetra cohort; save raw inputs, collection.json, pilot-universe.json and coverage.json"),
     "discover-tickers": ("discover_tickers", "Resolve pinned US tickers against a saved directory; save cohort JSON"),
