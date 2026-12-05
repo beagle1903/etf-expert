@@ -62,8 +62,15 @@ def collect(source, folder, index):
         if isinstance(exc, HTTPError):
             result["status"] = exc.code
             name = f"{source['symbol']}-{index}-error.html"
-            (folder / name).write_bytes(exc.read())
-            result["raw_file"] = name
+            result["final_url"] = exc.url
+            try:
+                with exc:
+                    data = exc.read(25_000_001)
+                (folder / name).write_bytes(data)
+                result.update(raw_file=name, sha256=hashlib.sha256(data).hexdigest(),
+                              bytes=len(data), truncated=len(data) > 25_000_000)
+            except Exception as read_error:
+                result["body_error"] = str(read_error)
         result["error"] = f"{type(exc).__name__}: {exc}"
     result["elapsed_seconds"] = round(time.monotonic() - started, 3)
     result["completed_at_utc"] = now()

@@ -1,0 +1,9 @@
+{
+  "requests": ["SXR8.DE", "EUNA", "VAGF.DE", "VUAA"],
+  "source": "docs/cross-venue-coverage-2026-11-22.md (listing and ISIN), data/issuer_sources.json (factsheet routes and symbols)",
+  "candidates": [
+    {"isin":"IE00B5BMR087", "aliases":["SXR8", "SXR8.DE"], "manifest_symbol":"SXR8.DE"},
+    {"isin":"IE00BDBRDM35", "aliases":["EUNA", "EUNA.DE", "AGGH"], "manifest_symbol":"EUNA.DE"},
+    {"isin":"IE00BG47KH54", "aliases":["VAGF", "VAGF.DE"], "manifest_symbol":"VAGF.DE"}
+  ]
+}

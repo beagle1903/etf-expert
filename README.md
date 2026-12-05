@@ -322,3 +322,5 @@ locally with Python 3.14.0 selected:
 uv sync --locked --dev --python 3.14.0
 uv run --offline --no-sync pytest
 ```
+
+See the [bounded issuer collection pilot](docs/issuer-registry.md) for candidate PDF retrieval, offline hash checks and manual review.
