@@ -5,7 +5,8 @@ A, B, C = "US0378331005", "US5949181045", "US02079K3059"
 
 def sample(*items, date=DATE, full=True):
     return assess([{"ISIN": code, "Type": "EQUITY", "Asset Class": "Equity",
-                    "Market Weight": str(weight)} for code, weight in items], date, full)
+                    "Market Weight": str(weight)} for code, weight in items], date, full,
+                  weight_bases=["% of NAV"])
 
 
 def test_duplicate_aggregation_and_disjoint():
@@ -28,6 +29,14 @@ def test_export_and_cash():
     raw = b'iShares Core S&P 500 ETF\nFund Holdings as of,"Nov 30, 2026"\n'
     raw += b'Ticker,Type,Asset Class,ISIN,Market Weight\nA,EQUITY,Equity,US0378331005,99.7\n'
     raw += b'USD,CASH,Cash,,0.3\n\nThe content contained herein\n'
+    basis = b"Market Weight Basis,% of NAV\n"
+    for declaration in (b"", b"Market Weight Basis,% of assets\n",
+                        basis + b"Market Weight Basis,% of assets\n"):
+        excluded = parse(raw.replace(b"Ticker,", declaration + b"Ticker,"), "IVV", True)
+        assert excluded["errors"] == ["unverified Market Weight NAV percentage basis"]
+        assert excluded["disclosed"] == 100
+        assert overlap(excluded, excluded) is None
+    raw = raw.replace(b"Ticker,", basis + b"Ticker,")
     a = parse(raw, "IVV", True)
     assert str(overlap(a, a)) == "99.7"
     assert parse(raw.replace(b"CASH,Cash", b"INDEX,Futures"), "IVV", True)["errors"]

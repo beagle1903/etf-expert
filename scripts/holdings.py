@@ -55,8 +55,10 @@ def valid_isin(code):
                for i, c in enumerate(reversed(digits))) % 10 == 0
 
 
-def assess(rows, date, full):
+def assess(rows, date, full, *, weight_bases=()):
     errors = set()
+    if tuple(weight_bases) != ("% of NAV",):
+        errors.add("unverified Market Weight NAV percentage basis")
     if date != DATE:
         errors.add("date mismatch")
     if not full:
@@ -92,7 +94,8 @@ def assess(rows, date, full):
     resolved = sum(positions.values())
     if any(x is None or abs(x - 100) > Decimal("0.5") for x in (resolved, total)):
         errors.add("insufficient or inconsistent coverage")
-    return dict(date=date, full_export=full, groups=groups, disclosed=total,
+    return dict(date=date, full_export=full, weight_bases=weight_bases,
+                groups=groups, disclosed=total,
                 unresolved=unresolved, duplicate_rows=duplicates, resolved=resolved,
                 positions=positions, errors=sorted(errors))
 
@@ -108,7 +111,11 @@ def parse(raw, ticker, dated):
     if label != "Fund Holdings as of":
         raise ValueError("missing holdings date")
     date = datetime.strptime(stamp, "%b %d, %Y").strftime("%Y%m%d")
+    weight_bases = []
     for header in reader:
+        if header and header[0] == "Market Weight Basis":
+            weight_bases.append(header[1] if len(header) == 2 else None)
+            continue
         if header and header[0] == "Ticker":
             break
         if header and header[0] not in {"Inception Date", "Shares Outstanding", "Stock", "Bond", "Cash", "Other", ""}:
@@ -124,7 +131,7 @@ def parse(raw, ticker, dated):
         rows.append(dict(zip(header, row, strict=True)))
     footer = next(reader, [""])
     full = bool(footer and footer[0].startswith("The content contained herein"))
-    result = assess(rows, date, full)
+    result = assess(rows, date, full, weight_bases=weight_bases)
     if not dated:
         result["errors"].append("diagnostic only")
     return result
