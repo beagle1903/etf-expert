@@ -1,4 +1,4 @@
-from scripts.holdings import DATE, FUNDS, assess, overlap, parse, report
+from etf_expert.holdings import DATE, FUNDS, assess, overlap, parse, report
 
 A, B, C = "US0378331005", "US5949181045", "US02079K3059"
 
