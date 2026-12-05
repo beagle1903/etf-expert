@@ -170,4 +170,3 @@ if __name__ == "__main__":
     elif action != "replay":
         sys.exit("Usage: python scripts/holdings.py collect|replay DIRECTORY")
     (root / "results.json").write_text(json.dumps(report(root), indent=2, default=str))
-
