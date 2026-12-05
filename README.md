@@ -26,6 +26,7 @@ Run `etf-expert COMMAND --help` for required inputs, outputs and examples.
 | `discover-tickers` | Pinned ticker JSON, saved Nasdaq directory, collection metadata | Cohort JSON with every request and its resolution |
 | `review init` / `review export` | Cohort or ticker list / manually edited worksheet and evidence date | Blank worksheet / checked issuer-review JSON |
 | `prepare-snapshot` | Cohort (or worksheet) and reviewed issuer JSON | Snapshot JSON retaining missing reviews and attempts |
+| `refresh report` / `refresh apply` | Saved snapshot, explicit date and maximum age / original snapshot and manually edited subset worksheet | Full-cohort refresh report and blank targeted worksheet / new complete snapshot with review history |
 | `screen` | Snapshot and `--as-of` date; optional filters | Markdown on stdout or at `--output` |
 | `allocate` | Snapshot and profile JSON | Portfolio JSON on stdout or at `--output`, including blockers |
 
@@ -139,6 +140,59 @@ snapshot assembly. Issuer source selection and fact review still require
 manual work. An offline round trip of the saved 65-listing pilot produced
 identical screening and allocation outputs, with 57 comparison-ready,
 18 eligible and three selected. That replay did not measure time savings.
+
+### Evidence freshness and targeted refresh
+
+Run a local diagnostic on a saved snapshot at an explicit comparison date.
+It uses the existing comparison rules and the same inclusive maximum age
+(default 180 calendar days). It performs no collection or automatic approval.
+
+```powershell
+$run = "data/runs/my-research"
+uv run --offline --no-sync etf-expert refresh report "$run/snapshot.json" --as-of 2026-12-05 --max-age-days 180 --output "$run/refresh.json" --worksheet "$run/refresh-worksheet.json"
+# Manually edit review and review_note on explicitly checked rows only.
+uv run --offline --no-sync etf-expert refresh apply "$run/snapshot.json" "$run/refresh-worksheet.json" --output "$run/refreshed-snapshot.json"
+uv run --offline --no-sync etf-expert screen "$run/refreshed-snapshot.json" --as-of 2026-12-05 --output "$run/refreshed-comparison.md"
+```
+
+`refresh.json` has `scope: full_cohort`, one disposition and field diagnostics
+for every original listing, and the complete `prior_snapshot` with claims,
+sources, collection attempts, errors and metadata. `fields` distinguishes
+missing, undated (including invalid dates), stale, future-only and conflicting
+evidence. Every dated observation has its own date state. A future fee claim
+alongside usable historical evidence is explicitly annotated and does not by
+itself require refresh. Older fee observations remain in context; the existing
+latest-on-or-before rule determines usability. Separate fee metrics remain
+separate. Identity, trading currency, exposure, strategy and venue have no age
+gate in the current comparison rules; collection time never becomes an
+observation date. Duration and credit apply to bonds. Supplied bond hedge
+claims are checked as optional evidence; absent hedge claims do not become a
+new baseline requirement. The report is a research diagnostic, not allocation
+eligibility or a change to screening policy.
+
+The worksheet is labelled `scope: affected_listings_subset`. Only listings
+with field problems appear there, with their complete `prior_record` and
+`prior_attempts` as context. Every row starts with `review: null` and
+`review_note: null`; prior facts are never pre-approved. For a row you actually
+review, copy the prior record's issuer fields into `review`, excluding
+`listing` and `review_status`, then enter dated, sourced updates and an explicit
+`review_note`. This is a complete reviewed record, not a partial field patch.
+Keep prior fee claims in `annual_fees` when adding a newer observation. Keep
+`conflicts` and `conflicting_claims`, including alternate sources; this refresh
+operation rejects deleting them and does not resolve conflicts. Changes to
+single-valued fields retain the complete previous record in `refresh_history`.
+Append new collection successes or failures to `attempts`; `prior_attempts`
+is reference context. Leave all untouched reviews at `null`.
+
+`refresh apply` validates the worksheet against the exact original snapshot,
+retains every unaffected or untouched record, replaces only explicitly reviewed
+rows, and appends attempts and review history in a new full-cohort snapshot.
+Do not feed the subset into `prepare-snapshot` as a new universe: that would
+lose unaffected members. Keep the original snapshot and use the refreshed
+complete snapshot for subsequent screening or allocation. Output paths must
+be new and distinct from inputs and each other. An empty affected subset is
+valid and applies without changing records. The direct script equivalent is
+`python scripts/refresh_evidence.py report ...` or `apply ...`.
 
 ## First milestone: data feasibility
 
