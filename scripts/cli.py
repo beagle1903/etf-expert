@@ -9,6 +9,7 @@ COMMANDS = {
     "discover-tickers": ("discover_tickers", "Resolve pinned US tickers against a saved directory; save cohort JSON"),
     "review": ("review_worksheet", "Initialize or export a worksheet; issuer fact review remains manual"),
     "prepare-snapshot": ("prepare_snapshot", "Assemble cohort and explicitly reviewed issuer JSON into snapshot JSON"),
+    "refresh": ("refresh_evidence", "Report evidence freshness and prepare/apply a targeted review worksheet"),
     "screen": ("screen_etfs", "Screen a saved snapshot; print or save a Markdown report"),
     "allocate": ("build_portfolio", "Allocate from snapshot and profile JSON; save all decisions and blockers (exit 1 if infeasible)"),
 }
@@ -22,6 +23,7 @@ EXAMPLES = """Local workflow (paths are examples; supply your own evidence and p
   etf-expert review export worksheet.json --as-of 2026-11-20 --output reviewed.json
   etf-expert prepare-snapshot worksheet.json reviewed.json --output snapshot.json
   etf-expert screen snapshot.json --as-of 2026-11-20 --output comparison.md
+  etf-expert refresh report snapshot.json --as-of 2026-12-05 --output refresh.json --worksheet refresh-worksheet.json
   etf-expert allocate snapshot.json profile.json --output portfolio.json
 
 Issuer review is explicit. Discovery never establishes portfolio eligibility.
