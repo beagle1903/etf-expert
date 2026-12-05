@@ -63,7 +63,7 @@ YAHOO_FIELDS = {
     "exposure": {"benchmark": "benchmark", "category": "category"},
 }
 FEE_METRICS = {
-    "ongoing charges figure": "ocf",
+    "ongoing charges figure": "ongoing_charges_figure",
     "total expense ratio": "ter",
     "gross expense ratio": "gross_expense_ratio",
     "expense ratio": "expense_ratio",

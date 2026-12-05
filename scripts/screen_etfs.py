@@ -14,7 +14,7 @@ from urllib.parse import quote, urlsplit
 
 FEE_METRICS = (
     "expense_ratio", "gross_expense_ratio", "net_expense_ratio",
-    "total_annual_fund_operating_expenses", "ter",
+    "total_annual_fund_operating_expenses", "ter", "ongoing_charges_figure",
 )
 IDENTIFIERS = {"CUSIP": r"[0-9A-Z]{9}", "ISIN": r"[A-Z]{2}[0-9A-Z]{9}[0-9]"}
 VENUE_NAMES = {"Q": "Nasdaq", "P": "NYSE Arca", "Z": "Cboe BZX", "XETR": "Xetra"}
