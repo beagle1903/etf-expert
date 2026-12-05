@@ -133,6 +133,14 @@ array and name the affected fields in `conflicts`, as described in the
 [comparison rules](docs/comparison-rules.md#saved-input). Export keeps the
 claims as entered for the existing snapshot workflow.
 
+Issuer ongoing charges use the distinct metric `ongoing_charges_figure`.
+Preserve the original issuer label and value, source, units and observation
+date as described in the [evidence rules](docs/comparison-rules.md#ongoing-charges-evidence).
+Screen with `--fee-cap ongoing_charges_figure=7`, or select that exact
+`fee_metric` in an allocation profile. Other fee bases are not substitutes.
+The [historical Vanguard replay](docs/ongoing-charges-2026-12-05.md) records
+which evidence gaps changed and which remain.
+
 The [25-ticker pilot](docs/user-ticker-pilot-2026-11-20.md) reported several
 minutes of manual source selection, checking and preparation. The
 worksheet removes the listing-copy step and moves evidence checks before

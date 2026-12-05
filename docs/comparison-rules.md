@@ -16,7 +16,8 @@ The examples are research queries and carry no investment eligibility decision.
   on or before the comparison date. A future claim can coexist with a usable
   earlier observation. The date controls evidence checks within the snapshot.
 - Fee caps name the metric and use annual basis points. Expense ratio, net
-  or gross expense ratio, annual operating expenses and TER have separate
+  or gross expense ratio, annual operating expenses, TER and ongoing charges
+  figure (`ongoing_charges_figure`) have separate
   caps. A listing passes the fee rule if one of the explicitly requested
   metrics is usable and meets its cap. If every requested metric can be
   evaluated and exceeds its cap, the rule fails. Any unresolved requested
@@ -42,6 +43,57 @@ The examples are research queries and carry no investment eligibility decision.
   reported separately. The source set has limited holdings evidence, so
   the report makes no estimate of portfolio overlap. Each listing remains
   in the report and there is no shortlist.
+
+## Ongoing charges evidence
+
+Use `ongoing_charges_figure` only for an explicitly identified issuer ongoing
+charges figure for the reviewed share class. Check the issuer document's label,
+units and scope; a generic cost, transaction charge, performance fee or another
+fee basis does not establish this metric. Keep the original label in
+`issuer_label`, the original percentage in `raw_percent`, and any useful excerpt
+in `raw_text`. Attribute the claim to its issuer document URL in `source` and
+retain `collected_at_utc` when known. Set `as_of` to the observation date
+established by that document, never the download date. Undated claims remain
+undated. These are manual review requirements, not automatic issuer validation.
+
+For example, a reviewed claim may contain:
+
+```json
+{
+  "metric": "ongoing_charges_figure",
+  "issuer_label": "Ongoing charges figure",
+  "raw_percent": "0.07",
+  "as_of": "2026-10-31",
+  "source": {
+    "url": "https://issuer.example/factsheet.pdf",
+    "collected_at_utc": "2026-11-22T08:00:00Z"
+  }
+}
+```
+
+This is a synthetic format example. `raw_percent` means annual percentage
+points: 0.07% becomes 7 annual basis points, and zero is valid. Snapshot assembly
+adds `annual_basis_points` only when absent; it preserves the label, raw value,
+date, source and other supplied fields. If both numeric forms exist, screening
+checks their consistency. An already normalized claim may use annual basis
+points directly, but keep the issuer's original value and unit as context.
+The older diagnostic normalizer now emits `ongoing_charges_figure` rather than
+`ocf`, while retaining the original `field`, `raw_value`, `raw_unit` and excerpt.
+Saved `ocf` claims are not rewritten or silently accepted as aliases; regenerate
+them from saved evidence or review them explicitly using the canonical name.
+
+Use `--fee-cap ongoing_charges_figure=7` for an inclusive 7 bp cap.
+No TER or expense-ratio claim supplies a missing ongoing-charges claim, and the
+reverse also holds. Multiple named caps remain explicit alternatives under the
+existing rule above; passing one does not assert equivalence among fee bases.
+Within-metric comparisons still require review of the issuer's methodology,
+scope and dates; the number is not a complete estimate of ownership costs.
+Missing, stale, future-only, conflicting and unsourced evidence follows the
+same rules as existing metrics. Identity, exposure, effective duration and
+credit requirements remain applicable.
+
+See the [historical Vanguard replay](ongoing-charges-2026-12-05.md) for the
+specific gaps this change clears.
 
 ## Saved input
 

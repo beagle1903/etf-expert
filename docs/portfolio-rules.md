@@ -12,6 +12,18 @@ arithmetic. There are no horizon or drawdown inputs.
 
 ## Selection and weights
 
+Supported ranking metrics are `expense_ratio`, `gross_expense_ratio`,
+`net_expense_ratio`, `total_annual_fund_operating_expenses`, `ter` and
+`ongoing_charges_figure`. Select the exact basis in each allocation's
+`fee_metric`. For example, `"fee_metric": "ongoing_charges_figure"` with
+`"fee_cap_bps": 7` ranks that allocation by ongoing charges and admits values
+at or below 7 annual bp. Without a cap, a usable observation of the named
+metric is still required for ranking. No other fee basis is a fallback.
+The [ongoing-charges evidence rules](comparison-rules.md#ongoing-charges-evidence)
+describe attribution, units and limitations. Fees from different bases are not
+pooled into a common ranking; each allocation uses its explicitly named metric.
+Existing profiles retain their metrics and behavior.
+
 1. Screen every requested listing. A candidate must be in the requested
    market, currency and asset class, pass the applicable comparison rules,
    and have a usable observation for the profile's named fee metric.
