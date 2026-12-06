@@ -1,0 +1,16 @@
+{
+  "name": "etf-expert",
+  "version": "0.1.0",
+  "description": "Research bounded ETF batches with official evidence and recoverable local publication.",
+  "author": {"name": "Local"},
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "ETF Expert",
+    "shortDescription": "Expand the ETF research pool in small batches",
+    "longDescription": "Choose unresolved ETF candidates, collect official documents, explicitly review issuer claims, validate the complete snapshot and report gains and losses against the saved profile.",
+    "developerName": "Local",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": ["Expand the ETF research pool by researching 3 candidates"]
+  }
+}

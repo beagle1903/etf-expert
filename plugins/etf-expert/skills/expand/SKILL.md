@@ -1,0 +1,108 @@
+---
+name: expand
+description: Research a bounded batch of ETFs in the local ETF Expert project, explicitly review official evidence, and publish a validated research snapshot with a change report. Use for ETF Expert expand requests, /expand N, or research N more ETFs. N counts candidates researched, not guaranteed eligibility gains.
+---
+
+# Expand ETF research
+
+## Invocation and scope
+
+Interpret the number following expand as a positive integer candidate batch size.
+Default to 3 when omitted. A specific ticker list overrides automatic candidate
+choice and must fit the requested bound. Interpret /expand 3 as this workflow
+when ETF Expert is the context. Plugin skill selection is also supported by the
+host; do not claim a literal slash alias has been registered by this document.
+
+An expansion request authorizes the bounded collection, explicit assistant
+review of saved official evidence, check and local publication described here.
+If the user asks only for planning, checking, or a dry run, stop at that requested
+stage. Creating this plugin is not an instruction to run a live batch.
+Do not schedule collection, place trades, change policy, replace saved
+allocations, or implement unrelated issues. Work directly without subagents.
+
+## Locate the project and baseline
+
+Use the user's specified ETF Expert checkout, otherwise use
+D:/cdx-dev/etf-expert. Read its current AGENTS.md, README.md and
+docs/expansion.md. Run the installed .venv/Scripts/etf-expert.exe with this
+checkout as the working directory. If that environment is missing, follow the
+repository installation instructions. Keep this CLI-only.
+
+Use data/runs/pool as the default persistent research pool, or the user's
+specified pool. Reuse current.json and verify its active baseline with the
+existing expansion code. Never initialize over an existing or damaged pool.
+On first use only, initialize from the complete saved run
+ data/runs/us-expanded-2026-12-06-090647
+if present and internally valid, unless the user supplied another baseline.
+If it is unavailable, locate saved complete runs and establish which one the
+user intends before publishing against a different baseline. Do not silently
+switch to the pilot or an implementation-worktree demonstration. Explain the
+baseline's date and profile in the report. Expansion preserves its comparison
+date, even when today's collection date differs. Date/policy changes require
+a separately validated baseline, never an edited saved file.
+
+## Select and collect
+
+Start a UTC wall clock before candidate selection or source research. Use a
+unique batch folder under the pool. Inspect the active cohort, snapshot,
+profile and saved batch history. Choose up to N unresolved listings plausibly
+relevant to that profile, prioritizing usable official routes and remaining
+field gaps. Avoid repeatedly selecting a denied route without a new approach.
+Do not sample randomly or substitute already eligible funds to fill the count.
+Report fewer than N with the reason if source access limits the batch. Names
+and discovery labels are research hints only.
+
+Locate official product documents or pages. Save a routes JSON in the batch's
+parent folder before planning. Follow the schema of data/issue-43-vym.json with
+sampling_rule and requests, each containing symbol, issuer, intent and sources
+with kind and HTTPS url. Explain the choices in sampling_rule. Keep every
+request in the pinned full universe. The CLI prioritizes unresolved requests,
+then profile strategy intent, then input order.
+
+Run expand plan POOL BATCH --routes ROUTES --size N, then
+expand collect POOL BATCH. Resume the same batch after interruption. Use
+--retry for a deliberate retry of failed collection/extraction when warranted,
+retaining the attempt history. Respect access denials and source terms. Keep
+unreadable responses and exclusions. No unattended collection loops.
+
+## Review and publish
+
+Inspect extraction.json and the original saved documents. Extraction alone
+approves no claims. Fill worksheet.json using the repository review format.
+For each row add review_note, including null-review exclusions. New sources
+must include the matching attempt's url, sha256 and collected_at_utc. Verify
+class identity, listing/trading currency, economic exposure, exact fee basis
+and observation date, plus applicable bond claims. Never infer trading currency
+from fund base currency, US venue, performance currency, or a dollar price.
+For existing records retain all prior facts, fees, conflicts and source
+attribution as required by the expansion validator. Historical Yahoo claims
+remain attributed to Yahoo. Preserve uncertainty instead of manufacturing gains.
+
+Save effort.json beside worksheet.json with started_at_utc,
+review_completed_at_utc, collection_review_elapsed_seconds, per-fund review
+notes, errors, exclusions and any timing limitation. Include selection, route
+research, collection, inspection and worksheet entry in the elapsed total.
+Stop the review clock after saving the worksheet. Measure subsequent validation
+and publication separately. Missing timing must be disclosed.
+
+Run expand check POOL BATCH. Inspect the printed candidate's changes.json
+(decision changes and evidence_changes), extraction_errors.json,
+simulation.json and snapshot.json. Explain legitimate losses and investigate
+unexpected regressions. Keep the full cohort and unaffected facts. Never relax
+profile, fee, freshness or conflict rules to increase the eligible count.
+On failed validation leave current.json intact and report the blocker. Empty
+reviews cannot publish. Otherwise publish with expand publish POOL BATCH and
+verify with expand replay POOL BATCH. Keep all prior folders and allocations.
+If a stale baseline is detected, replan against the active reference without
+overwriting the competing work. Use expand restore POOL only when restoration
+is requested or required to recover this invocation's failed publication.
+
+## Report
+
+Name the chosen funds and selection reasons. Show before/after requested,
+researched, comparison-ready, unresolved, eligible and selected counts. Name
+eligibility gains and losses with reasons and distinguish live observations
+from offline checks. State zero gain plainly. Include complete review effort,
+validation outcome, profile/date limitations and absolute links to the batch,
+change report and active snapshot. Do not create a code commit or PR for an
+ordinary research batch consisting only of ignored local run artifacts.

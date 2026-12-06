@@ -35,6 +35,30 @@ allocation. Discovery does not carry over previously reviewed claims automatical
 The older `discover` command remains a bounded iShares equity/bond pilot with
 per-group quotas. Its historical cross-venue runs remain replayable.
 
+## Codex plugin
+
+The local ETF Expert plugin packages the expansion workflow in
+[plugins/etf-expert/skills/expand/SKILL.md](plugins/etf-expert/skills/expand/SKILL.md).
+Select **ETF Expert / expand** and supply a count, or ask **ETF Expert expand 3**.
+The workflow recognizes `/expand 3` as a prompt in ETF Expert context, but the
+package does not register a separate native slash-command alias.
+
+Install using Codex's plugin commands from the repository root:
+
+```powershell
+codex plugin marketplace add .
+codex plugin add etf-expert@etf-expert-local
+```
+
+Reload the desktop app after installing if the plugin has not appeared. This
+local plugin requires the project and its saved runs on the same machine. It
+uses `D:/cdx-dev/etf-expert` unless a checkout is supplied. It reuses
+`data/runs/pool`, initializes from the documented complete baseline on first
+use, and preserves the saved comparison date and profile. The assistant chooses
+unresolved candidates, finds official sources, reviews supported claims and
+publishes after validation. Three candidates can yield zero eligible additions.
+It reports changes and review effort. Installing it performs no live research.
+
 ## Local workflow
 
 Use [bounded research batches](docs/expansion.md) to plan and resume issuer
