@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import sys
 
+import pytest
+
 def module(name):
     spec = importlib.util.spec_from_file_location(name, Path(__file__).parents[1] / 'scripts' / (name+'.py'))
     value = importlib.util.module_from_spec(spec)
@@ -127,3 +129,33 @@ def test_subset_replay_retains_missing_bond_evidence(tmp_path, monkeypatch):
     assert rows['SPY']['bond_measures_applicable'] is False
     assert assess.bond_applicability(None) is None
     assert assess.bond_applicability('Unclassified strategy') is None
+
+
+@pytest.mark.parametrize("manifest", [None, "relative", "absolute"])
+def test_default_manifest_path_forms_collect_same_us_scope(tmp_path, monkeypatch, manifest):
+    root = Path(__file__).parents[1]
+    data = tmp_path / "data"
+    data.mkdir()
+    for name in ("universe.json", "issuer_sources.json"):
+        (data / name).write_bytes((root / "data" / name).read_bytes())
+    (data / "runs").mkdir()
+    monkeypatch.setattr(collect, "ROOT", tmp_path)
+    monkeypatch.chdir(tmp_path)
+    argv = ["check_issuers.py"]
+    if manifest:
+        path = Path("data/issuer_sources.json")
+        argv += ["--sources", str(path.resolve() if manifest == "absolute" else path)]
+    monkeypatch.setattr(sys, "argv", argv)
+    seen = []
+    def fake_collect(source, folder, index):
+        seen.append(source["symbol"])
+        return {"error": None, "status": 200}
+    monkeypatch.setattr(collect, "collect", fake_collect)
+    monkeypatch.setattr(collect.time, "sleep", lambda _: None)
+    collect.main()
+    expected = {r["symbol"] for r in json.loads((data / "universe.json").read_text())}
+    sources = json.loads((data / "issuer_sources.json").read_text())
+    assert seen == [s["symbol"] for s in sources if s["symbol"] in expected]
+    assert len(expected) == 12
+    saved = json.loads(next((data / "runs").glob("*/collection.json")).read_text())
+    assert set(saved["requested_symbols"]) == expected

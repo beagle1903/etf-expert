@@ -86,7 +86,7 @@ def main():
     sources = json.loads(args.sources.read_text(encoding="utf-8"))
     universe = json.loads((ROOT / "data/universe.json").read_text(encoding="utf-8"))
     expected = {m["symbol"] for m in universe}
-    if args.sources == ROOT / "data/issuer_sources.json":
+    if args.sources.resolve() == (ROOT / "data/issuer_sources.json").resolve():
         # The shared manifest also supports historical registry experiments.
         sources = [s for s in sources if s["symbol"] in expected]
     if {s["symbol"] for s in sources if s["kind"] == "factsheet"} != expected:
