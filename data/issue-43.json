@@ -1,0 +1,7 @@
+{
+  "sampling_rule": "Unreviewed broad US equity hint with a direct Schwab product route",
+  "requests": [
+    {"symbol":"SCHB", "issuer":"Schwab", "intent":"equity",
+     "sources":[{"kind":"product","url":"https://www.schwabassetmanagement.com/products/schb"}]}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "sampling_rule": "Unreviewed dividend equity hint with Vanguard factsheet route",
+  "requests": [
+    {"symbol":"VYM", "issuer":"Vanguard", "intent":"equity",
+     "sources":[{"kind":"factsheet","url":"https://workplace.vanguard.com/assets/corp/fund_communications/pdf_publish/us-products/fact-sheet/F0923.pdf"}]}
+  ]
+}

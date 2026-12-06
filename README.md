@@ -37,6 +37,11 @@ per-group quotas. Its historical cross-venue runs remain replayable.
 
 ## Local workflow
 
+Use [bounded research batches](docs/expansion.md) to plan and resume issuer
+collection, review claims, compare a complete candidate against a saved run,
+and publish or restore a local research reference with `etf-expert expand`.
+The December 6 VYM batch added one researched listing and zero eligible funds.
+
 The [ten-fund bulk issuer pilot](docs/issuer-pilot-2026-12-06.md) adds
 `issuer-pilot collect` and `issuer-pilot replay` for pinned collection, hash-checked
 extraction and explicit worksheet review. Its five comparison-ready funds

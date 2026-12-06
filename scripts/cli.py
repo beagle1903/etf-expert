@@ -5,6 +5,7 @@ from importlib import import_module
 
 
 COMMANDS = {
+    "expand": ("expand", "Review and publish bounded US research batches"),
     "issuer-pilot": ("issuer_pilot", "Collect a pinned issuer sample and replay into a manual review worksheet"),
     "compare": ("compare_runs", "Compare two saved runs and their allocation decisions"),
     "collect-issuers": ("issuer_registry", "Collect bounded candidate PDFs or audit saved response hashes"),
