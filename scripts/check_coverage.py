@@ -73,13 +73,14 @@ def report(rows):
              "One sample pass; no completeness, reliability or eligibility claim. Profile/holdings observation dates are not established by collection time.", "",
              "Expense fields retain Yahoo names and raw units; no comparable fee metric has been validated. Missing benchmark/ISIN means absent from this profile response, not unavailable from every Yahoo interface.", "",
              "| Market | Listings | ETF quote type | Prices present | Holdings present |", "|---|---:|---:|---:|---:|"]
-    for market in ("US", "EU"):
+    markets = list(dict.fromkeys(r["market"] for r in rows))
+    for market in markets:
         group = [r for r in rows if r["market"] == market]
         lines.append(f"| {market} | {len(group)} | {sum(r['observed_quote_type'] == 'ETF' for r in group)} | {sum(r['price_rows'] > 0 for r in group)} | {sum(r['holdings_rows'] > 0 for r in group)} |")
-    lines += ["", "| Profile field present | US | EU |", "|---|---:|---:|"]
+    lines += ["", "| Profile field present | " + " | ".join(markets) + " |", "|---|" + "---:|" * len(markets)]
     for field in FIELDS:
-        counts = [sum(bool(r["fields"][field]) for r in rows if r["market"] == m) for m in ("US", "EU")]
-        lines.append(f"| {field} | {counts[0]} | {counts[1]} |")
+        counts = [sum(bool(r["fields"][field]) for r in rows if r["market"] == m) for m in markets]
+        lines.append(f"| {field} | " + " | ".join(map(str, counts)) + " |")
     lines += ["", "| Listing | Prices | Holdings | Missing profile fields | Failed stages |", "|---|---:|---:|---|---|"]
     for r in rows:
         lines.append(f"| {r['symbol']} | {r['price_rows']} | {r['holdings_rows']} | {', '.join(r['missing']) or 'none'} | {', '.join(r['errors']) or 'none'} |")

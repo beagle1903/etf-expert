@@ -7,7 +7,7 @@ from importlib import import_module
 COMMANDS = {
     "compare": ("compare_runs", "Compare two saved runs and their allocation decisions"),
     "collect-issuers": ("issuer_registry", "Collect bounded candidate PDFs or audit saved response hashes"),
-    "discover": ("check_broader_coverage", "Discover a pinned US/Xetra cohort; save raw inputs, collection.json, pilot-universe.json and coverage.json"),
+    "discover": ("check_broader_coverage", "Discover a pinned US cohort; save raw inputs, collection.json, pilot-universe.json and coverage.json"),
     "discover-tickers": ("discover_tickers", "Resolve pinned US tickers against a saved directory; save cohort JSON"),
     "review": ("review_worksheet", "Initialize or export a worksheet; issuer fact review remains manual"),
     "prepare-snapshot": ("prepare_snapshot", "Assemble cohort and explicitly reviewed issuer JSON into snapshot JSON"),
@@ -17,7 +17,7 @@ COMMANDS = {
 }
 
 EXAMPLES = """Local workflow (paths are examples; supply your own evidence and profile):
-  etf-expert discover data/runs/my-research --fetch nasdaq xetra --per-group 10
+  etf-expert discover data/runs/my-research --fetch nasdaq --per-group 10
   etf-expert discover data/runs/my-research
   etf-expert discover-tickers tickers.json nasdaq.raw venue-source.json --output cohort.json
   etf-expert review init cohort.json --output worksheet.json

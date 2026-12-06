@@ -1,8 +1,24 @@
 # ETF Expert
 
-A local command-line tool for US and Xetra ETF research, screening and illustrative allocation.
+A local command-line tool for US ETF research, screening and illustrative allocation.
 
 Early phases use Python scripts and local JSON/Markdown files. No GUI, Docker, agent framework, in-app LLM, or harness subagents.
+
+## Current research scope
+
+Use [the pinned US cohort](data/us-cohort.json) for ongoing research. It retains
+all 45 US listings from the December 6, 2026 run and excludes its 20 Xetra
+listings. US listing venue allows global exposure, including VEA. This file
+contains listing requests only. Review issuer evidence before screening.
+
+```powershell
+uv run --offline --no-sync etf-expert review init data/us-cohort.json --output us-worksheet.json
+```
+
+For a new sample, discovery uses the Nasdaq Trader directory across US exchanges
+and sets separate equity and bond quotas. Use a new folder for US-only discovery.
+Replaying a pinned mixed cohort preserves every original listing. The historical
+cross-venue examples below document earlier experiments.
 
 ## Local workflow
 
@@ -22,7 +38,7 @@ Run `etf-expert COMMAND --help` for required inputs, outputs and examples.
 
 | Command | Inputs | Outputs |
 | --- | --- | --- |
-| `discover` | Run folder; `--fetch nasdaq xetra` for collection, omit for replay | Saved responses, `collection.json`, pinned `pilot-universe.json`, `coverage.json` |
+| `discover` | Run folder; `--fetch nasdaq` for collection, omit for replay | Saved responses, `collection.json`, pinned `pilot-universe.json`, `coverage.json` |
 | `discover-tickers` | Pinned ticker JSON, saved Nasdaq directory, collection metadata | Cohort JSON with every request and its resolution |
 | `review init` / `review export` | Cohort or ticker list / manually edited worksheet and evidence date | Blank worksheet / checked issuer-review JSON |
 | `prepare-snapshot` | Cohort (or worksheet) and reviewed issuer JSON | Snapshot JSON retaining missing reviews and attempts |
@@ -32,7 +48,7 @@ Run `etf-expert COMMAND --help` for required inputs, outputs and examples.
 
 ```powershell
 $run = "data/runs/my-research"
-uv run --offline --no-sync etf-expert discover "$run" --fetch nasdaq xetra --per-group 10
+uv run --offline --no-sync etf-expert discover "$run" --fetch nasdaq --per-group 10
 uv run --offline --no-sync etf-expert review init "$run/pilot-universe.json" --output "$run/worksheet.json"
 # Manually enter dated, source-backed issuer claims in worksheet.json.
 uv run --offline --no-sync etf-expert review export "$run/worksheet.json" --as-of 2026-11-20 --output "$run/reviewed.json"
@@ -54,7 +70,7 @@ records offline acceptance against the saved pilot.
 The original script workflow is:
 
 1. Run `scripts/check_broader_coverage.py` with a new local run folder,
-   `--fetch nasdaq xetra --per-group 10`, and an optional timeout. The
+   `--fetch nasdaq --per-group 10`, and an optional timeout. The
    command saves the discovery cohort as `pilot-universe.json`. Run it
    again without `--fetch` to replay saved inputs.
 2. Collect and review issuer facts for the requested listings using the
@@ -204,7 +220,7 @@ valid and applies without changing records. The direct script equivalent is
 
 ## First milestone: data feasibility
 
-The initial diagnostic sample contains 24 listings: 12 US and 12 EU listings across equity and bond strategies. It is a deliberately chosen coverage sample, not a complete catalogue or an eligible portfolio pool. EU means listing venue; underlying investments may be global. London listings are excluded from this sample.
+The default Yahoo and issuer diagnostics now use 12 US listings from `data/universe.json`. The original sample contained 24 listings: 12 US and 12 EU listings across equity and bond strategies. It is a deliberately chosen coverage sample, not a complete catalogue or an eligible portfolio pool. EU means listing venue; underlying investments may be global. London listings are excluded from this sample.
 
 ```powershell
 uv sync
@@ -247,7 +263,7 @@ assessment before repeating downloads):
 ```powershell
 uv run python scripts/check_issuers.py
 # Explicit probe; it does not establish coverage of the complete sample:
-uv run python scripts/check_issuers.py --symbols VWCE.DE VAGF.DE SXR8.DE EUNA.DE --kinds factsheet
+uv run python scripts/check_issuers.py --symbols SPY VTI BND AGG --kinds factsheet
 ```
 
 Replay the actual saved evidence without network access:

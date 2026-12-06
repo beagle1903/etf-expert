@@ -1,4 +1,4 @@
-"""Collect and replay a bounded US and Xetra ETF coverage pilot."""
+"""Collect and replay a bounded US ETF coverage pilot."""
 
 import argparse
 import csv
@@ -11,20 +11,16 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 if __package__:
-    from .broader_snapshot import GROUPS, PARSERS, parse_issuer_us, research, select_candidates
+    from .broader_snapshot import PARSERS, parse_issuer_us, research, select_candidates
 else:  # Keep direct Python script callers working.
-    from broader_snapshot import GROUPS, PARSERS, parse_issuer_us, research, select_candidates
+    from broader_snapshot import PARSERS, parse_issuer_us, research, select_candidates
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
     "nasdaq": "https://www.nasdaqtrader.com/dynamic/symdir/nasdaqtraded.txt",
-    "xetra": "https://www.cashmarket.deutsche-boerse.com/resource/blob/1528/fd4f73721b4ba9ab3d3f2b119c3798eb/data/t7-xetr-allTradableInstruments.csv",
     "sec": "https://www.sec.gov/files/investment/data/other/investment-company-series-class-information/investment-company-series-class-2026.csv",
     "ishares-us": "https://www.ishares.com/us/products/etf-investments",
-    "ishares-de": "https://www.ishares.com/de/privatanleger/de/produkte/produktliste",
-    "ishares-de-legacy": "https://www.ishares.com/de/privatanleger/de/produkte/etf-investments",
-    "ishares-de-data": "https://www.ishares.com/de/privatanleger/de/product-data.jsn",
     "ishares-us-data": "https://www.ishares.com/us/product-data.jsn",
     "danimoth": "https://framerusercontent.com/assets/9P7xYXRDqQbeREtGVGAa9z23Ac.csv",
 }
@@ -110,17 +106,17 @@ def build_report(folder, attempts, per_group):
         listings, groups, excluded = select_candidates(venues, baseline, per_group)
         universe = {
             "per_group": per_group, "groups": groups, "exclusions": excluded, "listings": listings,
-            "venue_counts": {key: len(parsed[key]) for key in ("nasdaq", "xetra") if key in parsed},
-            "venue_sources": {key: sources[key] for key in ("nasdaq", "xetra") if key in sources},
+            "venue_counts": {key: len(parsed[key]) for key in ("nasdaq",) if key in parsed},
+            "venue_sources": {key: sources[key] for key in ("nasdaq",) if key in sources},
         }
         # An unavailable venue file is a scope shortfall. Allow deliberate retry
-        # of initial discovery until both venue files have parsed.
-        if len(universe["venue_sources"]) == 2:
+        # of initial discovery until Nasdaq parses.
+        if "nasdaq" in universe["venue_sources"]:
             save_json(universe_path, universe)
     attempted_sources = {a["source"] for a in attempts}
     records = [research(row, parsed, sources, attempted_sources) for row in universe["listings"]]
     coverage = {}
-    for group in GROUPS:
+    for group in universe["groups"]:
         rows = [r for r in records if f"{r['listing']['market']}/{r['listing']['strategy']}" == group]
         coverage[group] = {
             **universe["groups"][group],
@@ -155,7 +151,7 @@ def main(argv=None, *, prog=None):
         prog=prog, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Outputs: raw responses, collection.json, pilot-universe.json and coverage.json in the run directory.
 Omit --fetch for offline replay; issuer review remains a separate manual step.
-Example: {prog} data/runs/my-research --fetch nasdaq xetra --per-group 10""".format(prog=prog or "python scripts/check_broader_coverage.py"),
+Example: {prog} data/runs/my-research --fetch nasdaq --per-group 10""".format(prog=prog or "python scripts/check_broader_coverage.py"),
     )
     parser.add_argument("snapshot", type=Path, help="Local directory for raw inputs and results")
     parser.add_argument("--fetch", nargs="+", choices=SOURCES, help="Fetch named inputs; omit for offline replay")

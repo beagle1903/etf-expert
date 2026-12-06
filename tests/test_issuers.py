@@ -87,7 +87,7 @@ def test_report_keeps_all_missing_candidate_and_failures():
     attempts = [{'symbol':'X','kind':'factsheet','url':'https://issuer.test','collected_at_utc':'2026-11-17T00:00:00Z','status':404,'error':'not found','run':'test'}]
     report = assess.report(rows, attempts)
     assert '## X' in report and 'HTTP 404' in report and 'MISSING / unresolved' in report
-    assert '| fee | 0 | 0 |' in report
+    assert '| Field recovered | EU / 1 |' in report and '| fee | 0 |' in report
     assert 'Not applicable to equity' not in report  # unknown intention remains missing
 
 
@@ -103,7 +103,7 @@ def test_asset_amount_does_not_consume_following_heading():
 
 
 def test_subset_replay_retains_missing_bond_evidence(tmp_path, monkeypatch):
-    universe = json.loads((Path(__file__).parents[1]/'data/universe.json').read_text())
+    universe = json.loads((Path(__file__).parent/'legacy-universe.json').read_text())
     (tmp_path/'universe.json').write_text(json.dumps(universe))
     (tmp_path/'equity.txt').write_text('iShares Example UCITS ETF ISIN : IE00B5BMR087')
     attempts = [

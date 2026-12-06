@@ -80,12 +80,15 @@ def collect(source, folder, index):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, default=ROOT / "data/issuer_sources.json")
-    parser.add_argument("--symbols", nargs="+", help="Explicit subset for probing; default checks all 24")
+    parser.add_argument("--symbols", nargs="+", help="Explicit subset for probing; default checks all US sample listings")
     parser.add_argument("--kinds", nargs="+", choices=['factsheet', 'product', 'holdings'], help="Explicit source types; default attempts all")
     args = parser.parse_args()
     sources = json.loads(args.sources.read_text(encoding="utf-8"))
     universe = json.loads((ROOT / "data/universe.json").read_text(encoding="utf-8"))
     expected = {m["symbol"] for m in universe}
+    if args.sources == ROOT / "data/issuer_sources.json":
+        # The shared manifest also supports historical registry experiments.
+        sources = [s for s in sources if s["symbol"] in expected]
     if {s["symbol"] for s in sources if s["kind"] == "factsheet"} != expected:
         raise ValueError("Factsheet candidates must cover the unchanged sample exactly")
     if args.symbols and not set(args.symbols) <= expected:
