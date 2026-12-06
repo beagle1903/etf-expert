@@ -148,3 +148,18 @@ The full offline suite passed 116 tests. These tests establish local behavior,
 and do not establish current issuer accessibility. The tracked
 [request-level results and source metadata](issuer-pilot-2026-12-06.json)
 allow inspection of counts and failures without distributing issuer documents.
+
+## Expansion conflict check after PR review
+
+Expansion now checks all supported fee metrics for reviewer-flagged conflicts,
+same-date disagreements and conflicting undated claims, using the existing fee
+evidence rules. A usable metric can still establish comparison readiness while
+a conflict in another metric blocks expansion. Older dated observations and
+different fee bases retain their existing meaning. Per-request `fee_conflicts`
+records the blockers. No screening or allocation policy changed.
+
+Offline replay in `data/runs/issue37-fee-gate-review` retained the original
+counts and expansion decisions. The regression cases cover an explicit conflict
+flag without claims, same-date and undated disagreements, clean evidence,
+resolved historical observations and different fee metrics. All 122 offline
+tests passed. No new live collection was performed for this correction.

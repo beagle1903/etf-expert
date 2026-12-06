@@ -85,3 +85,53 @@ def test_collection_replay_keeps_failure_and_never_approves(monkeypatch, tmp_pat
     with pytest.raises(ValueError, match="Invalid cache path"):
         cached_text(folder, dict(raw_file="../outside", sha256="bad"))
 
+
+@pytest.mark.parametrize('case, expand', [
+    ('clean', True), ('flagged', False), ('same_date', False),
+    ('undated', False), ('historical', True), ('different_metrics', True),
+])
+def test_expansion_checks_every_fee_metric(monkeypatch, tmp_path, case, expand):
+    plan, cohort = fixture(tmp_path)
+
+    def collect(source, folder, index):
+        raw = b'<p>Saved issuer evidence</p>'
+        name = f'{index}.html'
+        (folder / name).write_bytes(raw)
+        return dict(**source, error=None, raw_file=name,
+                    sha256=hashlib.sha256(raw).hexdigest())
+
+    monkeypatch.setattr('etf_expert.issuer_pilot.collect', collect)
+    folder = tmp_path / 'live'
+    run(plan, cohort, folder)
+    replay(folder, tmp_path / 'blank', date(2026, 12, 6))
+    work = json.loads((tmp_path / 'blank/worksheet.json').read_text())
+    attempts = json.loads((folder / 'collection.json').read_text())['attempts']
+    for row, source in zip(work['rows'], attempts, strict=True):
+        row.update(review=dict(
+            identifier=dict(type='CUSIP', value='123456789'), trading_currency='USD',
+            reviewed_strategy='equity', exposure='Reviewed equity index',
+            listing_source=source, fee_and_exposure_source=source,
+            annual_fees=[dict(metric='expense_ratio', raw_percent='0.1',
+                             as_of='2026-09-30', source=source)]),
+            pilot_review=dict(identity_note='Ticker/CUSIP/exchange checked', minutes=1))
+    first = work['rows'][0]['review']
+    if case == 'flagged':
+        first['conflicts'] = ['gross_expense_ratio']
+    if case in ('same_date', 'undated', 'historical', 'different_metrics'):
+        first['annual_fees'].append(dict(metric='gross_expense_ratio', raw_percent='0.2',
+                                        as_of='2026-09-30', source=attempts[0]))
+    if case in ('same_date', 'undated', 'historical'):
+        first['annual_fees'].append(dict(metric='gross_expense_ratio', raw_percent='0.3',
+            as_of={'same_date': '2026-09-30', 'undated': None, 'historical': '2026-08-31'}[case],
+            source=attempts[0]))
+    manual = tmp_path / 'manual.json'
+    manual.write_text(json.dumps(work))
+    counts = replay(folder, tmp_path / 'checked', date(2026, 12, 6), manual)
+    coverage = json.loads((tmp_path / 'checked/coverage.json').read_text())
+    assert counts['comparison_ready'] == 2  # Screening continues to accept a usable metric.
+    assert coverage['issuers']['A']['expand'] is expand
+    assert bool(coverage['rows'][0]['fee_conflicts']) is (not expand)
+    assert coverage['rows'][1]['fee_conflicts'] == {}
+    saved = json.loads((tmp_path / 'checked/snapshot.json').read_text())
+    assert saved['records'][0]['annual_fees'][0]['metric'] == 'expense_ratio'
+    assert len(saved['records'][0]['annual_fees']) == len(first['annual_fees'])

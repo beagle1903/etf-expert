@@ -26,6 +26,7 @@
       ],
       "review_minutes": null,
       "review_note": "Manually matched factsheet ticker VXUS, CUSIP 921909768, exchange, investment objective and named fee. Legal identity was checked separately from benchmark exposure.",
+      "fee_conflicts": {},
       "collection_errors": []
     },
     {
@@ -45,6 +46,7 @@
       ],
       "review_minutes": null,
       "review_note": "Manually matched factsheet ticker BSV, CUSIP 921937827, exchange, investment objective and named fee. Legal identity was checked separately from benchmark exposure. Average duration does not establish effective duration. Trading currency missing. Government credit bucket retained as reported.",
+      "fee_conflicts": {},
       "collection_errors": []
     },
     {
@@ -63,6 +65,7 @@
       ],
       "review_minutes": null,
       "review_note": "Manually matched factsheet ticker IXUS, CUSIP 46432F834, exchange, investment objective and named fee. Legal identity was checked separately from benchmark exposure.",
+      "fee_conflicts": {},
       "collection_errors": []
     },
     {
@@ -81,6 +84,7 @@
       ],
       "review_minutes": null,
       "review_note": "Manually matched factsheet ticker IUSB, CUSIP 46434V613, exchange, investment objective and named fee. Legal identity was checked separately from benchmark exposure.",
+      "fee_conflicts": {},
       "collection_errors": []
     },
     {
@@ -99,6 +103,7 @@
       ],
       "review_minutes": null,
       "review_note": "Manually matched factsheet ticker XBI, CUSIP 78464A870, exchange, investment objective and named fee. Legal identity was checked separately from benchmark exposure. Product listing table explicitly supplies NYSE ARCA, USD and the same CUSIP.",
+      "fee_conflicts": {},
       "collection_errors": []
     },
     {
@@ -117,6 +122,7 @@
       ],
       "review_minutes": null,
       "review_note": "Manually matched factsheet ticker SPSB, CUSIP 78464A474, exchange, investment objective and named fee. Legal identity was checked separately from benchmark exposure. Product listing table explicitly supplies NYSE ARCA, USD and the same CUSIP.",
+      "fee_conflicts": {},
       "collection_errors": []
     },
     {
@@ -139,6 +145,7 @@
       ],
       "review_minutes": null,
       "review_note": null,
+      "fee_conflicts": {},
       "collection_errors": [
         "HTTPError: HTTP Error 403: Forbidden"
       ]
@@ -160,6 +167,7 @@
       ],
       "review_minutes": null,
       "review_note": "Manually matched factsheet ticker SCHR, CUSIP 808524854, exchange, investment objective and named fee. Legal identity was checked separately from benchmark exposure. Weighted average duration does not establish effective duration. Trading currency missing.",
+      "fee_conflicts": {},
       "collection_errors": [
         "HTTPError: HTTP Error 403: Forbidden"
       ]
@@ -184,6 +192,7 @@
       ],
       "review_minutes": null,
       "review_note": null,
+      "fee_conflicts": {},
       "collection_errors": []
     },
     {
@@ -206,6 +215,7 @@
       ],
       "review_minutes": null,
       "review_note": null,
+      "fee_conflicts": {},
       "collection_errors": []
     }
   ],

@@ -12,13 +12,13 @@ if __package__:
     from .check_broader_coverage import save_json
     from .review_worksheet import make_worksheet, check_worksheet
     from .prepare_snapshot import prepare_snapshot
-    from .screen_etfs import Filters, assess, compare, report
+    from .screen_etfs import FEE_METRICS, Filters, assess, compare, fee_evidence, report
 else:
     from check_issuers import collect, now, pdf_text
     from check_broader_coverage import save_json
     from review_worksheet import make_worksheet, check_worksheet
     from prepare_snapshot import prepare_snapshot
-    from screen_etfs import Filters, assess, compare, report
+    from screen_etfs import FEE_METRICS, Filters, assess, compare, fee_evidence, report
 
 
 def read(path):
@@ -135,12 +135,18 @@ def replay(folder, output, as_of, worksheet=None):
         if minutes is not None and (isinstance(minutes, bool) or not isinstance(minutes, (float, int)) or minutes < 0):
             raise ValueError("Review minutes must be a nonnegative number or null")
         identity = bool(row["review"] and evidence.get("identity_note") and result["identity"])
+        fee_conflicts = {}
+        for metric in FEE_METRICS:
+            _, problem = fee_evidence(result["record"], metric, Filters(as_of))
+            if problem and "conflict" in problem:
+                fee_conflicts[metric] = problem
         rows.append(dict(symbol=row["symbol"], issuer=request["issuer"], intent=request["intent"],
                          discovered=True, attempted=bool(attempts),
                          collected=any(not a["error"] for a in attempts), identity_matched=identity,
                          reviewed=row["review"] is not None, comparison_ready=result["comparison_ready"],
                          unresolved=not result["comparison_ready"], reasons=result["reasons"],
                          review_minutes=minutes, review_note=evidence.get("identity_note"),
+                         fee_conflicts=fee_conflicts,
                          collection_errors=[a["error"] for a in attempts if a["error"]]))
     counts = {key: sum(r[key] for r in rows) for key in
               ("discovered", "attempted", "collected", "identity_matched", "reviewed", "comparison_ready", "unresolved")}
@@ -151,7 +157,8 @@ def replay(folder, output, as_of, worksheet=None):
         average = sum(times) / len(times) if all(t is not None for t in times) else None
         issuers[issuer] = dict(requests=len(group), comparison_ready=sum(r["comparison_ready"] for r in group),
                               average_review_minutes=average,
-                              expand=all(r["comparison_ready"] and r["identity_matched"] for r in group)
+                              expand=all(r["comparison_ready"] and r["identity_matched"]
+                                         and not r["fee_conflicts"] for r in group)
                               and average is not None and average <= 10)
     output.mkdir(parents=True, exist_ok=False)
     for name, value in (("extraction.json", extracted), ("worksheet.json", work), ("reviewed.json", reviewed),
