@@ -1,0 +1,10 @@
+{
+  "name": "etf-expert-local",
+  "interface": {"displayName": "ETF Expert Local"},
+  "plugins": [{
+    "name": "etf-expert",
+    "source": {"source": "local", "path": "./plugins/etf-expert"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Productivity"
+  }]
+}
