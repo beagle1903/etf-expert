@@ -208,12 +208,14 @@ def parse_product(html):
 
 
 def report(rows, attempts):
+    markets = list(dict.fromkeys(r["market"] for r in rows))
+    labels = [f"{m} / {sum(r['market'] == m for r in rows)}" for m in markets]
     observed = max(a['collected_at_utc'] for a in attempts)[:10] if attempts else 'no collection'
     lines = ['# Official issuer field coverage — '+observed, '',
-             'Saved-response replay. Source claims only; no eligibility, complete identity or overlap validation. Missing is unresolved, never zero. All 24 original listings remain in the denominator.', '',
-             '| Field recovered | US / 12 | EU / 12 |', '|---|---:|---:|']
+             'Saved-response replay. Source claims only; no eligibility, complete identity or overlap validation. Missing is unresolved, never zero. All original listings remain in the denominator.', '',
+             '| Field recovered | '+' | '.join(labels)+' |', '|---|'+'---:|'*len(markets)]
     for field in FIELDS:
-        lines.append('| '+field+' | '+' | '.join(str(sum(r['fields'][field] is not None for r in rows if r['market']==m)) for m in ('US','EU'))+' |')
+        lines.append('| '+field+' | '+' | '.join(str(sum(r['fields'][field] is not None for r in rows if r['market']==m)) for m in markets)+' |')
     lines += ['', 'Counts measure extracted fields, including undated values and source candidates with unresolved listing matches. Read each record before attributing facts. Duration, maturity and credit are applicable to five bond sample intentions per market; equity absence is not an exclusion.', '']
     for row in rows:
         lines += ['## '+row['symbol'], '', 'Source: '+(f"[issuer document]({row['url']})" if row.get('url') else 'No parsed PDF'), '',

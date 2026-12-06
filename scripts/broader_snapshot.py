@@ -10,7 +10,7 @@ import re
 from urllib.parse import urljoin
 
 
-GROUPS = ("US/equity", "US/bond", "EU/equity", "EU/bond")
+GROUPS = ("US/equity", "US/bond")
 BOND = re.compile(r"\b(bonds?|treasury|treasuries|muni|municipal|fixed income|TIPS)\b", re.I)
 EQUITY = re.compile(r"MSCI|S[&+]P|Russell|STOXX|NASDAQ|DAX|FTSE", re.I)
 OTHER = re.compile(r"futures|commodity|commodities|\bVIX\b|\bETN\b|\binverse\b|\bleveraged\b", re.I)
@@ -198,12 +198,14 @@ def select_candidates(venues, baseline, per_group):
     scoped = defaultdict(list)
     excluded = Counter()
     for row in venues:
+        if row["market"] != "US":
+            excluded["outside_us_listing_scope"] += 1
+            continue
         strategy = row["strategy"]
         if strategy is None:
             excluded["outside_issuer_and_strategy_filters"] += 1
             continue
-        baseline_symbol = row["symbol"] + ".DE" if row["market"] == "EU" else row["symbol"]
-        if baseline_symbol in baseline:
+        if row["symbol"] in baseline:
             excluded["original_symbol"] += 1
             continue
         scoped[f"{row['market']}/{strategy}"].append(row)

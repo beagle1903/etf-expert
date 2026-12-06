@@ -1,0 +1,454 @@
+{
+  "listings": [
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "AAXJ",
+      "name": "iShares MSCI All Country Asia ex Japan ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "ACWI",
+      "name": "iShares MSCI ACWI ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Z",
+      "symbol": "ACWV",
+      "name": "iShares MSCI Global Min Vol Factor ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "ACWX",
+      "name": "iShares MSCI ACWI ex U.S. ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Z",
+      "symbol": "AQLT",
+      "name": "iShares MSCI Global Quality Factor ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "BALQ",
+      "name": "iShares Nasdaq Premium Income Active ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "BKF",
+      "name": "iShares MSCI BIC ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Z",
+      "symbol": "CNYA",
+      "name": "iShares MSCI China A ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "CRBN",
+      "name": "iShares Low Carbon Optimized MSCI ACWI ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "DMXF",
+      "name": "iShares ESG Advanced MSCI EAFE ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "AGGM",
+      "name": "iShares 1-10 Year U.S. Aggregate Bond ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "AGZ",
+      "name": "iShares  Agency Bond ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Z",
+      "symbol": "BEMB",
+      "name": "iShares J.P. Morgan Broad USD Emerging Markets Bond ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "BGRN",
+      "name": "iShares USD Green Bond ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "BREM",
+      "name": "iShares Emerging Markets Bond Active ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "BTOT",
+      "name": "iShares Total USD Fixed Income Market ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "BYLD",
+      "name": "iShares Yield Optimized Bond ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "CALI",
+      "name": "iShares Short-Term California Muni Active ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Z",
+      "symbol": "CEMB",
+      "name": "iShares J.P. Morgan EM Corporate Bond ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "CMBS",
+      "name": "iShares CMBS Bond ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "VTI",
+      "name": "Vanguard Morningstar Total Stock Market ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "VOO",
+      "name": "Vanguard S&P 500 ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "SPY",
+      "name": "State Street SPDR S&P 500 ETF Trust",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "IVV",
+      "name": "iShares Core S&P 500 ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "QQQ",
+      "name": "Invesco QQQ Trust, Series 1",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "QQQM",
+      "name": "Invesco NASDAQ 100 ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "VUG",
+      "name": "Vanguard Morningstar Growth ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "SCHG",
+      "name": "Schwab U.S. Large-Cap Growth ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "SCHD",
+      "name": "Schwab US Dividend Equity ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "VTV",
+      "name": "Vanguard Morningstar Value ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Z",
+      "symbol": "NOBL",
+      "name": "ProShares S&P 500 Dividend Aristocrats ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "VIG",
+      "name": "Vanguard Div Appreciation ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "IWM",
+      "name": "iShares Russell 2000 Index Fund",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "VB",
+      "name": "Vanguard Morningstar Small-Cap ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "IJR",
+      "name": "iShares Core S&P Small-Cap ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "VXUS",
+      "name": "Vanguard Total International Stock ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "VEA",
+      "name": "Vanguard FTSE Developed Markets ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "VWO",
+      "name": "Vanguard FTSE Emerging Markets ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "IXUS",
+      "name": "iShares Core MSCI Total International Stock ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "VGT",
+      "name": "Vanguard Information Tech ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "XLK",
+      "name": "State Street Technology Select Sector SPDR ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "XLF",
+      "name": "State Street Financial Select Sector SPDR ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "XLV",
+      "name": "State Street Health Care Select Sector SPDR ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "P",
+      "symbol": "VNQ",
+      "name": "Vanguard Real Estate ETF",
+      "strategy": "equity",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    },
+    {
+      "market": "US",
+      "venue": "Q",
+      "symbol": "IUSB",
+      "name": "iShares Core Universal USD Bond ETF",
+      "strategy": "bond",
+      "currency": null,
+      "isin": null,
+      "source": "nasdaq"
+    }
+  ]
+}

@@ -46,10 +46,10 @@ def test_count_accounting_and_requested_scope():
     assert (us_date, eu_date) == ("2026-11-18T03:04", "2026-11-18")
     assert (len(us), len(eu)) == (3, 3)
     rows, groups, excluded = select_candidates(us + eu, {"AAGX", "BB.DE"}, 2)
-    assert [r["symbol"] for r in rows] == ["AAXJ", "AGZ", "AA"]
-    assert groups["EU/bond"]["shortfall"] == 2
-    assert excluded["duplicate_class_or_symbol_within_group"] == 1
-    assert excluded["original_symbol"] == 2
+    assert [r["symbol"] for r in rows] == ["AAXJ", "AGZ"]
+    assert set(groups) == {"US/equity", "US/bond"}
+    assert excluded["outside_us_listing_scope"] == 3
+    assert excluded["original_symbol"] == 1
     assert len(rows) + sum(excluded.values()) == len(us + eu)
 
 
@@ -62,11 +62,11 @@ def test_replay_retains_successes_failed_sources_and_frozen_cohort(tmp_path):
     ]
     report = pilot.build_report(tmp_path, attempts, 2)
     rows = {r["listing"]["symbol"]: r for r in report["records"]}
-    assert len(rows) == 5
+    assert len(rows) == 3
     assert rows["AAXJ"]["facts"]["ishares-us"]["Net Expense Ratio (%)"] == "0.00"
     assert rows["AAXJ"]["facts"]["ishares-us"]["product_url"] == "https://test/fund/aaxj"
     assert rows["AGZ"]["research_attempted"] and not rows["AGZ"]["research_collected"]
-    assert not rows["BB"]["research_attempted"]
+    assert "BB" not in rows
     assert report["coverage"]["US/equity"]["comparison_ready"] == 0
     assert report["parse_outcomes"][3]["error"] == "403"
 
@@ -94,3 +94,33 @@ def test_incomplete_nasdaq_refresh_preserves_earlier_parseable_snapshot(tmp_path
     error = report["parse_outcomes"][-1]["error"]
     assert "Incomplete source row at line 2" in error
     assert "Security Name" in error
+
+
+def test_nasdaq_alone_pins_us_scope_and_replays_legacy_groups(tmp_path):
+    attempts = [save_response(tmp_path, "nasdaq", NASDAQ, 0)]
+    report = pilot.build_report(tmp_path, attempts, 2)
+    path = tmp_path / "pilot-universe.json"
+    pinned = pilot.read_json(path)
+    assert set(report["coverage"]) == {"US/equity", "US/bond"}
+    assert set(pinned["venue_sources"]) == {"nasdaq"}
+    assert "xetra" not in pilot.SOURCES
+
+    # Simulate a previously pinned cross-venue run.
+    attempts.append(save_response(tmp_path, "xetra", XETRA, 1))
+    pinned["venue_sources"]["xetra"] = pilot.load_sources(tmp_path, attempts)[1]["xetra"]
+    pinned["listings"].append(parse_xetra(XETRA)[0][0])
+    pinned["groups"]["EU/equity"] = dict(target=1, requested=1, shortfall=0, scope_matches=1)
+    pilot.save_json(path, pinned)
+    replay = pilot.build_report(tmp_path, attempts, None)
+    assert replay["coverage"]["EU/equity"]["requested"] == 1
+    assert [r["listing"] for r in replay["records"]] == pinned["listings"]
+
+
+def test_current_research_and_diagnostic_samples_are_us_only():
+    data = Path(__file__).parents[1] / "data"
+    listings = pilot.read_json(data / "us-cohort.json")["listings"]
+    assert len(listings) == len({r["symbol"] for r in listings}) == 45
+    assert "VEA" in {r["symbol"] for r in listings}
+    sample = pilot.read_json(data / "universe.json")
+    assert len(sample) == 12
+    assert {r["market"] for r in listings + sample} == {"US"}

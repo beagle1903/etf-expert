@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import sys
 
+import pytest
+
 def module(name):
     spec = importlib.util.spec_from_file_location(name, Path(__file__).parents[1] / 'scripts' / (name+'.py'))
     value = importlib.util.module_from_spec(spec)
@@ -87,7 +89,7 @@ def test_report_keeps_all_missing_candidate_and_failures():
     attempts = [{'symbol':'X','kind':'factsheet','url':'https://issuer.test','collected_at_utc':'2026-11-17T00:00:00Z','status':404,'error':'not found','run':'test'}]
     report = assess.report(rows, attempts)
     assert '## X' in report and 'HTTP 404' in report and 'MISSING / unresolved' in report
-    assert '| fee | 0 | 0 |' in report
+    assert '| Field recovered | EU / 1 |' in report and '| fee | 0 |' in report
     assert 'Not applicable to equity' not in report  # unknown intention remains missing
 
 
@@ -103,7 +105,7 @@ def test_asset_amount_does_not_consume_following_heading():
 
 
 def test_subset_replay_retains_missing_bond_evidence(tmp_path, monkeypatch):
-    universe = json.loads((Path(__file__).parents[1]/'data/universe.json').read_text())
+    universe = json.loads((Path(__file__).parent/'legacy-universe.json').read_text())
     (tmp_path/'universe.json').write_text(json.dumps(universe))
     (tmp_path/'equity.txt').write_text('iShares Example UCITS ETF ISIN : IE00B5BMR087')
     attempts = [
@@ -127,3 +129,33 @@ def test_subset_replay_retains_missing_bond_evidence(tmp_path, monkeypatch):
     assert rows['SPY']['bond_measures_applicable'] is False
     assert assess.bond_applicability(None) is None
     assert assess.bond_applicability('Unclassified strategy') is None
+
+
+@pytest.mark.parametrize("manifest", [None, "relative", "absolute"])
+def test_default_manifest_path_forms_collect_same_us_scope(tmp_path, monkeypatch, manifest):
+    root = Path(__file__).parents[1]
+    data = tmp_path / "data"
+    data.mkdir()
+    for name in ("universe.json", "issuer_sources.json"):
+        (data / name).write_bytes((root / "data" / name).read_bytes())
+    (data / "runs").mkdir()
+    monkeypatch.setattr(collect, "ROOT", tmp_path)
+    monkeypatch.chdir(tmp_path)
+    argv = ["check_issuers.py"]
+    if manifest:
+        path = Path("data/issuer_sources.json")
+        argv += ["--sources", str(path.resolve() if manifest == "absolute" else path)]
+    monkeypatch.setattr(sys, "argv", argv)
+    seen = []
+    def fake_collect(source, folder, index):
+        seen.append(source["symbol"])
+        return {"error": None, "status": 200}
+    monkeypatch.setattr(collect, "collect", fake_collect)
+    monkeypatch.setattr(collect.time, "sleep", lambda _: None)
+    collect.main()
+    expected = {r["symbol"] for r in json.loads((data / "universe.json").read_text())}
+    sources = json.loads((data / "issuer_sources.json").read_text())
+    assert seen == [s["symbol"] for s in sources if s["symbol"] in expected]
+    assert len(expected) == 12
+    saved = json.loads(next((data / "runs").glob("*/collection.json")).read_text())
+    assert set(saved["requested_symbols"]) == expected
