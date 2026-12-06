@@ -37,6 +37,12 @@ per-group quotas. Its historical cross-venue runs remain replayable.
 
 ## Local workflow
 
+The [ten-fund bulk issuer pilot](docs/issuer-pilot-2026-12-06.md) adds
+`issuer-pilot collect` and `issuer-pilot replay` for pinned collection, hash-checked
+extraction and explicit worksheet review. Its five comparison-ready funds
+include three gains over the December 6 baseline. Failed sources and partial
+reviews remain visible. The complete directory remains the research universe.
+
 Install the locked Python environment and `etf-expert` command with
 `uv sync --locked --dev --python 3.14.0`. Run it from this checkout with
 `uv run --offline --no-sync etf-expert --help`, or activate `.venv` and run
