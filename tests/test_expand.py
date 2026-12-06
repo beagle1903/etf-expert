@@ -199,3 +199,77 @@ def test_review_cannot_use_another_symbols_response(run):
     e.save(batch / "worksheet.json", work)
     with pytest.raises(ValueError, match="matching saved issuer"):
         e.execute(root, "check", batch)
+
+
+def test_unreadable_response_can_be_excluded_and_retried(run, monkeypatch):
+    root, _, routes, calls = run
+    batch = root / 'encoding'
+    e.execute(root, 'plan', batch, routes, 2)
+    fetch = e.collect
+
+    def encoded(source, folder, index):
+        if source['symbol'] == 'C':
+            calls.append('C')
+            raw = b'<html>Windows-1252 \x96 response</html>'
+            (folder / index).write_bytes(raw)
+            return dict(source, raw_file=index, sha256=e.digest(raw), error=None,
+                        collected_at_utc='2026-11-12T00:00:00+00:00')
+        return fetch(source, folder, index)
+
+    monkeypatch.setattr(e, 'collect', encoded)
+    e.execute(root, 'collect', batch)
+    e.execute(root, 'collect', batch)
+    assert calls == ['A', 'C']
+    extraction = e.read(batch / 'extraction.json')
+    assert 'UnicodeDecodeError' in extraction[1]['extraction_error']
+    e.execute(root, 'collect', batch, retry=True)
+    assert calls == ['A', 'C', 'C']
+    work = approved(batch)
+    # Unreadable evidence cannot approve claims even with a matching hash.
+    attempt = e.load(batch / 'state.json')['attempts'][1]
+    work['rows'][1]['review'] = dict(work['rows'][0]['review'])
+    src = {k: attempt[k] for k in ('url', 'sha256', 'collected_at_utc')}
+    work['rows'][1]['review'].update(listing_source=src, fee_and_exposure_source=src)
+    e.save(batch / 'worksheet.json', work)
+    with pytest.raises(ValueError, match='matching saved issuer'):
+        e.execute(root, 'check', batch)
+    work['rows'][1]['review'] = None
+    e.save(batch / 'worksheet.json', work)
+    e.execute(root, 'check', batch)
+    e.execute(root, 'publish', batch)
+    folder = e.Path(e.load(root / 'current.json')['active']['folder'])
+    assert len(e.read(folder / 'extraction_errors.json')) == 2
+    assert (folder / attempt['raw_file']).read_bytes() == b'<html>Windows-1252 \x96 response</html>'
+    e.execute(root, 'replay', batch)
+    # Integrity failures still reject the whole candidate.
+    (batch / attempt['raw_file']).write_bytes(b'corruption')
+    with pytest.raises(ValueError, match='Raw evidence mismatch'):
+        e.execute(root, 'replay', batch)
+
+
+def test_evidence_change_visible_with_identical_decisions(run):
+    root, _, routes, _ = run
+    for name in ('first', 'corrected'):
+        batch = root / name
+        e.execute(root, 'plan', batch, routes, 1)
+        e.execute(root, 'collect', batch)
+        work = approved(batch)
+        if name == 'corrected':
+            # First batch researched A, so priority would otherwise select C.
+            assert work['rows'][0]['symbol'] == 'A'
+            work['rows'][0]['review']['identifier']['value'] = '464287201'
+            work['rows'][0]['review_note'] = 'Corrected CUSIP after reviewing issuer document'
+            e.save(batch / 'worksheet.json', work)
+        e.execute(root, 'check', batch)
+        e.execute(root, 'publish', batch)
+        data = e.read(routes)
+        data['requests'] = [r for r in data['requests'] if r['symbol'] == 'A']
+        e.save(routes, data)
+    folder = e.Path(e.load(root / 'current.json')['active']['folder'])
+    changes = e.read(folder / 'changes.json')
+    assert changes['changes'] == []
+    assert changes['before'] == changes['after']
+    evidence = changes['evidence_changes']
+    assert len(evidence) == 1
+    assert evidence[0]['before']['identifier']['value'] == '464287200'
+    assert evidence[0]['after']['identifier']['value'] == '464287201'

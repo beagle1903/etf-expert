@@ -132,31 +132,35 @@ def plan(root, batch, routes, size):
 
 
 def documents(batch, state):
-    texts = {}
+    texts, errors = {}, {}
     for a in state["attempts"]:
         if a.get("raw_file"):
             path = batch / a["raw_file"]
             require(path.resolve().parent == batch.resolve() and
                     digest(path.read_bytes()) == a["sha256"], "Raw evidence mismatch")
         if not a["error"]:
-            texts[a["raw_file"]] = cached_text(batch, a)
-    return texts
+            try:
+                texts[a["raw_file"]] = cached_text(batch, a)
+            except (OSError, ValueError, UnicodeError) as exc:
+                errors[a["raw_file"]] = f"{type(exc).__name__}: {exc}"
+    return texts, errors
 
 
 def resume(batch, state, retry=False):
-    documents(batch, state)
+    _, errors = documents(batch, state)
     for request in state["selected"]["requests"]:
         for i, route in enumerate(request["sources"]):
             source = dict(route, symbol=request["symbol"], issuer=request["issuer"], route=i)
             prior = [a for a in state["attempts"] if a["symbol"] == source["symbol"] and a["route"] == i]
-            if prior and (not retry or not prior[-1]["error"]):
+            failed = prior and (prior[-1]["error"] or prior[-1].get("raw_file") in errors)
+            if prior and (not retry or not failed):
                 continue
             attempt = collect(source, batch, uuid4().hex)
             state["attempts"].append(dict(attempt, retry=bool(prior)))
             seal(batch / "state.json", state)
-    texts = documents(batch, state)
+    texts, errors = documents(batch, state)
     save(batch / "extraction.json", [
-        dict(attempt=a, lines=[line for line in texts.get(a.get("raw_file"), "").splitlines()
+        dict(attempt=a, extraction_error=errors.get(a.get("raw_file")), lines=[line for line in texts.get(a.get("raw_file"), "").splitlines()
              if re.search(r"cusip|isin|expense|fee|as of|duration|credit|exchange|ticker|benchmark|currency", line, re.I)])
         for a in state["attempts"]])
 
@@ -203,7 +207,7 @@ def preserve_fee_sources(record, prior):
                 fee["source"] = old_source
 
 
-def summary(before, after):
+def summary(before, after, before_records, after_records):
     def counts(report):
         c = report["counts"]
         return dict(c, unresolved=c["requested"] - c["comparison_ready"])
@@ -215,7 +219,11 @@ def summary(before, after):
 
     old, new = decisions(before), decisions(after)
     require(old.keys() == new.keys(), "Changed screening universe")
+    old_records = {listing_key(r["listing"]): r for r in before_records}
+    new_records = {listing_key(r["listing"]): r for r in after_records}
     return dict(before=counts(before), after=counts(after), blockers=after["blockers"],
+                evidence_changes=[dict(key=list(k), before=v, after=new_records[k])
+                                  for k, v in old_records.items() if v != new_records[k]],
                 changes=[dict(key=list(k), before=v, after=new[k])
                          for k, v in old.items() if v != new[k]])
 
@@ -227,7 +235,7 @@ def assemble(batch, state):
     require({k: v for k, v in work.items() if k != "rows"} ==
             {k: v for k, v in expected.items() if k != "rows"}, "Changed worksheet context")
     attempts = state["attempts"]
-    documents(batch, state)
+    _, errors = documents(batch, state)
     for request in state["selected"]["requests"]:
         for i in range(len(request["sources"])):
             require(any(a["symbol"] == request["symbol"] and a["route"] == i for a in attempts),
@@ -244,7 +252,8 @@ def assemble(batch, state):
     for record in updates:
         key = listing_key(record["listing"])
         prior = records.get(key, {})
-        verify_review(record, prior, attempts)
+        verify_review(record, prior, [a for a in attempts
+                      if a.get("raw_file") not in errors])
         record = deepcopy(record)
         preserve_fee_sources(record, prior)
         history.append(dict(prior_record=prior, listing=record["listing"], reason=notes[key]))
@@ -255,7 +264,9 @@ def assemble(batch, state):
     snapshot = prepare_snapshot(cohort, merged)
     after = build(snapshot["records"], profile)
     return dict(cohort=cohort, profile=profile, reviewed=merged, snapshot=snapshot,
-                simulation=after, changes=summary(before, after), worksheet=work, collection=state)
+                simulation=after, changes=summary(before, after,
+                    prepare_snapshot(cohort, reviewed)["records"], snapshot["records"]),
+                extraction_errors=errors, worksheet=work, collection=state)
 
 
 def candidate(batch, state, verify):

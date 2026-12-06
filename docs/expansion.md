@@ -30,7 +30,11 @@ Intent, name and catalogue information never approve claims.
 Only collect accesses the network. Respect issuer terms and stop on denied
 access. Each completed route checkpoints its attempt in state.json. Run collect
 again to finish unattempted routes. Add --retry to also retry failed routes
-once, retaining earlier failures and skipping successes. An interruption before
+once, retaining earlier failures and skipping successes. Responses with extraction
+errors are retryable too. Their original bytes and errors remain saved in
+extraction.json and the candidate's extraction_errors.json. Exclude those rows
+with a review_note while reviewing other usable responses. Hash mismatches
+remain fatal integrity failures. An interruption before
 the checkpoint can leave an unreferenced file. A fresh attempt uses a unique
 filename. Treat unreadable files, unexpected redirects, login pages or missing
 date context as reasons to investigate or exclude. No unattended retry runs.
@@ -62,6 +66,10 @@ Check writes a new candidate directory and candidate.json reference. No reviews,
 missing attempts, mismatched sources, altered context or baseline, duplicate
 keys and integrity failures stop publication. Review changes by listing,
 including collateral identity conflicts, drops, blockers and selection changes.
+In changes.json, changes compares decisions and evidence_changes includes full
+before/after records for every changed listing, even with identical decisions.
+Inspect both arrays before publication. Candidates prepared before these fields
+were added must run check again to regenerate their offline validation outputs.
 Unresolved means requested minus comparison-ready. Legitimate losses can be
 published after review. The recorded date, freshness rules, fee basis and
 profile stay fixed. To change dates or policy, establish a separate validated
