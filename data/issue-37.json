@@ -1,0 +1,155 @@
+{
+  "sampling_rule": "Purposive diagnostic sample pinned before live collection. Two requests per issuer, one intended equity and one intended bond. International equity at Vanguard/iShares/Schwab; specialized biotech, equal weighting and senior loans. Labels are research intentions, never verified classifications. Ten requests bound manual work and cover every issuer/asset-class pair, without estimating population coverage.",
+  "expansion_threshold": "Expand an issuer by 10 new funds only if both pilot requests are comparison-ready, no unresolved identity/fee conflict remains, and measured review time averages at most 10 minutes per request. Two of two is a route feasibility gate, not a statistical coverage estimate. Ten minutes bounds a next ten-fund batch at about 100 minutes of review. Otherwise repair the route/field gaps first.",
+  "requests": [
+    {
+      "issuer": "Vanguard",
+      "symbol": "VXUS",
+      "intent": "international equity",
+      "sources": [
+        {
+          "url": "https://workplace.vanguard.com/assets/corp/fund_communications/pdf_publish/us-products/fact-sheet/F3369.pdf",
+          "kind": "factsheet"
+        }
+      ]
+    },
+    {
+      "issuer": "Vanguard",
+      "symbol": "BSV",
+      "intent": "short government/credit bond",
+      "sources": [
+        {
+          "url": "https://workplace.vanguard.com/assets/corp/fund_communications/pdf_publish/us-products/fact-sheet/F0924.pdf",
+          "kind": "factsheet"
+        }
+      ]
+    },
+    {
+      "issuer": "iShares",
+      "symbol": "IXUS",
+      "intent": "international equity",
+      "sources": [
+        {
+          "url": "https://www.ishares.com/us/literature/fact-sheet/ixus-ishares-core-msci-total-international-stock-etf-fund-fact-sheet-en-us.pdf",
+          "kind": "factsheet"
+        }
+      ]
+    },
+    {
+      "issuer": "iShares",
+      "symbol": "IUSB",
+      "intent": "investment grade and high yield bond",
+      "sources": [
+        {
+          "url": "https://www.ishares.com/us/literature/fact-sheet/iusb-ishares-core-universal-usd-bond-etf-fund-fact-sheet-en-us.pdf",
+          "kind": "factsheet"
+        }
+      ]
+    },
+    {
+      "issuer": "State Street",
+      "symbol": "XBI",
+      "intent": "specialized biotech equity",
+      "sources": [
+        {
+          "url": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-xbi.pdf",
+          "kind": "factsheet"
+        },
+        {
+          "kind": "product",
+          "url": "https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-sp-biotech-etf-xbi"
+        }
+      ]
+    },
+    {
+      "issuer": "State Street",
+      "symbol": "SPSB",
+      "intent": "short corporate bond",
+      "sources": [
+        {
+          "url": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-spsb.pdf",
+          "kind": "factsheet"
+        },
+        {
+          "kind": "product",
+          "url": "https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-portfolio-short-term-corporate-bond-index-etf-spsb"
+        }
+      ]
+    },
+    {
+      "issuer": "Schwab",
+      "symbol": "SCHF",
+      "intent": "international equity",
+      "sources": [
+        {
+          "url": "https://www.schwabassetmanagement.com/products/schf",
+          "kind": "product"
+        }
+      ]
+    },
+    {
+      "issuer": "Schwab",
+      "symbol": "SCHR",
+      "intent": "intermediate treasury bond",
+      "sources": [
+        {
+          "url": "https://www.schwabassetmanagement.com/products/schr",
+          "kind": "product"
+        },
+        {
+          "kind": "factsheet",
+          "url": "https://bynder.schwab.com/m/25e9a9b344a6cfbb/"
+        }
+      ]
+    },
+    {
+      "issuer": "Invesco",
+      "symbol": "RSP",
+      "intent": "specialized equal weight equity",
+      "sources": [
+        {
+          "url": "https://www.invesco.com/us/financial-products/etfs/product-detail?productId=RSP",
+          "kind": "product"
+        }
+      ]
+    },
+    {
+      "issuer": "Invesco",
+      "symbol": "BKLN",
+      "intent": "specialized senior loan bond",
+      "sources": [
+        {
+          "url": "https://www.invesco.com/us/financial-products/etfs/product-detail?productId=BKLN",
+          "kind": "product"
+        }
+      ]
+    }
+  ],
+  "catalogues": [
+    {
+      "issuer": "Vanguard",
+      "url": "https://investor.vanguard.com/investment-products/list/etfs",
+      "kind": "product"
+    },
+    {
+      "issuer": "iShares",
+      "url": "https://www.ishares.com/us/product-data.jsn",
+      "kind": "product"
+    },
+    {
+      "issuer": "State Street",
+      "url": "https://www.ssga.com/us/en/intermediary/fund-finder",
+      "kind": "product"
+    },
+    {
+      "issuer": "Schwab",
+      "url": "https://www.schwabassetmanagement.com/product-finder",
+      "kind": "product"
+    },
+    {
+      "issuer": "Invesco",
+      "url": "https://www.invesco.com/us/financial-products/etfs/product-finder",
+      "kind": "product"
+    }
+  ]
+}
