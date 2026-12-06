@@ -6,19 +6,34 @@ Early phases use Python scripts and local JSON/Markdown files. No GUI, Docker, a
 
 ## Current research scope
 
-Use [the pinned US cohort](data/us-cohort.json) for ongoing research. It retains
-all 45 US listings from the December 6, 2026 run and excludes its 20 Xetra
-listings. US listing venue allows global exposure, including VEA. This file
-contains listing requests only. Review issuer evidence before screening.
+The current directory request list is [5,856 US ETF tickers](data/us-tickers.json),
+collected December 6, 2026 from Nasdaq Trader's December 4 directory. It includes
+all 45 funds from [the earlier reviewed cohort](data/us-cohort.json). Listing
+venue defines US scope, so funds with global exposure remain included.
+
+Use full directory discovery for broad research across issuers and strategies.
+It keeps every non-test, Nasdaq-traded row marked ETF, with no issuer filter,
+name-based strategy filter or quota. This is directory coverage, not proof of
+every US fund's existence or portfolio eligibility. Leveraged, inverse, commodity
+and other specialized funds remain requests until reviewed. Asset class, identity,
+fees and holdings remain unresolved at discovery.
 
 ```powershell
-uv run --offline --no-sync etf-expert review init data/us-cohort.json --output us-worksheet.json
+$run = "data/runs/us-full-new"
+uv run --offline --no-sync etf-expert discover-us "$run" --fetch --include data/us-cohort.json
+uv run --offline --no-sync etf-expert review init "$run/cohort.json" --output "$run/worksheet.json"
+# Replay the saved directory with the same prior-cohort input.
+uv run --offline --no-sync etf-expert discover-us "$run" --include data/us-cohort.json
 ```
 
-For a new sample, discovery uses the Nasdaq Trader directory across US exchanges
-and sets separate equity and bond quotas. Use a new folder for US-only discovery.
-Replaying a pinned mixed cohort preserves every original listing. The historical
-cross-venue examples below document earlier experiments.
+Use a new folder for each live collection. The optional included cohort retains
+prior symbols absent from the directory as explicit unresolved requests. Failed
+collection attempts and parse outcomes stay saved. A failed live fetch does not
+silently reuse an older success. Review issuer evidence before screening or
+allocation. Discovery does not carry over previously reviewed claims automatically.
+
+The older `discover` command remains a bounded iShares equity/bond pilot with
+per-group quotas. Its historical cross-venue runs remain replayable.
 
 ## Local workflow
 
@@ -38,6 +53,7 @@ Run `etf-expert COMMAND --help` for required inputs, outputs and examples.
 
 | Command | Inputs | Outputs |
 | --- | --- | --- |
+| `discover-us` | New run folder, `--fetch`, optional prior US cohort | Full cohort, raw directory, collection and parse outcomes |
 | `discover` | Run folder; `--fetch nasdaq` for collection, omit for replay | Saved responses, `collection.json`, pinned `pilot-universe.json`, `coverage.json` |
 | `discover-tickers` | Pinned ticker JSON, saved Nasdaq directory, collection metadata | Cohort JSON with every request and its resolution |
 | `review init` / `review export` | Cohort or ticker list / manually edited worksheet and evidence date | Blank worksheet / checked issuer-review JSON |
