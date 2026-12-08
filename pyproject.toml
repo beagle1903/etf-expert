@@ -23,4 +23,16 @@ package-dir = {etf_expert = "scripts", "etf_expert.data" = "data"}
 "etf_expert.data" = ["universe.json"]
 
 [dependency-groups]
-dev = ["pytest>=8,<10"]
+dev = ["pytest>=8,<10", "pytest-cov>=7,<8"]
+
+[tool.pytest.ini_options]
+addopts = "--cov --cov-config=pyproject.toml --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["scripts", "data"]
+omit = ["data/runs/*"]
+patch = ["subprocess"]
+
+[tool.coverage.report]
+fail_under = 83
+precision = 2
