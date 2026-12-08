@@ -379,6 +379,10 @@ candidate decisions, weights, and cash amounts. See the
 GitHub Actions runs the offline tests on pull requests targeting `main` and on
 pushes to `main`. The single Windows job uses Python 3.14.0 and uv 0.9.7, installs
 the locked dependencies, then runs `uv run --offline --no-sync pytest`.
+This command also enforces the line-coverage minimum configured once in
+`pyproject.toml`, using pytest-cov and coverage.py from the locked dev dependencies.
+The minimum is 83%, calculated as `floor(84.79 - 1)` from the December 8,
+2026 baseline: 2,229 of 2,629 executable statements, with all 137 tests passing.
 
 Dependency installation needs network access. The tests use supplied inputs;
 the workflow does not run the live Yahoo or issuer collectors and does not need
@@ -389,6 +393,20 @@ locally with Python 3.14.0 selected:
 uv sync --locked --dev --python 3.14.0
 uv run --offline --no-sync pytest
 ```
+
+Coverage measures all Python source in `scripts/` (installed as `etf_expert`)
+and `data/`, including files no test imports. Python subprocesses launched by
+the CLI tests are measured too. Tests, virtualenvs, dependencies and build
+artifacts are outside these source roots; ignored generated research runs in
+`data/runs/` are explicitly omitted. There is no frontend. JSON evidence,
+Markdown documentation and plugin instructions are outside executable Python
+coverage. No application source is omitted to improve the result.
+
+The terminal report lists missing lines. This is an offline test coverage gate;
+it does not establish live provider access or ETF evidence completeness.
+For the check to block merging, repository branch protection or a ruleset must
+require the `Windows / Python 3.14` status check. Adding this workflow alone
+does not make the check required.
 
 See the [bounded issuer collection pilot](docs/issuer-registry.md) for candidate PDF retrieval, offline hash checks and manual review.
 

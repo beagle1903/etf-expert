@@ -34,5 +34,5 @@ jobs:
       - name: Install locked dependencies
         run: uv sync --locked --dev
 
-      - name: Run offline tests
+      - name: Run offline tests and enforce coverage minimum
         run: uv run --offline --no-sync pytest

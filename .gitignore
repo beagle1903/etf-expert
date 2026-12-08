@@ -1,6 +1,10 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
 .env
 data/runs/
 build/
