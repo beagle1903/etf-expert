@@ -128,3 +128,129 @@ def test_invalid_profile_reports_inexact_cash_and_invalid_weights():
     item["allocations"][0]["weight_bps"] = 9000
     with pytest.raises(ValueError, match="sum to 10,000"):
         build([], item)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("risk_tolerance", None), ("risk_tolerance", "Medium"), ("risk_tolerance", []),
+    ("investment_horizon_months", None), ("investment_horizon_months", True),
+    ("investment_horizon_months", 0), ("investment_horizon_months", 1201),
+    ("investment_horizon_months", 36.0), ("investment_horizon_months", "36"),
+])
+def test_invalid_preferences_are_not_silently_unspecified(field, value):
+    with pytest.raises(ValueError, match=field):
+        build([], {**profile(), field: value})
+
+
+@pytest.mark.parametrize("months,cap,duration,credit", [
+    (1, 0, "1", "0"), (35, 0, "1", "0"),
+    (36, 6000, "3", "10"), (83, 6000, "3", "10"),
+    (84, 10000, None, None), (1200, 10000, None, None),
+])
+def test_horizon_boundaries_control_equity_and_bond_rules(months, cap, duration, credit):
+    item = profile()
+    item["investment_horizon_months"] = months
+    item["allocations"] = [{"strategy": "bond", "positions": 1, "weight_bps": 10000, "fee_metric": "ter"}]
+    result = build([fund("D", 10, strategy="bond")], item)
+    policy = result["preference_policy"]
+    constraints = policy["effective_constraints"]
+    assert constraints["max_equity_weight_bps"] == cap
+    assert constraints["allocations"][0]["max_duration_years"] == duration
+    assert constraints["allocations"][0]["max_below_ig_pct"] == credit
+    assert result["status"] == ("allocated" if months >= 84 else "infeasible")
+
+
+def balanced_profile(**preferences):
+    return {**profile(), **preferences, "allocations": [
+        {"strategy": "equity", "positions": 1, "weight_bps": 3000, "fee_metric": "ter"},
+        {"strategy": "bond", "positions": 1, "weight_bps": 7000, "fee_metric": "ter"},
+    ]}
+
+
+def test_risk_and_horizon_independently_change_selection_on_same_cohort():
+    long_bond = fund("D", 5, strategy="bond")
+    short_bond = fund("E", 10, strategy="bond")
+    short_bond["bond_risk"].update(duration_years="2", credit_weights_percent={"AAA": "100"})
+    records = [fund("A", 5), long_bond, short_bond]
+    for preferences, expected in [({"risk_tolerance": "high"}, "D"),
+                                  ({"risk_tolerance": "medium"}, "D"),
+                                  ({"risk_tolerance": "low"}, "E"),
+                                  ({"investment_horizon_months": 84}, "D"),
+                                  ({"investment_horizon_months": 36}, "E")]:
+        item = balanced_profile(**preferences)
+        original = deepcopy(item)
+        result = build(records, item)
+        assert result["status"] == "allocated"
+        assert [p["symbol"] for p in result["positions"]] == [expected, "A"]
+        assert [p["weight_bps"] for p in result["positions"]] == [7000, 3000]
+        assert result["counts"]["requested"] == 3
+        assert item == original
+
+
+def test_combined_preferences_and_explicit_bond_caps_use_strictest_limits():
+    item = balanced_profile(risk_tolerance="low", investment_horizon_months=36)
+    item["allocations"][1].update(max_duration_years=2, max_below_ig_pct=50, hedged_to="EUR")
+    result = build([], item)
+    limits = result["preference_policy"]["effective_constraints"]
+    assert limits["max_equity_weight_bps"] == 3000
+    assert limits["allocations"][1]["max_duration_years"] == "2"
+    assert limits["allocations"][1]["max_below_ig_pct"] == "0"
+    assert limits["allocations"][1]["hedged_to"] == "EUR"
+    assert result["preference_policy"]["weight_check"] == "passed"
+    assert result["status"] == "infeasible"  # No eligible funds; a weight pass is not an allocation pass.
+
+
+@pytest.mark.parametrize("preferences", [{"risk_tolerance": "medium"}, {"investment_horizon_months": 83},
+                                         {"risk_tolerance": "high", "investment_horizon_months": 1}])
+def test_conflicting_weights_withhold_cash_and_keep_all_candidates(preferences):
+    item = {**profile(), **preferences}
+    records = [fund(s, 10) for s in "ABC"]
+    result = build(records, item)
+    assert result["status"] == "infeasible" and not result["positions"]
+    assert "Requested equity weight 10000 bp exceeds" in result["blockers"][0]
+    assert result["preference_policy"]["weight_check"] == "failed"
+    assert result["cash"]["initial_unallocated_cents"] == 100001
+    assert result["cash"]["recurring_unallocated_cents"] == 2
+    assert result["counts"]["requested"] == 3
+    assert all(not row["selected"] and "withheld" in row["selection"] for row in result["candidates"])
+
+
+def test_missing_bond_risk_evidence_cannot_pass_preferences_and_legacy_has_no_policy():
+    item = balanced_profile(risk_tolerance="low")
+    bond = fund("D", 5, strategy="bond")
+    bond["bond_risk"] = None
+    result = build([fund("A", 5), bond], item)
+    row = next(row for row in result["candidates"] if row["symbol"] == "D")
+    assert result["status"] == "infeasible" and row["screen_status"] == "unknown"
+    assert result["preference_policy"]["requested"]["investment_horizon_months"] is None
+    assert result["preference_policy"]["version"] == "illustrative-preferences-v1"
+    assert "preference_policy" not in build([fund(s, 5) for s in "ABC"], profile())
+
+
+@pytest.mark.parametrize("risk,equity", [("low", 3000), ("medium", 6000)])
+def test_equity_cap_is_inclusive_and_one_bp_above_is_infeasible(risk, equity):
+    item = balanced_profile(risk_tolerance=risk)
+    bond = fund("D", 5, strategy="bond")
+    bond["bond_risk"].update(duration_years="1", credit_weights_percent={"AAA": "100"})
+    item["allocations"][0]["weight_bps"] = equity
+    item["allocations"][1]["weight_bps"] = 10000 - equity
+    assert build([fund("A", 5), bond], item)["status"] == "allocated"
+    item["allocations"][0]["weight_bps"] += 1
+    item["allocations"][1]["weight_bps"] -= 1
+    assert build([fund("A", 5), bond], item)["preference_policy"]["weight_check"] == "failed"
+
+
+def test_short_horizon_can_allocate_bonds_but_low_tolerance_rejects_credit_risk():
+    item = profile()
+    item.update(investment_horizon_months=1, risk_tolerance="high")
+    item["allocations"] = [{"strategy": "bond", "positions": 1, "weight_bps": 10000, "fee_metric": "ter"}]
+    bond = fund("D", 5, strategy="bond")
+    bond["bond_risk"].update(duration_years="1", credit_weights_percent={"AAA": "100"})
+    assert build([bond], item)["status"] == "allocated"
+    bond["bond_risk"]["duration_years"] = "1.01"
+    assert build([bond], item)["status"] == "infeasible"
+    item = balanced_profile(risk_tolerance="low")
+    bond["bond_risk"].update(duration_years="2", credit_weights_percent={"AAA": "99", "BB": "1"})
+    result = build([fund("A", 5), bond], item)
+    assert result["status"] == "infeasible"
+    assert any("below-investment-grade weight 1% exceeds 0%" in reason
+               for row in result["candidates"] for reason in row["reasons"])

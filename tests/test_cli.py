@@ -101,3 +101,16 @@ def test_invalid_command_and_missing_inputs_keep_usage_exit_status(tmp_path):
     invoke(tmp_path, "unknown", status=2)
     invoke(tmp_path, "prepare-snapshot", status=2)
     invoke(tmp_path, "allocate", "missing.json", "missing-profile.json", status=2)
+
+
+def test_preference_conflict_is_saved_with_exit_one(tmp_path):
+    snapshot = write(tmp_path / "snapshot.json", {"records": [fund(s, 10) for s in "ABC"]})
+    settings = write(tmp_path / "profile.json", {**profile(), "risk_tolerance": "low"})
+    output = tmp_path / "portfolio.json"
+    invoke(tmp_path, "allocate", snapshot, settings, "--output", output, status=1)
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert result["preference_policy"]["weight_check"] == "failed"
+    assert result["cash"]["initial_unallocated_cents"] == 100001
+    assert len(result["candidates"]) == 3
+    write(settings, {**profile(), "investment_horizon_months": False})
+    invoke(tmp_path, "allocate", snapshot, settings, status=2)

@@ -109,6 +109,10 @@ uv run --offline --no-sync etf-expert allocate "$run/snapshot.json" "$run/profil
 ```
 
 Use your evidence date and create your own [allocation profile](docs/portfolio-rules.md).
+Optional `risk_tolerance` and `investment_horizon_months` apply documented
+[illustrative preference limits](docs/portfolio-rules.md#optional-preference-policy)
+to explicit sleeve weights and existing bond screens. Conflicts are saved as
+infeasible results; profiles omitting both controls retain historical behavior.
 The `--offline` option controls uv's package access; `discover --fetch` still
 explicitly requests network collection. Omit `--fetch` to replay discovery.
 Discovery is research scope, not portfolio eligibility. Issuer review remains
