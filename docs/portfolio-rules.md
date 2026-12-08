@@ -8,7 +8,79 @@ its candidates. Optional fee caps apply to that same metric. Optional bond
 limits use dated effective duration, credit weights, and hedge evidence.
 The profile may explicitly exclude listing symbols. The evidence age defaults
 to 180 days as in comparison. All profile fields affect the rules or cash
-arithmetic. There are no horizon or drawdown inputs.
+arithmetic. Optional risk-tolerance and horizon controls apply the illustrative
+policy below. There is no drawdown input or measured risk classification.
+
+## Optional preference policy
+
+Add `risk_tolerance` (`"low"`, `"medium"`, or `"high"`) and/or
+`investment_horizon_months` (an integer from 1 through 1200) at profile level.
+Omit an unknown preference; explicit nulls, booleans, fractional months and
+strings containing numbers are invalid. The 100-year upper bound catches unit
+mistakes; it is an input convention. The controls are independent.
+
+Policy `illustrative-preferences-v1` applies these additional limits:
+
+| Requested tolerance | Maximum equity weight | Maximum bond effective duration | Maximum bond below-IG upper bound |
+| --- | ---: | ---: | ---: |
+| low | 30% | 3 years | 0% |
+| medium | 60% | 7 years | 10% |
+| high | 100% | No added cap | No added cap |
+
+| Horizon in months | Maximum equity weight | Maximum bond effective duration | Maximum bond below-IG upper bound |
+| --- | ---: | ---: | ---: |
+| 1–35 | 0% | 1 year | 0% |
+| 36–83 | 60% | 3 years | 10% |
+| 84–1200 | 100% | No added cap | No added cap |
+
+These are transparent illustrative engineering defaults, not empirically
+calibrated suitability recommendations. The qualitative rationale is to limit
+equity exposure when tolerance or time available is lower, and to restrict
+bond interest-rate and credit exposure rather than treating all bonds as safe.
+[Investor.gov's asset-allocation guidance](https://www.investor.gov/introduction-investing/getting-started/asset-allocation)
+supports considering both horizon and tolerance; it does not prescribe these
+numeric thresholds. The thresholds are deliberately simple policy choices.
+Effective duration is interest-rate sensitivity, not maturity or a promise of
+recovery by the requested horizon. A longer horizon never guarantees loss
+recovery. A passing profile does not establish capital preservation, measured
+volatility, drawdown, diversification, or personal suitability. Even the short
+horizon bond-only profile can lose money; the current allocator has no cash
+reserve sleeve.
+
+Explicit allocation weights remain mandatory, positive and summing to 10,000
+bp. The policy checks those weights without rewriting them or inventing bond
+positions. A cap of 30% equity implies at least 70% bonds in this two-class
+model. A zero equity cap requires omitting the equity allocation entirely.
+When controls coexist, use the smallest applicable equity cap and the smallest
+applicable bond caps, including explicit allocation caps. A stricter explicit
+cap is honored; a looser one cannot override a preference. Fees, hedge targets,
+position counts and source-evidence rules retain their existing meaning.
+Absent preference caps add no restriction and do not erase explicit caps.
+
+A weight conflict is a valid but infeasible request: the CLI saves actionable
+blockers and every candidate, withholds all positions and cash, and exits 1.
+Correct weights can still be infeasible if enough eligible bonds or equities
+are unavailable. Missing or ambiguous bond evidence cannot pass a cap.
+Invalid preference values exit 2 as other invalid inputs do.
+
+For example, extend the JSON example below with `"risk_tolerance": "medium"`
+and `"investment_horizon_months": 120`, and change weights to 6000/4000.
+Its requested 5.10-year bond cap remains stricter than the policy's 7-year cap,
+and its 5% credit cap remains stricter than 10%. Leaving equity at 6001 bp
+instead produces a policy conflict. Lowering horizon to 36 months retains
+the 60% equity cap but tightens bond duration to 3 years. Run it through the
+same `etf-expert allocate snapshot.json profile.json --output portfolio.json`.
+
+Controlled results include `preference_policy`: requested values (null for
+an omitted control), version, effective weights/counts/fee/bond constraints,
+explanations, limitations, and a `weight_check` with its blockers. That check
+covers the requested mix only; overall `status` and candidate reasons cover
+evidence and fund capacity. It is not a measured risk label. Profiles omitting
+both controls have the exact historical output schema and behavior, with no
+inferred preferences or extra policy field.
+
+See the [saved-cohort acceptance report](risk-controls-2026-12-08.md) for
+contrasting offline profiles, including an infeasible low-tolerance request.
 
 ## Selection and weights
 

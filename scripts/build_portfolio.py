@@ -54,7 +54,7 @@ def cash_cents(value):
 
 
 def validate_profile(profile):
-    validate_fields(profile, "as_of market currency initial_cash recurring_cash excluded_symbols max_age_days allocations",
+    validate_fields(profile, "as_of market currency initial_cash recurring_cash excluded_symbols max_age_days allocations risk_tolerance investment_horizon_months",
                     "profile")
     date = observation_date(profile.get("as_of"))
     age = profile.get("max_age_days", 180)
@@ -95,9 +95,72 @@ def validate_profile(profile):
         )
     if sum(a.weight_bps for a in allocations.values()) != BPS:
         raise ValueError("Allocation weights must sum to 10,000 basis points")
+    preference_policy(profile, allocations)  # Validate optional controls for every caller.
     filters = Filters(date, age, market=market, currency=currency,
                       excluded_symbols=tuple(s.strip().upper() for s in exclusions))
     return filters, allocations, cash_cents(profile.get("initial_cash")), cash_cents(profile.get("recurring_cash"))
+
+
+def preference_policy(profile, allocations):
+    """Apply illustrative suitability limits without inferring or replacing weights."""
+    if not {"risk_tolerance", "investment_horizon_months"} & profile.keys():
+        return allocations, None
+    risk = profile.get("risk_tolerance")
+    horizon = profile.get("investment_horizon_months")
+    if "risk_tolerance" in profile and (not isinstance(risk, str) or risk not in ("low", "medium", "high")):
+        raise ValueError("risk_tolerance must be low, medium or high; omit it when unspecified")
+    if "investment_horizon_months" in profile and (type(horizon) is not int or not 1 <= horizon <= 1200):
+        raise ValueError("investment_horizon_months must be an integer from 1 to 1200; omit it when unspecified")
+    # (maximum equity bps, maximum bond effective duration, maximum below-IG %).
+    risk_limits = {"low": (3000, 3, 0), "medium": (6000, 7, 10), "high": (10000, None, None)}
+    limits, explanations = [], []
+    if risk is not None:
+        limits.append(risk_limits[risk])
+        explanations.append(f"risk_tolerance={risk}: equity cap {limits[-1][0]} bp; "
+                            f"bond duration cap {limits[-1][1]} years; below-IG cap {limits[-1][2]}% (None means no added cap)")
+    if horizon is not None:
+        limits.append((0, 1, 0) if horizon < 36 else (6000, 3, 10) if horizon < 84 else (10000, None, None))
+        explanations.append(f"investment_horizon_months={horizon}: equity cap {limits[-1][0]} bp; "
+                            f"bond duration cap {limits[-1][1]} years; below-IG cap {limits[-1][2]}% (None means no added cap)")
+    equity_cap = min(limit[0] for limit in limits)
+
+    def tighter(explicit, index):
+        values = [Decimal(limit[index]) for limit in limits if limit[index] is not None]
+        if explicit is not None:
+            values.append(explicit)
+        return min(values) if values else None
+
+    effective = dict(allocations)
+    if bond := allocations.get("bond"):
+        effective["bond"] = replace(bond, max_duration_years=tighter(bond.max_duration_years, 1),
+                                    max_below_ig_pct=tighter(bond.max_below_ig_pct, 2))
+    equity_weight = allocations["equity"].weight_bps if "equity" in allocations else 0
+    blockers = []
+    if equity_weight > equity_cap:
+        blockers.append(f"Requested equity weight {equity_weight} bp exceeds preference-policy cap {equity_cap} bp; "
+                        "edit allocations to reduce equity and increase bonds, or revise the requested preferences")
+    explanations.append("Explicit weights and position counts are retained. The strictest enabled cap applies; "
+                        "a looser explicit bond cap cannot override a preference cap.")
+    return effective, {
+        "version": "illustrative-preferences-v1",
+        "requested": {"risk_tolerance": risk, "investment_horizon_months": horizon},
+        "effective_constraints": {
+            "max_equity_weight_bps": equity_cap,
+            "allocations": [
+                {"strategy": a.strategy, "positions": a.positions, "weight_bps": a.weight_bps,
+                 "fee_metric": a.fee_metric, "fee_cap_bps": str(a.fee_cap_bps) if a.fee_cap_bps is not None else None,
+                 "max_duration_years": str(a.max_duration_years) if a.max_duration_years is not None else None,
+                 "max_below_ig_pct": str(a.max_below_ig_pct) if a.max_below_ig_pct is not None else None,
+                 "hedged_to": a.hedged_to}
+                for a in effective.values()
+            ],
+        },
+        "weight_check": "failed" if blockers else "passed",
+        "blockers": blockers, "explanations": explanations,
+        "limitations": ["Illustrative policy limits, not measured portfolio risk or a personal suitability assessment.",
+                        "Passing caps does not guarantee capital preservation or recovery over any horizon.",
+                        "No volatility, drawdown, sector concentration or holdings-overlap constraint is enforced."],
+    }
 
 
 def candidate_key(candidate):
@@ -227,8 +290,15 @@ def allocate_cents(positions, cents):
 
 def build(records, profile):
     filters, allocations, initial, recurring = validate_profile(profile)
+    allocations, policy = preference_policy(profile, allocations)
     rows = candidates(records, filters, allocations)
     positions, blockers, capacity = select(rows, allocations)
+    if policy and policy["blockers"]:
+        blockers = policy["blockers"] + blockers
+        positions = []
+        for row in rows:
+            if row["screen_status"] == "passed":
+                row["selection"] = "allocation withheld because portfolio is infeasible"
     if positions:
         initial_cash = allocate_cents(positions, initial)
         recurring_cash = allocate_cents(positions, recurring)
@@ -238,7 +308,7 @@ def build(records, profile):
     for row in rows:
         row["selected"] = candidate_key(row) in selected
         row.setdefault("selection", f"screen {row['screen_status']}")
-    return {
+    result = {
         "status": "infeasible" if blockers else "allocated",
         "profile": profile,
         "cash": {
@@ -258,6 +328,9 @@ def build(records, profile):
         "allocated_weight_bps": sum(row["weight_bps"] for row in positions),
         "allocation_capacity": capacity, "positions": positions, "blockers": blockers, "candidates": rows,
     }
+    if policy is not None:
+        result["preference_policy"] = policy
+    return result
 
 
 def main(argv=None, *, prog=None):
