@@ -202,3 +202,35 @@ ranked behind the first two equal-cost bond listings. The position weights
 and total cash were identical. Lowering that duration cap to `4.29` produced
 zero qualifying bonds for two requested positions and withheld the entire
 allocation. All three runs replayed saved issuer evidence offline.
+
+## Optional fee fallback and benchmark groups
+
+Run the [three-group example](../data/us-equity-groups.json) on a reviewed
+snapshot from the checkout root with a fresh output path.
+
+```powershell
+etf-expert allocate snapshot.json data/us-equity-groups.json --output grouped.json
+```
+
+Both allocation fields are optional. Omit them to replay earlier profiles.
+
+* Set `allow_gross_fallback` to true with `fee_metric` set to
+  `expense_ratio` to use a sourced, dated `gross_expense_ratio` only when
+  there is no primary claim. A stale, future, invalid, conflicting or
+  over-cap primary claim cannot trigger substitution. The same age and
+  cap apply. The actual metric appears in `ranking_fee_metric` and its
+  amount determines ranking. Gross expenses can overstate costs after
+  waivers. Net fees alone do not qualify for this fallback.
+* Map group names to lists of issuer benchmark labels in `exposure_groups`.
+  Matching ignores case and repeated whitespace. Each label may occur once.
+  The existing fee order picks at most one position per group. Unmapped
+  funds retain their screening status and cannot fill a position. Review
+  new or changed labels before extending the map. Insufficient groups
+  withhold the allocation. Share-class and exact-label checks still apply.
+
+The example assumes three equal equity positions across broad US (including
+large-cap proxies), developed ex-US and emerging markets. These are deliberate
+portfolio preferences. Index providers may classify countries differently.
+The groups do not measure holdings overlap or guarantee independent exposures.
+A sector or style fund can pass screening and still fall outside this example.
+The standalone screen continues to evaluate its explicitly requested metrics.
