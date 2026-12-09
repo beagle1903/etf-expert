@@ -442,3 +442,5 @@ are distinct. Listings and positions are matched by key regardless of row
 order. Other arrays (including fees and collection attempts) compare by
 index, so reordering them may produce differences. Snapshot metadata is
 reported separately from listing evidence.
+
+See [optional gross fee fallback and benchmark groups](docs/portfolio-rules.md#optional-fee-fallback-and-benchmark-groups) for a three-region allocation example.

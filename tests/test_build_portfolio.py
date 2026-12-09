@@ -254,3 +254,68 @@ def test_short_horizon_can_allocate_bonds_but_low_tolerance_rejects_credit_risk(
     assert result["status"] == "infeasible"
     assert any("below-investment-grade weight 1% exceeds 0%" in reason
                for row in result["candidates"] for reason in row["reasons"])
+
+
+def test_gross_fallback_requires_absent_primary_and_keeps_actual_basis():
+    p = profile()
+    a = p["allocations"][0]
+    a.update(positions=1, fee_metric="expense_ratio", fee_cap_bps=25)
+    r = fund("A", 25)
+    gross = r["annual_fees"][0]
+    gross["metric"] = "gross_expense_ratio"
+    assert not build([r], p)["positions"]
+    a["allow_gross_fallback"] = True
+    assert build([r], p)["positions"][0]["ranking_fee_metric"] == "gross_expense_ratio"
+    for changes in ({"annual_basis_points": 26}, {"as_of": "2025-01-01"}, {"as_of": None},
+                    {"as_of": "2027-01-01"}, {"source": {"url": ""}}):
+        r["annual_fees"] = [{**gross, **changes}]
+        assert not build([r], p)["positions"]
+        r["annual_fees"] = [gross, {**gross, "metric": "expense_ratio", **changes}]
+        assert not build([r], p)["positions"]
+    primary = dict(gross, metric="expense_ratio", annual_basis_points=12)
+    r["annual_fees"] = [gross, primary]
+    assert build([r], p)["positions"][0]["ranking_fee_metric"] == "expense_ratio"
+    r["annual_fees"].append(dict(primary, annual_basis_points=13))
+    assert not build([r], p)["positions"]
+
+
+def test_group_selection_preserves_eligibility_and_withholds_incomplete_allocations():
+    p = profile()
+    a = p["allocations"][0]
+    a.update(positions=2, exposure_groups={"US": ["benchmark A", "Benchmark  B"], "other": ["Benchmark D"]})
+    funds = [fund(s, i) for i, s in enumerate("ABCD", 1)]
+    result = build(funds, p)
+    assert result["counts"]["eligible"] == 4
+    assert [(r["symbol"], r["exposure_group"]) for r in result["positions"]] == [("A", "US"), ("D", "other")]
+    assert result == build(funds[::-1], p)
+    assert build(funds[:3], p)["status"] == "infeasible"
+    assert not build(funds[:3], p)["positions"]
+
+
+@pytest.mark.parametrize("options", [
+    {"allow_gross_fallback": True}, {"allow_gross_fallback": "yes"},
+    {"exposure_groups": {}}, {"exposure_groups": {"a": ["X"], "b": [" x "]}},
+    {"exposure_groups": {"a": "X"}}, {"exposure_groups": {"a": [" "]}},
+])
+def test_reject_invalid_optional_selection_rules(options):
+    p = profile()
+    p["allocations"][0].update(options)
+    with pytest.raises(ValueError):
+        build([], p)
+
+
+@pytest.mark.parametrize("flag", ["expense_ratio", "fee", "gross_expense_ratio"])
+def test_gross_fallback_respects_conflict_flags_without_primary_claim(flag):
+    p = profile()
+    p["allocations"][0].update(
+        positions=1, fee_metric="expense_ratio", fee_cap_bps=25,
+        allow_gross_fallback=True,
+    )
+    r = fund("A", 10)
+    r["annual_fees"][0]["metric"] = "gross_expense_ratio"
+    assert build([r], p)["counts"]["eligible"] == 1
+    r["conflicts"] = [flag]
+    result = build([r], p)
+    assert result["counts"]["eligible"] == 0
+    assert not result["positions"]
+    assert result["candidates"][0]["screen_status"] == "unknown"

@@ -9,9 +9,9 @@ from pathlib import Path
 import re
 
 if __package__:
-    from .screen_etfs import FEE_METRICS, Filters, assess, compare, decimal, fee_evidence, observation_date, source_url
+    from .screen_etfs import FEE_METRICS, Filters, assess, compare, conflict, decimal, fee_evidence, observation_date, source_url
 else:  # Keep direct Python script callers working.
-    from screen_etfs import FEE_METRICS, Filters, assess, compare, decimal, fee_evidence, observation_date, source_url
+    from screen_etfs import FEE_METRICS, Filters, assess, compare, conflict, decimal, fee_evidence, observation_date, source_url
 
 
 BPS = 10_000
@@ -27,6 +27,8 @@ class Allocation:
     max_duration_years: Decimal | None
     max_below_ig_pct: Decimal | None
     hedged_to: str | None
+    allow_gross_fallback: bool = False
+    exposure_groups: dict | None = None
 
 
 def validate_fields(value, allowed, name):
@@ -72,7 +74,7 @@ def validate_profile(profile):
         raise ValueError("Specify at least one allocation")
     for allocation in raw_allocations:
         validate_fields(allocation,
-                        "strategy positions weight_bps fee_metric fee_cap_bps max_duration_years max_below_ig_pct hedged_to",
+                        "strategy positions weight_bps fee_metric fee_cap_bps max_duration_years max_below_ig_pct hedged_to allow_gross_fallback exposure_groups",
                         "allocation")
         strategy, metric = allocation.get("strategy"), allocation.get("fee_metric")
         positions, weight = allocation.get("positions"), allocation.get("weight_bps")
@@ -90,8 +92,24 @@ def validate_profile(profile):
             raise ValueError("Hedge target must be a three-letter currency code or unhedged")
         if strategy == "equity" and any(value is not None for value in (duration, credit, hedge)):
             raise ValueError("Duration, credit and hedge limits apply to the bond allocation")
+        fallback = allocation.get("allow_gross_fallback", False)
+        if type(fallback) is not bool or (fallback and metric != "expense_ratio"):
+            raise ValueError("Gross fallback requires a boolean and expense_ratio as primary metric")
+        groups = allocation.get("exposure_groups", {})
+        if not isinstance(groups, dict) or ("exposure_groups" in allocation and not groups):
+            raise ValueError("Specify a nonempty exposure_groups object")
+        by_label = {}
+        for group, labels in groups.items():
+            if not group.strip() or not isinstance(labels, list) or not labels:
+                raise ValueError("Each exposure group needs a name and benchmark labels")
+            for label in labels:
+                key = " ".join(label.casefold().split()) if isinstance(label, str) else ""
+                if not key or key in by_label:
+                    raise ValueError("Exposure labels must be nonempty and unique across groups")
+                by_label[key] = group
         allocations[strategy] = Allocation(
-            strategy, positions, weight, metric, amount(allocation.get("fee_cap_bps"), "fee cap"), duration, credit, hedge
+            strategy, positions, weight, metric, amount(allocation.get("fee_cap_bps"), "fee cap"), duration, credit, hedge,
+            fallback, by_label or None,
         )
     if sum(a.weight_bps for a in allocations.values()) != BPS:
         raise ValueError("Allocation weights must sum to 10,000 basis points")
@@ -194,7 +212,16 @@ def candidates(records, filters, allocations):
         listing = record["listing"]
         strategy = listing.get("strategy")
         allocation = allocations.get(strategy)
-        result = assess(record, rules[strategy]) if allocation else assess(record, filters)
+        rule = rules.get(strategy, filters)
+        metric = allocation.fee_metric if allocation else None
+        if (allocation and allocation.allow_gross_fallback
+                and not conflict(record, metric) and not any(
+            claim.get("metric") == metric for claim in record.get("annual_fees") or ()
+        ) and any(claim.get("metric") == "gross_expense_ratio" for claim in record.get("annual_fees") or ())):
+            metric = "gross_expense_ratio"
+            if allocation.fee_cap_bps is not None:
+                rule = replace(rule, fee_caps={metric: allocation.fee_cap_bps})
+        result = assess(record, rule)
         status, reasons = result["status"], result["reasons"].copy()
         if allocation is None and strategy in ("equity", "bond"):
             status, reasons = "failed", ["asset class has no profile allocation", *reasons]
@@ -203,7 +230,7 @@ def candidates(records, filters, allocations):
             reasons.append("asset class is unresolved")
         fee = None
         if status == "passed":
-            fee, problem = fee_evidence(record, allocation.fee_metric, rules[strategy])
+            fee, problem = fee_evidence(record, metric, rule)
             if problem:
                 status = "unknown"
                 reasons.append(f"{allocation.fee_metric} · {problem}")
@@ -221,7 +248,7 @@ def candidates(records, filters, allocations):
             "researched": bool(source_url(record.get("fee_and_exposure_source")) or source_url(risk.get("source"))),
             "comparison_ready": base["comparison_ready"], "screen_status": status, "reasons": reasons,
             "ranking_fee_bps": str(fee) if fee is not None else None,
-            "ranking_fee_metric": allocation.fee_metric if allocation else None,
+            "ranking_fee_metric": metric,
             "fee_observations": record.get("annual_fees") or [],
             "duration_years": risk.get("duration_years"), "duration_as_of": risk.get("duration_as_of"),
             "below_ig_range_percent": [str(bound) for bound in credit_range] if credit_range else None,
@@ -244,18 +271,28 @@ def select(rows, allocations):
             key=lambda row: (Decimal(row["ranking_fee_bps"]), row["symbol"], row["venue"]),
         )
         taken, identities, labels = [], set(), set()
+        groups = set()
         for row in pool:
             identity, label = row["identity"], row["exposure_key"]
+            group = (a.exposure_groups or {}).get(label)
+            if a.exposure_groups:
+                row["exposure_group"] = group
             if identity in identities:
                 row["selection"] = "share class already selected"
             elif label in labels:
                 row["selection"] = "exposure label already selected in this asset class"
+            elif a.exposure_groups and group is None:
+                row["selection"] = "benchmark not mapped to a configured exposure group"
+            elif group in groups:
+                row["selection"] = f"exposure group already selected: {group}"
             elif len(taken) == a.positions:
                 row["selection"] = "position limit reached with lower fees or an earlier tie-break"
             else:
                 taken.append(row)
                 identities.add(identity)
                 labels.add(label)
+                if group is not None:
+                    groups.add(group)
                 row["selection"] = "selected by ascending fee, then symbol and venue"
         capacity[strategy] = {
             "requested_positions": a.positions, "eligible_listings": len(pool),
