@@ -302,3 +302,20 @@ def test_reject_invalid_optional_selection_rules(options):
     p["allocations"][0].update(options)
     with pytest.raises(ValueError):
         build([], p)
+
+
+@pytest.mark.parametrize("flag", ["expense_ratio", "fee", "gross_expense_ratio"])
+def test_gross_fallback_respects_conflict_flags_without_primary_claim(flag):
+    p = profile()
+    p["allocations"][0].update(
+        positions=1, fee_metric="expense_ratio", fee_cap_bps=25,
+        allow_gross_fallback=True,
+    )
+    r = fund("A", 10)
+    r["annual_fees"][0]["metric"] = "gross_expense_ratio"
+    assert build([r], p)["counts"]["eligible"] == 1
+    r["conflicts"] = [flag]
+    result = build([r], p)
+    assert result["counts"]["eligible"] == 0
+    assert not result["positions"]
+    assert result["candidates"][0]["screen_status"] == "unknown"

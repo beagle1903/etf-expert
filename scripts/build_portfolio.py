@@ -9,9 +9,9 @@ from pathlib import Path
 import re
 
 if __package__:
-    from .screen_etfs import FEE_METRICS, Filters, assess, compare, decimal, fee_evidence, observation_date, source_url
+    from .screen_etfs import FEE_METRICS, Filters, assess, compare, conflict, decimal, fee_evidence, observation_date, source_url
 else:  # Keep direct Python script callers working.
-    from screen_etfs import FEE_METRICS, Filters, assess, compare, decimal, fee_evidence, observation_date, source_url
+    from screen_etfs import FEE_METRICS, Filters, assess, compare, conflict, decimal, fee_evidence, observation_date, source_url
 
 
 BPS = 10_000
@@ -214,9 +214,10 @@ def candidates(records, filters, allocations):
         allocation = allocations.get(strategy)
         rule = rules.get(strategy, filters)
         metric = allocation.fee_metric if allocation else None
-        if allocation and allocation.allow_gross_fallback and not any(
+        if (allocation and allocation.allow_gross_fallback
+                and not conflict(record, metric) and not any(
             claim.get("metric") == metric for claim in record.get("annual_fees") or ()
-        ) and any(claim.get("metric") == "gross_expense_ratio" for claim in record.get("annual_fees") or ()):
+        ) and any(claim.get("metric") == "gross_expense_ratio" for claim in record.get("annual_fees") or ())):
             metric = "gross_expense_ratio"
             if allocation.fee_cap_bps is not None:
                 rule = replace(rule, fee_caps={metric: allocation.fee_cap_bps})

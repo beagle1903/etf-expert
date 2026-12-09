@@ -216,7 +216,7 @@ Both allocation fields are optional. Omit them to replay earlier profiles.
 
 * Set `allow_gross_fallback` to true with `fee_metric` set to
   `expense_ratio` to use a sourced, dated `gross_expense_ratio` only when
-  there is no primary claim. A stale, future, invalid, conflicting or
+  there is no primary claim or unresolved primary-metric conflict flag. A stale, future, invalid, conflicting or
   over-cap primary claim cannot trigger substitution. The same age and
   cap apply. The actual metric appears in `ranking_fee_metric` and its
   amount determines ranking. Gross expenses can overstate costs after
