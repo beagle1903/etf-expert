@@ -82,6 +82,107 @@ inferred preferences or extra policy field.
 See the [saved-cohort acceptance report](risk-controls-2026-12-08.md) for
 contrasting offline profiles, including an infeasible low-tolerance request.
 
+## Optional diversification caps
+
+Set any of these top-level profile fields. Values are inclusive integer basis
+points. Omit an unused field. Nulls, booleans, fractional values and numeric
+strings are invalid.
+
+| Profile field | Range | Denominator and scope |
+| --- | --- | --- |
+| `max_fund_weight_bps` | 1–10,000 | Total portfolio weight per selected fund, in either sleeve |
+| `max_sector_weight_bps` | 0–10,000 | Equity sleeve NAV per sector, aggregated across selected equity funds |
+| `max_pairwise_overlap_bps` | 0–10,000 | Issue #40 weighted security overlap for each fund pair, including across sleeves |
+
+For example, add `"max_fund_weight_bps": 3500`,
+`"max_sector_weight_bps": 3000` and `"max_pairwise_overlap_bps": 2500`
+to require 35% per fund, 30% of equity sleeve NAV per sector and 25% per
+fund pair. The caps work alongside preferences, fee screens, class
+identifiers, exposure labels and configured exposure groups.
+Omitting all three fields preserves historical behavior and output.
+
+```powershell
+etf-expert allocate snapshot.json profile.json --holdings-run data/runs/my-holdings --output portfolio.json
+```
+
+The fund-weight cap needs only profile weights. For sector or overlap
+evidence, use a frozen [holdings cache](holdings-evidence.md#collection-and-replay).
+Allocation replays the raw responses offline and retains the cohort, source
+requests, collection metadata and errors in the result. Keep the snapshot,
+profile and raw cache for replay and save the allocation outside the cache.
+Cohort fund names must match exact listing symbols. Before collection,
+verify that each issuer source refers to the corresponding class for the
+profile's market. A symbol used by multiple listings in that market is
+ambiguous, even if one listing fails screening. Missing sources and
+conflicting parsed sources leave the fund unresolved. The original holdings
+date checks apply. The observation must also be on or before the allocation
+`as_of` and within its `max_age_days`.
+
+The sector calculation multiplies classified equity row weights by the
+portfolio weight of each equity fund. The report shows lower and upper
+bounds in equity-sleeve and total-portfolio basis points. For example, a
+sector at 50% of a 60% equity sleeve is 30% of the portfolio. The denominator
+includes the full equity sleeve, including cash inside its funds.
+The report shows disclosed cash separately. Unclassified equity, other
+instruments and undisclosed residual weight stay in the unknown bucket.
+Each source row contributes once. A shared security contributes its
+fund-weighted share from each selected fund. Sector aggregation requires
+a common actual date, taxonomy and version. Case and whitespace variations
+of sector labels within that basis are grouped together.
+
+A sector upper bound assigns all unknown NAV to one sector, including one
+absent from the disclosed list. A cap passes only with usable, compatible
+evidence for every equity fund and an upper bound at or below the cap.
+A known lower bound above the cap fails even when other funds lack evidence.
+A portfolio with zero equity weight has an empty sector scope.
+
+Pairwise overlap follows the [issue #40 definition](holdings-evidence.md#dates-sectors-and-overlap).
+An exact 50% overlap is 5,000 bp. The metric compares the funds' own NAV
+weights by resolved equity ISIN. Each pair needs matching actual dates.
+With partial sources, an upper bound at or below the cap passes and a
+lower bound above the cap fails. Missing, stale, unverified or
+date-incompatible evidence leaves the pair unknown, even with a 100% cap.
+A one-fund portfolio has zero pairs. Bond pairs use the issue #40 equity-ISIN
+model, which can leave their overlap unresolved. These controls do not
+measure economic overlap, portfolio volatility or maximum loss.
+
+Weights and requested counts stay fixed. A fund cap below the rounded-up
+equal weight makes the sleeve infeasible. Remainder basis points go to the
+earliest positions in fee order. With evidence caps enabled, the search
+checks the legacy portfolio first, then enumerates combinations in
+lexicographic fee/symbol/venue rank order within alphabetically ordered
+sleeves. It selects the first verified combination. The method expresses
+a ranking preference within sleeves and does not optimize total fees.
+The search examines at most 1,000 full combinations, including structural
+rejects, and supports up to 20 requested positions per evidence-based run.
+The report retains the full candidate universe and every examined alternative
+with its checks or rejection reason. Alternatives reference shared pair checks
+by zero-based index.
+
+The JSON includes requested caps and a versioned `diversification` result.
+`allocated` means a verified combination was selected. An exhausted search
+returns `unknown_evidence` if a combination remained undecided without a
+known breach, or `infeasible` if all supported combinations were ruled out
+or weights or screened capacity blocked construction. `search_limit` means
+the supported search did not establish an answer. All withheld runs exit 1
+and leave both cash budgets unallocated.
+
+### Saved portfolio replay
+
+The [December 6 saved portfolio](risk-controls-2026-12-08.md) replays
+byte-for-byte with the new caps omitted. The snapshot has 5,856 requested
+listings and 18 eligible funds. A 3,334 bp fund cap keeps IVV, VB and VEA
+at 3,334, 3,333 and 3,333 bp. A 3,333 bp cap withholds the allocation.
+With both evidence caps set to 10,000 bp and the
+[December 11 raw cache](holdings-2026-12-11.md), the same snapshot produces
+`unknown_evidence` after examining 816 alternatives. This occurs at both
+the original December 6 date and an illustrative December 11 comparison date.
+The three parsed December 9 observations postdate the original comparison
+date and still lack verified NAV basis and sector taxonomy on December 11.
+Both controlled replays leave cash unallocated. These were offline replays
+of saved inputs. The live collection remains the separate issue #40 run,
+where all 21 pairwise comparisons were unknown.
+
 ## Selection and weights
 
 Supported ranking metrics are `expense_ratio`, `gross_expense_ratio`,

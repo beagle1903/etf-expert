@@ -9,8 +9,10 @@ from pathlib import Path
 import re
 
 if __package__:
+    from .diversification import CAP_FIELDS, controlled_selection, fee_order, validate_caps
     from .screen_etfs import FEE_METRICS, Filters, assess, compare, conflict, decimal, fee_evidence, observation_date, source_url
 else:  # Keep direct Python script callers working.
+    from diversification import CAP_FIELDS, controlled_selection, fee_order, validate_caps
     from screen_etfs import FEE_METRICS, Filters, assess, compare, conflict, decimal, fee_evidence, observation_date, source_url
 
 
@@ -56,8 +58,10 @@ def cash_cents(value):
 
 
 def validate_profile(profile):
-    validate_fields(profile, "as_of market currency initial_cash recurring_cash excluded_symbols max_age_days allocations risk_tolerance investment_horizon_months",
+    validate_fields(profile, "as_of market currency initial_cash recurring_cash excluded_symbols max_age_days "
+                    "allocations risk_tolerance investment_horizon_months " + " ".join(CAP_FIELDS),
                     "profile")
+    validate_caps(profile)
     date = observation_date(profile.get("as_of"))
     age = profile.get("max_age_days", 180)
     market, currency = profile.get("market"), profile.get("currency")
@@ -268,7 +272,7 @@ def select(rows, allocations):
     for strategy, a in sorted(allocations.items()):
         pool = sorted(
             (row for row in rows if row["strategy"] == strategy and row["screen_status"] == "passed"),
-            key=lambda row: (Decimal(row["ranking_fee_bps"]), row["symbol"], row["venue"]),
+            key=fee_order,
         )
         taken, identities, labels = [], set(), set()
         groups = set()
@@ -325,17 +329,33 @@ def allocate_cents(positions, cents):
     return amounts
 
 
-def build(records, profile):
+def build(records, profile, *, holdings_run=None):
     filters, allocations, initial, recurring = validate_profile(profile)
     allocations, policy = preference_policy(profile, allocations)
+    caps = validate_caps(profile)
+    if holdings_run is not None and not {"max_sector_weight_bps", "max_pairwise_overlap_bps"} & caps.keys():
+        raise ValueError("A holdings run requires a sector or overlap cap")
     rows = candidates(records, filters, allocations)
     positions, blockers, capacity = select(rows, allocations)
     if policy and policy["blockers"]:
         blockers = policy["blockers"] + blockers
         positions = []
+    diagnostics = None
+    if caps:
+        if policy:
+            policy["limitations"][-1] = "No volatility or drawdown constraint is enforced."
+        positions, blockers, diagnostics = controlled_selection(
+            rows, allocations, caps, filters, Path(holdings_run) if holdings_run is not None else None,
+            positions, blockers, capacity,
+        )
+    if (policy and policy["blockers"]) or (diagnostics and blockers):
         for row in rows:
             if row["screen_status"] == "passed":
-                row["selection"] = "allocation withheld because portfolio is infeasible"
+                row["selection"] = ("allocation withheld because portfolio is infeasible" if not diagnostics else
+                                    f"allocation withheld: {diagnostics['status']}")
+        if diagnostics:
+            for sleeve in capacity.values():
+                sleeve["fee_at_selection_cutoff_bps"] = None
     if positions:
         initial_cash = allocate_cents(positions, initial)
         recurring_cash = allocate_cents(positions, recurring)
@@ -346,7 +366,7 @@ def build(records, profile):
         row["selected"] = candidate_key(row) in selected
         row.setdefault("selection", f"screen {row['screen_status']}")
     result = {
-        "status": "infeasible" if blockers else "allocated",
+        "status": (diagnostics["status"] if diagnostics else "infeasible") if blockers else "allocated",
         "profile": profile,
         "cash": {
             "currency": filters.currency,
@@ -367,6 +387,8 @@ def build(records, profile):
     }
     if policy is not None:
         result["preference_policy"] = policy
+    if diagnostics is not None:
+        result["diversification"] = diagnostics
     return result
 
 
@@ -374,19 +396,22 @@ def main(argv=None, *, prog=None):
     parser = argparse.ArgumentParser(
         prog=prog, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Output: portfolio JSON, including every candidate decision and blocker.
-Exit status: 0 allocated; 1 infeasible (report still saved); 2 invalid input.
+Exit status: 0 allocated; 1 allocation withheld (report still saved); 2 invalid input.
 Example: {prog} snapshot.json profile.json --output portfolio.json""".format(prog=prog or "python scripts/build_portfolio.py"),
     )
     parser.add_argument("snapshot", type=Path, help="Saved issuer-reviewed snapshot JSON (records array)")
     parser.add_argument("profile", type=Path, help="Illustrative portfolio profile JSON")
-    parser.add_argument("--output", type=Path, help="Save full JSON report, including all candidate reasons and infeasibility blockers; otherwise print JSON")
+    parser.add_argument("--holdings-run", type=Path, help="Frozen issue #40 raw-cache directory for sector or overlap caps")
+    parser.add_argument("--output", type=Path, help="Save full JSON report, including all candidate reasons and allocation blockers; otherwise print JSON")
     args = parser.parse_args(argv)
     if args.output and args.output.resolve() in {args.snapshot.resolve(), args.profile.resolve()}:
         parser.error("Choose an output path apart from the inputs")
+    if args.output and args.holdings_run and args.output.resolve().is_relative_to(args.holdings_run.resolve()):
+        parser.error("Choose an output path outside the holdings input directory")
     try:
         records = json.loads(args.snapshot.read_text(encoding="utf-8"))["records"]
         profile = json.loads(args.profile.read_text(encoding="utf-8"))
-        result = build(records, profile)
+        result = build(records, profile, holdings_run=args.holdings_run)
         output = json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -397,7 +422,7 @@ Example: {prog} snapshot.json profile.json --output portfolio.json""".format(pro
             print(output)
     except (AttributeError, OSError, KeyError, TypeError, ValueError) as error:
         parser.error(f"Could not construct portfolio: {error}")
-    return 1 if result["status"] == "infeasible" else 0
+    return 0 if result["status"] == "allocated" else 1
 
 
 if __name__ == "__main__":

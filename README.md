@@ -113,10 +113,13 @@ Optional `risk_tolerance` and `investment_horizon_months` apply documented
 [illustrative preference limits](docs/portfolio-rules.md#optional-preference-policy)
 to explicit sleeve weights and existing bond screens. Conflicts are saved as
 infeasible results; profiles omitting both controls retain historical behavior.
+Optional [diversification caps](docs/portfolio-rules.md#optional-diversification-caps)
+limit fund weight, equity-sector concentration and pairwise holdings overlap.
+Use `--holdings-run` to replay dated sector and overlap evidence.
 The `--offline` option controls uv's package access; `discover --fetch` still
 explicitly requests network collection. Omit `--fetch` to replay discovery.
 Discovery is research scope, not portfolio eligibility. Issuer review remains
-manual. Allocation returns status **1** when infeasible and still writes its
+manual. Allocation returns status **1** when it withholds the portfolio and writes its
 full report and blockers when `--output` is supplied; invalid input returns **2**.
 All existing `python scripts/...` commands below remain supported and use
 the same handlers. The [unified CLI replay](docs/unified-cli-2026-11-29.md)
@@ -452,4 +455,4 @@ requests; `etf-expert holdings replay DIRECTORY` checks raw hashes and produces
 dated coverage, sector compatibility and weighted security overlap bounds.
 See [the evidence protocol](docs/holdings-evidence.md) and
 [11 December coverage and gaps](docs/holdings-2026-12-11.md).
-This standalone handoff does not change portfolio selection.
+Profiles with enabled sector or overlap caps can consume this cache offline.

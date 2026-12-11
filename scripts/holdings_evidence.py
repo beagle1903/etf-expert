@@ -1,4 +1,4 @@
-"""Bounded, standalone holdings evidence. Never imported by allocation."""
+"""Collect and replay bounded holdings evidence."""
 import argparse
 import csv
 import hashlib
@@ -12,7 +12,10 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
-from .holdings import valid_isin
+if __package__:
+    from .holdings import valid_isin
+else:
+    from holdings import valid_isin
 
 
 def dump(value):
