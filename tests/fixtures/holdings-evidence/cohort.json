@@ -1,0 +1,32 @@
+{
+  "comparison_date": "2026-12-11",
+  "max_age_days": 31,
+  "funds": [
+    "SYNTH_A",
+    "SYNTH_B",
+    "SYNTH_PARTIAL"
+  ],
+  "requests": [
+    {
+      "id": "synthetic0",
+      "fund": "SYNTH_A",
+      "url": "https://synthetic.example/synthetic0.csv",
+      "adapter": "dated-csv",
+      "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+    },
+    {
+      "id": "synthetic1",
+      "fund": "SYNTH_B",
+      "url": "https://synthetic.example/synthetic1.csv",
+      "adapter": "dated-csv",
+      "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+    },
+    {
+      "id": "synthetic2",
+      "fund": "SYNTH_PARTIAL",
+      "url": "https://synthetic.example/synthetic2.csv",
+      "adapter": "dated-csv",
+      "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+    }
+  ]
+}

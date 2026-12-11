@@ -1,0 +1,2 @@
+# Raw-cache fixture hashes must survive Windows checkouts unchanged.
+tests/fixtures/holdings-evidence/*.raw -text

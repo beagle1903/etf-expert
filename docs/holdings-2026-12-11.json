@@ -1,0 +1,680 @@
+{
+  "comparison_date": "2026-12-11",
+  "mode": "offline raw-cache replay",
+  "cohort": {
+    "comparison_date": "2026-12-11",
+    "max_age_days": 31,
+    "funds": [
+      "IVV",
+      "VB",
+      "VEA",
+      "ITOT",
+      "SPDW",
+      "VWO",
+      "IVE"
+    ],
+    "requests": [
+      {
+        "id": "ivv",
+        "fund": "IVV",
+        "url": "https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf/latest-holdings.csv",
+        "adapter": "ishares-csv",
+        "title": "iShares Core S&P 500 ETF",
+        "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+      },
+      {
+        "id": "ive",
+        "fund": "IVE",
+        "url": "https://www.ishares.com/us/products/239728/ishares-sp-500-value-etf/latest-holdings.csv",
+        "adapter": "ishares-csv",
+        "title": "iShares S&P 500 Value ETF",
+        "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+      },
+      {
+        "id": "itot",
+        "fund": "ITOT",
+        "url": "https://www.ishares.com/us/products/239724/ishares-core-sp-total-us-stock-market-etf/latest-holdings.csv",
+        "adapter": "ishares-csv",
+        "title": "iShares Core S&P Total U.S. Stock Market ETF",
+        "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+      },
+      {
+        "id": "vb",
+        "fund": "VB",
+        "url": "https://investor.vanguard.com/investment-products/etfs/profile/vb#portfolio-composition",
+        "adapter": "unsupported",
+        "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+      },
+      {
+        "id": "vea",
+        "fund": "VEA",
+        "url": "https://investor.vanguard.com/investment-products/etfs/profile/vea#portfolio-composition",
+        "adapter": "unsupported",
+        "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+      },
+      {
+        "id": "vwo",
+        "fund": "VWO",
+        "url": "https://investor.vanguard.com/investment-products/etfs/profile/vwo#portfolio-composition",
+        "adapter": "unsupported",
+        "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+      },
+      {
+        "id": "spdw",
+        "fund": "SPDW",
+        "url": "https://www.ssga.com/us/en/individual/etfs/spdr-portfolio-developed-world-ex-us-etf-spdw",
+        "adapter": "unsupported",
+        "limitation": "Official source discovery page only; holdings/sector export adapter not proven."
+      }
+    ]
+  },
+  "request_coverage": {
+    "complete": 0,
+    "partial": 1,
+    "unsupported": 4,
+    "conflicting": 2
+  },
+  "funds": {
+    "IVV": {
+      "status": "conflicting",
+      "request_ids": [
+        "ivv"
+      ],
+      "limitation": null
+    },
+    "VB": {
+      "status": "unsupported",
+      "request_ids": [
+        "vb"
+      ],
+      "limitation": null
+    },
+    "VEA": {
+      "status": "unsupported",
+      "request_ids": [
+        "vea"
+      ],
+      "limitation": null
+    },
+    "ITOT": {
+      "status": "partial",
+      "request_ids": [
+        "itot"
+      ],
+      "limitation": null
+    },
+    "SPDW": {
+      "status": "unsupported",
+      "request_ids": [
+        "spdw"
+      ],
+      "limitation": null
+    },
+    "VWO": {
+      "status": "unsupported",
+      "request_ids": [
+        "vwo"
+      ],
+      "limitation": null
+    },
+    "IVE": {
+      "status": "conflicting",
+      "request_ids": [
+        "ive"
+      ],
+      "limitation": null
+    }
+  },
+  "requests": [
+    {
+      "request": {
+        "id": "ivv",
+        "fund": "IVV",
+        "url": "https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf/latest-holdings.csv",
+        "adapter": "ishares-csv",
+        "title": "iShares Core S&P 500 ETF",
+        "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+      },
+      "status": "conflicting",
+      "errors": [
+        "disclosed weight exceeds 100; conflicting evidence",
+        "invalid weights retained",
+        "missing or invalid weight",
+        "unverified NAV weight basis"
+      ],
+      "collection": {
+        "request": {
+          "id": "ivv",
+          "fund": "IVV",
+          "url": "https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf/latest-holdings.csv",
+          "adapter": "ishares-csv",
+          "title": "iShares Core S&P 500 ETF",
+          "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+        },
+        "started": "2026-12-11T07:56:50.730999+00:00",
+        "error": null,
+        "status": 200,
+        "final_url": "https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf/latest-holdings.csv",
+        "content_type": "text/plain; charset=utf-8",
+        "bytes": 96010,
+        "sha256": "2ab27e21d05d22f02703afbbd1895fc87cb3475cd09ba79b89da01df502515b2",
+        "finished": "2026-12-11T07:56:51.036617+00:00"
+      },
+      "metadata": {
+        "observation_date": "2026-12-09",
+        "scope": "full",
+        "weight_unit": "percent",
+        "weight_basis": null,
+        "weight_column": "Market Weight"
+      },
+      "disclosed_weight_pct": "100.01",
+      "resolved_weight_pct": "0",
+      "unexplained_residual_pct": "-0.01",
+      "unresolved_or_nonsecurity_weight_pct": "100.01",
+      "duplicate_rows": [],
+      "invalid_weight_rows": 4,
+      "bounds_usable": false,
+      "age_days": 2,
+      "fresh": true,
+      "date_errors": [],
+      "row_count": 510,
+      "sector_evidence": {
+        "taxonomy": null,
+        "version": null,
+        "unknown_weight_pct": "0"
+      }
+    },
+    {
+      "request": {
+        "id": "ive",
+        "fund": "IVE",
+        "url": "https://www.ishares.com/us/products/239728/ishares-sp-500-value-etf/latest-holdings.csv",
+        "adapter": "ishares-csv",
+        "title": "iShares S&P 500 Value ETF",
+        "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+      },
+      "status": "conflicting",
+      "errors": [
+        "disclosed weight exceeds 100; conflicting evidence",
+        "invalid weights retained",
+        "missing or invalid weight",
+        "unverified NAV weight basis"
+      ],
+      "collection": {
+        "request": {
+          "id": "ive",
+          "fund": "IVE",
+          "url": "https://www.ishares.com/us/products/239728/ishares-sp-500-value-etf/latest-holdings.csv",
+          "adapter": "ishares-csv",
+          "title": "iShares S&P 500 Value ETF",
+          "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+        },
+        "started": "2026-12-11T07:56:51.037634+00:00",
+        "error": null,
+        "status": 200,
+        "final_url": "https://www.ishares.com/us/products/239728/ishares-sp-500-value-etf/latest-holdings.csv",
+        "content_type": "text/plain; charset=utf-8",
+        "bytes": 81267,
+        "sha256": "e12d6a3c8ba7200ae4f68f86f742d4692700c34f6fad8f06401b842db7062950",
+        "finished": "2026-12-11T07:56:51.372873+00:00"
+      },
+      "metadata": {
+        "observation_date": "2026-12-09",
+        "scope": "full",
+        "weight_unit": "percent",
+        "weight_basis": null,
+        "weight_column": "Market Weight"
+      },
+      "disclosed_weight_pct": "100.10",
+      "resolved_weight_pct": "0",
+      "unexplained_residual_pct": "-0.10",
+      "unresolved_or_nonsecurity_weight_pct": "100.10",
+      "duplicate_rows": [],
+      "invalid_weight_rows": 4,
+      "bounds_usable": false,
+      "age_days": 2,
+      "fresh": true,
+      "date_errors": [],
+      "row_count": 440,
+      "sector_evidence": {
+        "taxonomy": null,
+        "version": null,
+        "unknown_weight_pct": "0"
+      }
+    },
+    {
+      "request": {
+        "id": "itot",
+        "fund": "ITOT",
+        "url": "https://www.ishares.com/us/products/239724/ishares-core-sp-total-us-stock-market-etf/latest-holdings.csv",
+        "adapter": "ishares-csv",
+        "title": "iShares Core S&P Total U.S. Stock Market ETF",
+        "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+      },
+      "status": "partial",
+      "errors": [
+        "unverified NAV weight basis"
+      ],
+      "collection": {
+        "request": {
+          "id": "itot",
+          "fund": "ITOT",
+          "url": "https://www.ishares.com/us/products/239724/ishares-core-sp-total-us-stock-market-etf/latest-holdings.csv",
+          "adapter": "ishares-csv",
+          "title": "iShares Core S&P Total U.S. Stock Market ETF",
+          "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+        },
+        "started": "2026-12-11T07:56:51.373493+00:00",
+        "error": null,
+        "status": 200,
+        "final_url": "https://www.ishares.com/us/products/239724/ishares-core-sp-total-us-stock-market-etf/latest-holdings.csv",
+        "content_type": "text/plain; charset=utf-8",
+        "bytes": 386249,
+        "sha256": "6e00aef2762702c21e73c2060c5d152b7eb41a5aaeb341a6c0a23ec1ddb31218",
+        "finished": "2026-12-11T07:56:51.589201+00:00"
+      },
+      "metadata": {
+        "observation_date": "2026-12-09",
+        "scope": "full",
+        "weight_unit": "percent",
+        "weight_basis": null,
+        "weight_column": "Weight (%)"
+      },
+      "disclosed_weight_pct": "98.49",
+      "resolved_weight_pct": "0",
+      "unexplained_residual_pct": "1.51",
+      "unresolved_or_nonsecurity_weight_pct": "98.49",
+      "duplicate_rows": [],
+      "invalid_weight_rows": 0,
+      "bounds_usable": false,
+      "age_days": 2,
+      "fresh": true,
+      "date_errors": [],
+      "row_count": 2425,
+      "sector_evidence": {
+        "taxonomy": null,
+        "version": null,
+        "unknown_weight_pct": "0"
+      }
+    },
+    {
+      "request": {
+        "id": "vb",
+        "fund": "VB",
+        "url": "https://investor.vanguard.com/investment-products/etfs/profile/vb#portfolio-composition",
+        "adapter": "unsupported",
+        "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+      },
+      "status": "unsupported",
+      "errors": [
+        "unsupported source adapter; raw retained"
+      ],
+      "collection": {
+        "request": {
+          "id": "vb",
+          "fund": "VB",
+          "url": "https://investor.vanguard.com/investment-products/etfs/profile/vb#portfolio-composition",
+          "adapter": "unsupported",
+          "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+        },
+        "started": "2026-12-11T07:56:51.590036+00:00",
+        "error": null,
+        "status": 200,
+        "final_url": "https://investor.vanguard.com/investment-products/etfs/profile/vb#portfolio-composition",
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 219783,
+        "sha256": "4de781ce2da4a4c8b1f077519d652d833cfe03d97ce2bd1f3d7159fa0761d5f2",
+        "finished": "2026-12-11T07:56:52.331356+00:00"
+      },
+      "bounds_usable": false
+    },
+    {
+      "request": {
+        "id": "vea",
+        "fund": "VEA",
+        "url": "https://investor.vanguard.com/investment-products/etfs/profile/vea#portfolio-composition",
+        "adapter": "unsupported",
+        "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+      },
+      "status": "unsupported",
+      "errors": [
+        "unsupported source adapter; raw retained"
+      ],
+      "collection": {
+        "request": {
+          "id": "vea",
+          "fund": "VEA",
+          "url": "https://investor.vanguard.com/investment-products/etfs/profile/vea#portfolio-composition",
+          "adapter": "unsupported",
+          "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+        },
+        "started": "2026-12-11T07:56:52.332319+00:00",
+        "error": null,
+        "status": 200,
+        "final_url": "https://investor.vanguard.com/investment-products/etfs/profile/vea#portfolio-composition",
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 221502,
+        "sha256": "ea920d6577e0bd027e2af71a5267b93e7bf36948179fd6d94d237066c5069d1c",
+        "finished": "2026-12-11T07:56:52.958120+00:00"
+      },
+      "bounds_usable": false
+    },
+    {
+      "request": {
+        "id": "vwo",
+        "fund": "VWO",
+        "url": "https://investor.vanguard.com/investment-products/etfs/profile/vwo#portfolio-composition",
+        "adapter": "unsupported",
+        "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+      },
+      "status": "unsupported",
+      "errors": [
+        "unsupported source adapter; raw retained"
+      ],
+      "collection": {
+        "request": {
+          "id": "vwo",
+          "fund": "VWO",
+          "url": "https://investor.vanguard.com/investment-products/etfs/profile/vwo#portfolio-composition",
+          "adapter": "unsupported",
+          "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+        },
+        "started": "2026-12-11T07:56:52.958695+00:00",
+        "error": null,
+        "status": 200,
+        "final_url": "https://investor.vanguard.com/investment-products/etfs/profile/vwo#portfolio-composition",
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 224586,
+        "sha256": "ec32357db7a71905c8382318cf239390568a9c591d4f5639bc74b1cf605b469c",
+        "finished": "2026-12-11T07:56:53.374353+00:00"
+      },
+      "bounds_usable": false
+    },
+    {
+      "request": {
+        "id": "spdw",
+        "fund": "SPDW",
+        "url": "https://www.ssga.com/us/en/individual/etfs/spdr-portfolio-developed-world-ex-us-etf-spdw",
+        "adapter": "unsupported",
+        "limitation": "Official source discovery page only; holdings/sector export adapter not proven."
+      },
+      "status": "unsupported",
+      "errors": [
+        "unsupported source adapter; raw retained"
+      ],
+      "collection": {
+        "request": {
+          "id": "spdw",
+          "fund": "SPDW",
+          "url": "https://www.ssga.com/us/en/individual/etfs/spdr-portfolio-developed-world-ex-us-etf-spdw",
+          "adapter": "unsupported",
+          "limitation": "Official source discovery page only; holdings/sector export adapter not proven."
+        },
+        "started": "2026-12-11T07:56:53.375434+00:00",
+        "error": null,
+        "status": 200,
+        "final_url": "https://www.ssga.com/us/en/individual/etfs/state-street-spdr-portfolio-developed-world-ex-us-etf-spdw",
+        "content_type": "text/html;charset=utf-8",
+        "bytes": 249731,
+        "sha256": "8f28a5b75d498289b5f540f11d2bf5178f9dd79f36f3eff8598d14e68f77c453",
+        "finished": "2026-12-11T07:56:54.246895+00:00"
+      },
+      "bounds_usable": false
+    }
+  ],
+  "pairs": {
+    "IVV/VB": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "IVV/VEA": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "IVV/ITOT": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "IVV/SPDW": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "IVV/VWO": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "IVV/IVE": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "VB/VEA": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "VB/ITOT": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "VB/SPDW": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "VB/VWO": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "VB/IVE": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "VEA/ITOT": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "VEA/SPDW": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "VEA/VWO": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "VEA/IVE": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "ITOT/SPDW": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "ITOT/VWO": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "ITOT/IVE": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "SPDW/VWO": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "SPDW/IVE": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    },
+    "VWO/IVE": {
+      "holdings": {
+        "lower_pct": null,
+        "upper_pct": null,
+        "exact_pct": null,
+        "reason": "missing, conflicting, unverified or stale evidence"
+      },
+      "sectors": {
+        "status": "unknown",
+        "reason": "unusable dated weights"
+      }
+    }
+  },
+  "artifact_note": "Live collection; offline report of saved responses. Raw issuer files retained locally in data/runs/issue40-20261211-live, not redistributed. This committed summary is not a self-contained raw replay."
+}
