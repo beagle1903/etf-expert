@@ -33,9 +33,11 @@ def load_cohort(path):
     ids = set()
     for request in requests:
         rid = request["id"]
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", rid) or rid in ids:
-            raise ValueError("invalid or duplicate request id")
-        ids.add(rid)
+        key = rid.casefold()
+        if (not re.fullmatch(r"[A-Za-z0-9_-]+", rid) or key in ids
+                or key in {"cohort", "holdings-report"}):
+            raise ValueError("invalid, duplicate or reserved request id")
+        ids.add(key)
         if request["fund"] not in funds or not request["url"].startswith("https://"):
             raise ValueError("unknown fund or non-HTTPS issuer URL")
         if request["adapter"] == "ishares-csv" and not request.get("title"):
@@ -188,6 +190,8 @@ def parse(raw, request):
     rows = []
     for row in reader:
         if not row or not any(x.strip() for x in row):
+            if request["adapter"] == "dated-csv":
+                continue
             break
         item = dict(zip(header, row, strict=True))
         if request["adapter"] == "ishares-csv":

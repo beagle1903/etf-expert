@@ -30,6 +30,8 @@ HTTP 403/429 or a transport failure stops later attempts, which remain in
 the report as not attempted. There is no retry, source/date substitution,
 identity lookup, automatic source discovery, or hidden request expansion.
 Source URLs are user-supplied; issuer authority is a review responsibility.
+Request IDs must be unique ignoring case; `cohort` and `holdings-report`
+are reserved ignoring case to protect the frozen cohort and report files.
 
 ## Supported evidence and limits
 
@@ -52,6 +54,7 @@ Then a CSV header beginning with `ISIN` or `Ticker` contains `Type`, `ISIN`,
 files as raw issuer downloads. A reviewed transcription requires preserving
 its original issuer evidence separately; this CLI does not certify transcriptions.
 Unknown adapters retain raw bytes and explicitly report unsupported evidence.
+Blank lines within `dated-csv` are skipped; later rows are still assessed.
 
 Every parsed row remains in the JSON, including invalid/missing weights,
 unmatched identifiers, cash, funds, derivatives and unknown instrument types.

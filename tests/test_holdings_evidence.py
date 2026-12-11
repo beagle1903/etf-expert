@@ -179,6 +179,45 @@ def test_invalid_cohort(tmp_path, change):
         h.load_cohort(p)
 
 
+@pytest.mark.parametrize('rid', ['cohort', 'COHORT', 'holdings-report', 'Holdings-Report'])
+def test_metadata_request_ids_rejected_before_collection(tmp_path, monkeypatch, rid):
+    c = cohort()
+    c['requests'][0]['id'] = rid
+    source = tmp_path / 'input.json'
+    source.write_text(h.dump(c))
+    original = source.read_bytes()
+    root = tmp_path / 'run'
+    def unexpected_request(*args, **kwargs):
+        pytest.fail('invalid cohort must not make network requests')
+    monkeypatch.setattr(h, 'urlopen', unexpected_request)
+    with pytest.raises(ValueError, match='request id'):
+        h.collect(source, root)
+    assert not root.exists()
+    assert source.read_bytes() == original
+
+
+def test_case_colliding_request_ids(tmp_path):
+    c = cohort()
+    c['requests'].append(dict(c['requests'][0], id='A', fund='B'))
+    source = tmp_path / 'input.json'
+    source.write_text(h.dump(c))
+    with pytest.raises(ValueError, match='request id'):
+        h.load_cohort(source)
+
+
+@pytest.mark.parametrize('weight,status', [('-', 'partial'), ('10', 'conflicting')])
+def test_dated_csv_retains_holdings_after_blank_lines(tmp_path, weight, status):
+    raw = csv_raw() + f'\n\n{B},EQUITY,{weight},Technology\n'.encode()
+    cache(tmp_path, raw)
+    r = h.report(tmp_path)['requests'][0]
+    assert len(r['rows']) == 2
+    assert r['rows'][1]['raw']['Weight'] == weight
+    assert r['status'] == status
+    assert not r['bounds_usable']
+    assert r['invalid_weight_rows'] == (1 if weight == '-' else 0)
+    assert h.pair(r, r)['exact_pct'] is None
+
+
 def test_collect_and_cli(tmp_path, monkeypatch):
     class Response:
         status, url, headers = 200, 'https://issuer.example/final', {'Content-Type': 'text/csv'}
