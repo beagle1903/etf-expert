@@ -1,0 +1,67 @@
+{
+  "comparison_date": "2026-12-11",
+  "max_age_days": 31,
+  "funds": [
+    "IVV",
+    "VB",
+    "VEA",
+    "ITOT",
+    "SPDW",
+    "VWO",
+    "IVE"
+  ],
+  "requests": [
+    {
+      "id": "ivv",
+      "fund": "IVV",
+      "url": "https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf/latest-holdings.csv",
+      "adapter": "ishares-csv",
+      "title": "iShares Core S&P 500 ETF",
+      "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+    },
+    {
+      "id": "ive",
+      "fund": "IVE",
+      "url": "https://www.ishares.com/us/products/239728/ishares-sp-500-value-etf/latest-holdings.csv",
+      "adapter": "ishares-csv",
+      "title": "iShares S&P 500 Value ETF",
+      "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+    },
+    {
+      "id": "itot",
+      "fund": "ITOT",
+      "url": "https://www.ishares.com/us/products/239724/ishares-core-sp-total-us-stock-market-etf/latest-holdings.csv",
+      "adapter": "ishares-csv",
+      "title": "iShares Core S&P Total U.S. Stock Market ETF",
+      "limitation": "Latest export candidate; actual printed date required; no inferred NAV basis or sector taxonomy."
+    },
+    {
+      "id": "vb",
+      "fund": "VB",
+      "url": "https://investor.vanguard.com/investment-products/etfs/profile/vb#portfolio-composition",
+      "adapter": "unsupported",
+      "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+    },
+    {
+      "id": "vea",
+      "fund": "VEA",
+      "url": "https://investor.vanguard.com/investment-products/etfs/profile/vea#portfolio-composition",
+      "adapter": "unsupported",
+      "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+    },
+    {
+      "id": "vwo",
+      "fund": "VWO",
+      "url": "https://investor.vanguard.com/investment-products/etfs/profile/vwo#portfolio-composition",
+      "adapter": "unsupported",
+      "limitation": "Official source discovery page only; holdings download adapter not proven. No HTML exposure inference."
+    },
+    {
+      "id": "spdw",
+      "fund": "SPDW",
+      "url": "https://www.ssga.com/us/en/individual/etfs/spdr-portfolio-developed-world-ex-us-etf-spdw",
+      "adapter": "unsupported",
+      "limitation": "Official source discovery page only; holdings/sector export adapter not proven."
+    }
+  ]
+}

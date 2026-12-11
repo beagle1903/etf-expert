@@ -5,6 +5,7 @@ from importlib import import_module
 
 
 COMMANDS = {
+    "holdings": ("holdings_evidence", "Collect an explicit holdings cohort or replay saved issuer evidence"),
     "expand": ("expand", "Review and publish bounded US research batches"),
     "issuer-pilot": ("issuer_pilot", "Collect a pinned issuer sample and replay into a manual review worksheet"),
     "compare": ("compare_runs", "Compare two saved runs and their allocation decisions"),

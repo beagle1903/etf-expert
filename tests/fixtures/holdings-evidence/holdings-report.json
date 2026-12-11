@@ -1,0 +1,408 @@
+{
+  "comparison_date": "2026-12-11",
+  "mode": "offline raw-cache replay",
+  "cohort": {
+    "comparison_date": "2026-12-11",
+    "max_age_days": 31,
+    "funds": [
+      "SYNTH_A",
+      "SYNTH_B",
+      "SYNTH_PARTIAL"
+    ],
+    "requests": [
+      {
+        "id": "synthetic0",
+        "fund": "SYNTH_A",
+        "url": "https://synthetic.example/synthetic0.csv",
+        "adapter": "dated-csv",
+        "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+      },
+      {
+        "id": "synthetic1",
+        "fund": "SYNTH_B",
+        "url": "https://synthetic.example/synthetic1.csv",
+        "adapter": "dated-csv",
+        "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+      },
+      {
+        "id": "synthetic2",
+        "fund": "SYNTH_PARTIAL",
+        "url": "https://synthetic.example/synthetic2.csv",
+        "adapter": "dated-csv",
+        "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+      }
+    ]
+  },
+  "request_coverage": {
+    "complete": 2,
+    "partial": 1,
+    "unsupported": 0,
+    "conflicting": 0
+  },
+  "funds": {
+    "SYNTH_A": {
+      "status": "complete",
+      "request_ids": [
+        "synthetic0"
+      ],
+      "limitation": null
+    },
+    "SYNTH_B": {
+      "status": "complete",
+      "request_ids": [
+        "synthetic1"
+      ],
+      "limitation": null
+    },
+    "SYNTH_PARTIAL": {
+      "status": "partial",
+      "request_ids": [
+        "synthetic2"
+      ],
+      "limitation": null
+    }
+  },
+  "requests": [
+    {
+      "request": {
+        "id": "synthetic0",
+        "fund": "SYNTH_A",
+        "url": "https://synthetic.example/synthetic0.csv",
+        "adapter": "dated-csv",
+        "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+      },
+      "status": "complete",
+      "errors": [],
+      "collection": {
+        "request": {
+          "id": "synthetic0",
+          "fund": "SYNTH_A",
+          "url": "https://synthetic.example/synthetic0.csv",
+          "adapter": "dated-csv",
+          "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+        },
+        "started": "2026-12-11T00:00:00+00:00",
+        "finished": "2026-12-11T00:00:00+00:00",
+        "error": null,
+        "status": 200,
+        "bytes": 245,
+        "sha256": "9413cad3abcba34358cdb23edfebc757adc2307be24ad23fa422ee761873b0df",
+        "fixture": true
+      },
+      "metadata": {
+        "observation_date": "2026-12-10",
+        "scope": "full",
+        "weight_unit": "percent",
+        "weight_basis": "NAV",
+        "taxonomy": "GICS",
+        "taxonomy_version": "2023"
+      },
+      "rows": [
+        {
+          "raw": {
+            "ISIN": "US0378331005",
+            "Type": "EQUITY",
+            "Weight": "20",
+            "Sector": "Technology"
+          },
+          "row": 1,
+          "identity": "US0378331005",
+          "weight_pct": "20",
+          "kind": "EQUITY"
+        },
+        {
+          "raw": {
+            "ISIN": "US0378331005",
+            "Type": "EQUITY",
+            "Weight": "40",
+            "Sector": "Technology"
+          },
+          "row": 2,
+          "identity": "US0378331005",
+          "weight_pct": "40",
+          "kind": "EQUITY"
+        },
+        {
+          "raw": {
+            "ISIN": "US5949181045",
+            "Type": "EQUITY",
+            "Weight": "40",
+            "Sector": "Technology"
+          },
+          "row": 3,
+          "identity": "US5949181045",
+          "weight_pct": "40",
+          "kind": "EQUITY"
+        }
+      ],
+      "positions": {
+        "US0378331005": "60",
+        "US5949181045": "40"
+      },
+      "disclosed_weight_pct": "100",
+      "resolved_weight_pct": "100",
+      "unexplained_residual_pct": "0",
+      "unresolved_or_nonsecurity_weight_pct": "0",
+      "duplicate_rows": [
+        {
+          "identity": "US0378331005",
+          "row": 2
+        }
+      ],
+      "invalid_weight_rows": 0,
+      "sectors": {
+        "weights_pct": {
+          "Technology": "100"
+        },
+        "unknown_weight_pct": "0",
+        "taxonomy": "GICS",
+        "version": "2023"
+      },
+      "bounds_usable": true,
+      "age_days": 1,
+      "fresh": true,
+      "date_errors": []
+    },
+    {
+      "request": {
+        "id": "synthetic1",
+        "fund": "SYNTH_B",
+        "url": "https://synthetic.example/synthetic1.csv",
+        "adapter": "dated-csv",
+        "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+      },
+      "status": "complete",
+      "errors": [],
+      "collection": {
+        "request": {
+          "id": "synthetic1",
+          "fund": "SYNTH_B",
+          "url": "https://synthetic.example/synthetic1.csv",
+          "adapter": "dated-csv",
+          "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+        },
+        "started": "2026-12-11T00:00:00+00:00",
+        "finished": "2026-12-11T00:00:00+00:00",
+        "error": null,
+        "status": 200,
+        "bytes": 214,
+        "sha256": "787f0ab873e366d3f8399e40e85afda2b91c913c13652e329ab0df5393c83cc7",
+        "fixture": true
+      },
+      "metadata": {
+        "observation_date": "2026-12-10",
+        "scope": "full",
+        "weight_unit": "percent",
+        "weight_basis": "NAV",
+        "taxonomy": "GICS",
+        "taxonomy_version": "2023"
+      },
+      "rows": [
+        {
+          "raw": {
+            "ISIN": "US0378331005",
+            "Type": "EQUITY",
+            "Weight": "50",
+            "Sector": "Technology"
+          },
+          "row": 1,
+          "identity": "US0378331005",
+          "weight_pct": "50",
+          "kind": "EQUITY"
+        },
+        {
+          "raw": {
+            "ISIN": "US02079K3059",
+            "Type": "EQUITY",
+            "Weight": "50",
+            "Sector": "Communication"
+          },
+          "row": 2,
+          "identity": "US02079K3059",
+          "weight_pct": "50",
+          "kind": "EQUITY"
+        }
+      ],
+      "positions": {
+        "US0378331005": "50",
+        "US02079K3059": "50"
+      },
+      "disclosed_weight_pct": "100",
+      "resolved_weight_pct": "100",
+      "unexplained_residual_pct": "0",
+      "unresolved_or_nonsecurity_weight_pct": "0",
+      "duplicate_rows": [],
+      "invalid_weight_rows": 0,
+      "sectors": {
+        "weights_pct": {
+          "Technology": "50",
+          "Communication": "50"
+        },
+        "unknown_weight_pct": "0",
+        "taxonomy": "GICS",
+        "version": "2023"
+      },
+      "bounds_usable": true,
+      "age_days": 1,
+      "fresh": true,
+      "date_errors": []
+    },
+    {
+      "request": {
+        "id": "synthetic2",
+        "fund": "SYNTH_PARTIAL",
+        "url": "https://synthetic.example/synthetic2.csv",
+        "adapter": "dated-csv",
+        "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+      },
+      "status": "partial",
+      "errors": [],
+      "collection": {
+        "request": {
+          "id": "synthetic2",
+          "fund": "SYNTH_PARTIAL",
+          "url": "https://synthetic.example/synthetic2.csv",
+          "adapter": "dated-csv",
+          "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+        },
+        "started": "2026-12-11T00:00:00+00:00",
+        "finished": "2026-12-11T00:00:00+00:00",
+        "error": null,
+        "status": 200,
+        "bytes": 199,
+        "sha256": "219fda5c73a76ab6c2295fc80fec508d13525d14368103c9c230e0717a7c1801",
+        "fixture": true
+      },
+      "metadata": {
+        "observation_date": "2026-12-10",
+        "scope": "top-ten",
+        "weight_unit": "percent",
+        "weight_basis": "NAV",
+        "taxonomy": "ICB",
+        "taxonomy_version": "2023"
+      },
+      "rows": [
+        {
+          "raw": {
+            "ISIN": "US0378331005",
+            "Type": "EQUITY",
+            "Weight": "60",
+            "Sector": "Technology"
+          },
+          "row": 1,
+          "identity": "US0378331005",
+          "weight_pct": "60",
+          "kind": "EQUITY"
+        },
+        {
+          "raw": {
+            "ISIN": "UNKNOWN",
+            "Type": "EQUITY",
+            "Weight": "20",
+            "Sector": "-"
+          },
+          "row": 2,
+          "identity": null,
+          "weight_pct": "20",
+          "kind": "EQUITY",
+          "limitation": "unmatched security identifier"
+        }
+      ],
+      "positions": {
+        "US0378331005": "60"
+      },
+      "disclosed_weight_pct": "80",
+      "resolved_weight_pct": "60",
+      "unexplained_residual_pct": "20",
+      "unresolved_or_nonsecurity_weight_pct": "20",
+      "duplicate_rows": [],
+      "invalid_weight_rows": 0,
+      "sectors": {
+        "weights_pct": {
+          "Technology": "60"
+        },
+        "unknown_weight_pct": "20",
+        "taxonomy": "ICB",
+        "version": "2023"
+      },
+      "bounds_usable": true,
+      "age_days": 1,
+      "fresh": true,
+      "date_errors": []
+    }
+  ],
+  "pairs": {
+    "SYNTH_A/SYNTH_B": {
+      "holdings": {
+        "lower_pct": "50",
+        "upper_pct": "50",
+        "exact_pct": "50",
+        "reason": "matched ISIN minimum weights; conservative unresolved-mass bound",
+        "resolved_weight_pct": [
+          "100",
+          "100"
+        ],
+        "observation_date": "2026-12-10"
+      },
+      "sectors": {
+        "status": "comparable",
+        "taxonomy": "GICS",
+        "version": "2023",
+        "sources": [
+          {
+            "weights_pct": {
+              "Technology": "100"
+            },
+            "unknown_weight_pct": "0",
+            "taxonomy": "GICS",
+            "version": "2023"
+          },
+          {
+            "weights_pct": {
+              "Technology": "50",
+              "Communication": "50"
+            },
+            "unknown_weight_pct": "0",
+            "taxonomy": "GICS",
+            "version": "2023"
+          }
+        ],
+        "reason": "disclosed sectors only; no zero fill or normalization"
+      }
+    },
+    "SYNTH_A/SYNTH_PARTIAL": {
+      "holdings": {
+        "lower_pct": "60",
+        "upper_pct": "100",
+        "exact_pct": null,
+        "reason": "matched ISIN minimum weights; conservative unresolved-mass bound",
+        "resolved_weight_pct": [
+          "100",
+          "60"
+        ],
+        "observation_date": "2026-12-10"
+      },
+      "sectors": {
+        "status": "incompatible",
+        "reason": "missing or different taxonomy/version; no label-based mapping"
+      }
+    },
+    "SYNTH_B/SYNTH_PARTIAL": {
+      "holdings": {
+        "lower_pct": "50",
+        "upper_pct": "90",
+        "exact_pct": null,
+        "reason": "matched ISIN minimum weights; conservative unresolved-mass bound",
+        "resolved_weight_pct": [
+          "100",
+          "60"
+        ],
+        "observation_date": "2026-12-10"
+      },
+      "sectors": {
+        "status": "incompatible",
+        "reason": "missing or different taxonomy/version; no label-based mapping"
+      }
+    }
+  }
+}

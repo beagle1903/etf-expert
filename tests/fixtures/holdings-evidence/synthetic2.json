@@ -1,0 +1,16 @@
+{
+  "request": {
+    "id": "synthetic2",
+    "fund": "SYNTH_PARTIAL",
+    "url": "https://synthetic.example/synthetic2.csv",
+    "adapter": "dated-csv",
+    "limitation": "SYNTHETIC offline fixture; never requested from an issuer"
+  },
+  "started": "2026-12-11T00:00:00+00:00",
+  "finished": "2026-12-11T00:00:00+00:00",
+  "error": null,
+  "status": 200,
+  "bytes": 199,
+  "sha256": "219fda5c73a76ab6c2295fc80fec508d13525d14368103c9c230e0717a7c1801",
+  "fixture": true
+}

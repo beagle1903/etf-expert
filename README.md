@@ -444,3 +444,12 @@ index, so reordering them may produce differences. Snapshot metadata is
 reported separately from listing evidence.
 
 See [optional gross fee fallback and benchmark groups](docs/portfolio-rules.md#optional-fee-fallback-and-benchmark-groups) for a three-region allocation example.
+
+## Dated holdings evidence
+
+`etf-expert holdings collect COHORT.json NEW_DIRECTORY` saves bounded issuer
+requests; `etf-expert holdings replay DIRECTORY` checks raw hashes and produces
+dated coverage, sector compatibility and weighted security overlap bounds.
+See [the evidence protocol](docs/holdings-evidence.md) and
+[11 December coverage and gaps](docs/holdings-2026-12-11.md).
+This standalone handoff does not change portfolio selection.
