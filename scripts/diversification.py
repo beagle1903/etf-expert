@@ -118,9 +118,10 @@ def sector_report(positions, sector_source, cap):
     unknown = denominator - cash - sum(weights.values())
     largest = max(weights.values(), default=Decimal(0))
     # Any one known or as-yet unseen sector could absorb all unclassified mass.
-    cap_on_portfolio = Decimal(cap) * denominator / 10000
     complete_basis = not incompatible and all(row["reason"] is None for row in by_fund)
-    status = disposition(largest, largest + unknown if complete_basis else None, cap_on_portfolio)
+    status = None if cap is None else disposition(
+        largest, largest + unknown if complete_basis else None, Decimal(cap) * denominator / 10000
+    )
 
     def in_equity(bps):
         return str(10000 * bps / denominator) if denominator else None
