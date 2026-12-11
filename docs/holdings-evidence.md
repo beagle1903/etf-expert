@@ -2,8 +2,9 @@
 
 Issue #40 adds `etf-expert holdings` beside the frozen issue #29 pilot.
 It reuses the pilot's ISIN validation and issuer CSV approach; the old
-`scripts/holdings.py` replay is retained for historical runs. Neither module
-is consumed by screening, eligibility or allocation. No dependencies added.
+`scripts/holdings.py` replay is retained for historical runs. The optional
+allocation caps consume raw-cache replay from `holdings_evidence.py`.
+See the [portfolio rules](portfolio-rules.md#optional-diversification-caps).
 
 ## Collection and replay
 

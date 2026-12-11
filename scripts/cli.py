@@ -17,7 +17,7 @@ COMMANDS = {
     "prepare-snapshot": ("prepare_snapshot", "Assemble cohort and explicitly reviewed issuer JSON into snapshot JSON"),
     "refresh": ("refresh_evidence", "Report evidence freshness and prepare/apply a targeted review worksheet"),
     "screen": ("screen_etfs", "Screen a saved snapshot; print or save a Markdown report"),
-    "allocate": ("build_portfolio", "Allocate from snapshot and profile JSON; save all decisions and blockers (exit 1 if infeasible)"),
+    "allocate": ("build_portfolio", "Allocate from snapshot and profile JSON; save all decisions and blockers (exit 1 if withheld)"),
 }
 
 EXAMPLES = """Local workflow (paths are examples; supply your own evidence and profile):
