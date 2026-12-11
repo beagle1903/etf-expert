@@ -5,6 +5,8 @@ from importlib import import_module
 
 
 COMMANDS = {
+    "collect-risk-prices": ("collect_risk_prices", "Cache Yahoo adjusted-price evidence for a saved allocation"),
+    "risk-report": ("risk_report", "Measure a saved portfolio against controls and frozen price and holdings evidence"),
     "holdings": ("holdings_evidence", "Collect an explicit holdings cohort or replay saved issuer evidence"),
     "expand": ("expand", "Review and publish bounded US research batches"),
     "issuer-pilot": ("issuer_pilot", "Collect a pinned issuer sample and replay into a manual review worksheet"),

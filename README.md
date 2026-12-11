@@ -61,6 +61,9 @@ It reports changes and review effort. Installing it performs no live research.
 
 ## Local workflow
 
+Use the [portfolio risk report](docs/portfolio-risk.md) to check a saved allocation
+against its profile and measure volatility and month-end drawdown from cached prices.
+
 Use [bounded research batches](docs/expansion.md) to plan and resume issuer
 collection, review claims, compare a complete candidate against a saved run,
 and publish or restore a local research reference with `etf-expert expand`.
