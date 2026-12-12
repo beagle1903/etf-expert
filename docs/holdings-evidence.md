@@ -125,3 +125,5 @@ missing requests, invalid units/weights, stale/future/misaligned dates,
 cash/funds/derivatives, taxonomy versions and source conflicts.
 
 See [the live report](holdings-2026-12-11.md) for actual issuer coverage.
+The [SEC N-PORT bulk preflight](sec-nport-2026-12-12.md) records a separate
+access-blocked source pilot; it supplies no additional usable holdings.
