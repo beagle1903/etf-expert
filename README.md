@@ -301,6 +301,10 @@ On 17 November 2026, all 24 sample listings returned recent daily prices and ETF
 
 Yahoo/yfinance is an unofficial research route; access and reuse remain subject to source terms. See [yfinance](https://github.com/ranaroussi/yfinance) and [Yahoo terms](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html). Raw provider responses are not committed.
 
+The [Alpha Vantage pilot and offline replay](docs/alpha-vantage-2026-12-12.md)
+tested a supplemental source against eight saved issuer records. It resolved
+none of the five fee-basis gaps.
+
 The previous project's outcome and lessons are preserved in [retirement.md](retirement.md).
 
 ## Official issuer supplementation experiment
