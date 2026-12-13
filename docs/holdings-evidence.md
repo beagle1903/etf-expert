@@ -2,8 +2,8 @@
 
 Issue #40 adds `etf-expert holdings` beside the frozen issue #29 pilot.
 It reuses the pilot's ISIN validation and issuer CSV approach; the old
-`scripts/holdings.py` replay is retained for historical runs. The optional
-allocation caps consume raw-cache replay from `holdings_evidence.py`.
+`scripts/holdings.py` replay is retained for historical runs. The default holdings-based allocation policy and explicit legacy caps consume
+raw-cache replay from `holdings_evidence.py`.
 See the [portfolio rules](portfolio-rules.md#optional-diversification-caps).
 
 ## Collection and replay
@@ -95,7 +95,8 @@ It can be loose: unresolved mass includes cash and unsupported instruments.
 No usable evidence means null bounds, never zero overlap. Report both sides'
 resolved coverage beside a bound. A zero *lower bound* is not proof of
 independent exposure. These are direct security overlaps, not economic or
-look-through exposure measures. They are not portfolio enforcement rules.
+look-through exposure measures. The allocator uses these bounds in its
+[holdings selection policy](portfolio-rules.md#default-holdings-selection).
 
 Sectors are aggregated only from disclosed row weights, retaining unknown
 weight. Their observation date is the holdings observation date because

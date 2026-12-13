@@ -115,3 +115,10 @@ No eligibility gains or losses. IVV, VB and VEA remained selected.
 Publication, restoration to the initial run and historical offline replay
 succeeded. Raw documents stay local. These timings cannot establish throughput
 or repair the earlier pilot's missing end-to-end timing.
+
+## Saved construction policy
+
+Research expansion replays the saved baseline's construction mode. Historical
+pools retain legacy fee-first simulations for comparison and byte-identical
+replay; publication does not certify diversification. New `allocate` calls use
+the holdings policy by default and require a compatible frozen holdings cache.

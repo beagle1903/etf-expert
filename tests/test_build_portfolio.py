@@ -30,7 +30,7 @@ def fund(symbol, fee, *, exposure=None, identifier=None, strategy="equity"):
 
 def profile():
     return {
-        "as_of": "2026-11-18", "market": "EU", "currency": "EUR",
+        "as_of": "2026-11-18", "market": "EU", "currency": "EUR", "selection_mode": "legacy_fee",
         "initial_cash": "1000.01", "recurring_cash": "0.02",
         "allocations": [{"strategy": "equity", "positions": 3, "weight_bps": 10000, "fee_metric": "ter"}],
     }

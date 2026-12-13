@@ -44,8 +44,9 @@ def measured_holdings(positions, candidates, filters, root, profile):
 def report(records, profile, saved, holdings_run=None, prices=None):
     filters, allocations, _, _ = validate_profile(profile)
     effective, policy = preference_policy(profile, allocations)
-    construction_holdings = holdings_run if {"max_sector_weight_bps", "max_pairwise_overlap_bps"} & profile.keys() else None
-    replayed = build(records, profile, holdings_run=construction_holdings)
+    mode = saved.get("selection_policy", {}).get("mode", "legacy_fee")
+    construction_holdings = holdings_run if mode == "holdings" or {"max_sector_weight_bps", "max_pairwise_overlap_bps"} & profile.keys() else None
+    replayed = build(records, profile, holdings_run=construction_holdings, selection_mode=mode)
     # Holdings diagnostics include tuples which become arrays in the saved JSON.
     if "diversification" in replayed:
         replayed["diversification"] = json.loads(json.dumps(replayed["diversification"]))
@@ -79,16 +80,17 @@ def report(records, profile, saved, holdings_run=None, prices=None):
         check("max_equity_weight_bps", policy["effective_constraints"]["max_equity_weight_bps"],
               "fail" if policy["blockers"] else "pass" if positions else "unknown", requested_mix_check=policy["weight_check"])
     largest = max((p["weight_bps"] for p in positions), default=None)
-    holdings = measured_holdings(positions, saved["candidates"], filters, holdings_run, profile)
+    controls = {**profile, **saved.get("selection_policy", {}).get("effective_caps", {})}
+    holdings = measured_holdings(positions, saved["candidates"], filters, holdings_run, controls)
     diagnostics = saved.get("diversification", {})
     if "max_fund_weight_bps" in profile:
         check("max_fund_weight_bps", profile["max_fund_weight_bps"], diagnostics["fund_weight"]["status"],
               maximum_required_bps=diagnostics["fund_weight"]["maximum_required_bps"])
-    if "max_sector_weight_bps" in profile:
-        check("max_sector_weight_bps", profile["max_sector_weight_bps"], holdings["sectors"]["status"] if positions else "unknown")
-    if "max_pairwise_overlap_bps" in profile:
+    if "max_sector_weight_bps" in controls:
+        check("max_sector_weight_bps", controls["max_sector_weight_bps"], holdings["sectors"]["status"] if positions else "unknown")
+    if "max_pairwise_overlap_bps" in controls:
         statuses = {p["status"] for p in holdings["pairs"]}
-        check("max_pairwise_overlap_bps", profile["max_pairwise_overlap_bps"],
+        check("max_pairwise_overlap_bps", controls["max_pairwise_overlap_bps"],
               "fail" if "fail" in statuses else "unknown" if not positions or "unknown" in statuses else "pass")
     return dict(as_of=profile["as_of"], requested_profile=profile,
                 requested_preferences={k: profile.get(k, "unspecified") for k in ("risk_tolerance", "investment_horizon_months")},
