@@ -1,4 +1,4 @@
-"""Enforce explicit diversification caps on fee-ordered, equal-weight portfolios."""
+"""Verify holdings-based portfolios and preserve explicit legacy cap replay."""
 
 from collections import Counter, defaultdict
 from decimal import Decimal
@@ -162,13 +162,14 @@ def fee_order(row):
     return Decimal(row["ranking_fee_bps"]), row["symbol"], row["venue"]
 
 
-def controlled_selection(rows, allocations, caps, filters, root, baseline, blockers, capacity):
-    """Keep legacy screens and weights. Bound the number of full combinations tested."""
+def controlled_selection(rows, allocations, caps, filters, root, baseline, blockers, capacity,
+                         *, prefer_diversification=False):
+    """Keep screens and weights; optimize verified holdings or replay legacy ordering."""
     fund_cap = caps.get("max_fund_weight_bps")
     fund_maxima = {
         strategy: (a.weight_bps + a.positions - 1) // a.positions for strategy, a in sorted(allocations.items())
     }
-    diagnostics = {"version": "equal-weight-diversification-v1", "requested": caps, "alternatives": [],
+    diagnostics = {"version": "holdings-selection-v1" if prefer_diversification else "equal-weight-diversification-v1", "requested": caps, "alternatives": [],
                    "status": "infeasible"}
     if fund_cap is not None:
         largest = max(fund_maxima.values())
@@ -201,6 +202,8 @@ def controlled_selection(rows, allocations, caps, filters, root, baseline, block
 
     @cache
     def source(symbol):
+        if prefer_diversification and filters.market != "US":
+            return None, "holdings selection currently requires unique US listings"
         if symbol_counts[symbol] != 1:
             return None, "ambiguous symbol in the requested market"
         if symbol in available:
@@ -235,20 +238,65 @@ def controlled_selection(rows, allocations, caps, filters, root, baseline, block
                key=fee_order)
         for strategy in strategies
     ]
+    missing_evidence = False
+    if prefer_diversification:
+        coverage = []
+        verified_pools = []
+        for pool in pools:
+            verified = []
+            for row in pool:
+                evidence, reason = source(row["symbol"])
+                coverage.append({"market": row["market"], "venue": row["venue"], "symbol": row["symbol"],
+                                 "usable_holdings": evidence is not None, "reason": reason})
+                if evidence is not None:
+                    verified.append(row)
+            verified_pools.append(verified)
+        pools = verified_pools
+        diagnostics["candidate_evidence"] = coverage
+        diagnostics["objective"] = "minimize worst overlap upper bound, largest sector upper bound, then annual fee by sleeve"
+        missing_evidence = any(not item["usable_holdings"] for item in coverage)
+        if any(len(pool) < allocations[strategy].positions for strategy, pool in zip(strategies, pools, strict=True)):
+            diagnostics["status"] = "unknown_evidence"
+            return [], ["Insufficient usable dated NAV holdings for the requested positions. "
+                        "Supply --holdings-run evidence; candidate exclusions and missing sources are reported."], diagnostics
     counts = [allocations[strategy].positions for strategy in strategies]
     # The legacy selection is the first structurally valid combination. Check it
     # before spending the search budget on combinations with known duplicates.
     baseline_keys = {(row["market"], row["venue"], row["symbol"]) for row in baseline}
     first = tuple(row for pool in pools for row in pool if (row["market"], row["venue"], row["symbol"]) in baseline_keys)
     alternatives = diagnostics["alternatives"]
-    unknown = False
-    for index, chosen in enumerate(chain((first,), ranked_combinations(pools, counts))):
-        if index and chosen == first:
+    unknown = missing_evidence
+    best = None
+
+    def score_report(score):
+        return [str(score[0]), str(score[1]),
+                {strategy: str(value) for strategy, value in zip(strategies, score[2], strict=True)}]
+
+    def accept(chosen, positions, score=None):
+        diagnostics["status"] = "feasible"
+        if score is not None:
+            diagnostics["selected_score"] = score_report(score)
+        for strategy in strategies:
+            capacity[strategy]["fee_at_selection_cutoff_bps"] = next(
+                row["ranking_fee_bps"] for row in reversed(positions) if row["strategy"] == strategy)
+        for row in rows:
+            if row["screen_status"] == "passed" and row.get("selection") != "benchmark not mapped to a configured exposure group":
+                row["selection"] = "outside verified holdings selection" if prefer_diversification else "outside first verified combination"
+        for row, position in zip(chosen, positions, strict=True):
+            row["selection"] = position["selection"] = (
+                "selected by holdings diversification, then fee" if prefer_diversification else "selected in first verified combination")
+        return positions, [], diagnostics
+
+    combinations_to_check = ranked_combinations(pools, counts)
+    if not prefer_diversification:
+        combinations_to_check = chain((first,), combinations_to_check)
+    for index, chosen in enumerate(combinations_to_check):
+        if not prefer_diversification and index and chosen == first:
             continue
         if len(alternatives) == MAX_ALTERNATIVES:
             diagnostics["status"] = "search_limit"
             return [], [
-                f"No verified portfolio in the first {MAX_ALTERNATIVES} combinations. "
+                f"Selection search exceeded {MAX_ALTERNATIVES} combinations; no optimum established. "
                 "Narrow the profile's candidate set or review evidence coverage before retrying."
             ], diagnostics
 
@@ -257,7 +305,8 @@ def controlled_selection(rows, allocations, caps, filters, root, baseline, block
         groups = [(row["strategy"], row["exposure_group"]) for row in chosen if row.get("exposure_group")]
         alternative = {"listings": [[row["market"], row["venue"], row["symbol"]] for row in chosen]}
         alternatives.append(alternative)
-        if len(identities) < len(chosen) or len(labels) < len(chosen) or len(set(groups)) < len(groups):
+        if (len(identities) < len(chosen) or (not prefer_diversification and len(labels) < len(chosen))
+                or len(set(groups)) < len(groups)):
             alternative.update(status="fail", reason="duplicate share class, exposure label or exposure group")
             continue
 
@@ -283,17 +332,23 @@ def controlled_selection(rows, allocations, caps, filters, root, baseline, block
         alternative["status"] = status
         unknown |= status == "unknown"
         if status == "pass":
-            diagnostics["status"] = "feasible"
-            for strategy in strategies:
-                capacity[strategy]["fee_at_selection_cutoff_bps"] = next(
-                    row["ranking_fee_bps"] for row in reversed(positions) if row["strategy"] == strategy
-                )
-            for row in rows:
-                if row["screen_status"] == "passed" and row.get("selection") != "benchmark not mapped to a configured exposure group":
-                    row["selection"] = "outside first verified combination"
-            for row, position in zip(chosen, positions, strict=True):
-                row["selection"] = position["selection"] = "selected in first verified combination"
-            return positions, [], diagnostics
+            if not prefer_diversification:
+                return accept(chosen, positions)
+            worst_overlap = max((Decimal(diagnostics["pair_checks"][i]["upper_pct"]) for i in indexes), default=Decimal(0))
+            sector_upper = Decimal(alternative["sectors"]["largest_sector_upper_bps_of_equity"]) if sector_cap is not None else Decimal(0)
+            # Fee metrics can differ between sleeves; never add unlike bases.
+            sleeve_fees = tuple(
+                sum(Decimal(row["ranking_fee_bps"]) * row["weight_bps"] for row in positions
+                    if row["strategy"] == strategy) / allocations[strategy].weight_bps
+                for strategy in strategies)
+            score = (worst_overlap, sector_upper, sleeve_fees,
+                     tuple((row["symbol"], row["venue"]) for row in positions))
+            alternative["score"] = score_report(score)
+            if best is None or score < best[0]:
+                best = score, chosen, positions
+
+    if best is not None:
+        return accept(best[1], best[2], best[0])
 
     if unknown:
         diagnostics["status"] = "unknown_evidence"

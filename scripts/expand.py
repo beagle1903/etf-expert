@@ -90,8 +90,10 @@ def baseline(ref):
     cohort, reviewed, snapshot, profile = [
         read(folder / f"{name}.json") for name in ("cohort", "reviewed", "snapshot", "profile")]
     require(prepare_snapshot(cohort, reviewed) == snapshot, "Baseline assembly mismatch")
-    report = build(snapshot["records"], profile)
     saved = "simulation.json" if "simulation.json" in ref["hashes"] else "portfolio.json"
+    saved_report = read(folder / saved)
+    report = build(snapshot["records"], profile,
+                   selection_mode=saved_report.get("selection_policy", {}).get("mode", "legacy_fee"))
     require(report == read(folder / saved), "Baseline screening mismatch")
     return cohort, reviewed, profile, report
 
@@ -262,7 +264,8 @@ def assemble(batch, state):
                   attempts=reviewed.get("attempts", []) + attempts,
                   batch_history=reviewed.get("batch_history", []) + [history])
     snapshot = prepare_snapshot(cohort, merged)
-    after = build(snapshot["records"], profile)
+    after = build(snapshot["records"], profile,
+                  selection_mode=before.get("selection_policy", {}).get("mode", "legacy_fee"))
     return dict(cohort=cohort, profile=profile, reviewed=merged, snapshot=snapshot,
                 simulation=after, changes=summary(before, after,
                     prepare_snapshot(cohort, reviewed)["records"], snapshot["records"]),

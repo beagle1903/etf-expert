@@ -82,10 +82,69 @@ inferred preferences or extra policy field.
 See the [saved-cohort acceptance report](risk-controls-2026-12-08.md) for
 contrasting offline profiles, including an infeasible low-tolerance request.
 
+## Default holdings selection
+
+New allocation calls use `selection_mode: "holdings"`, including profiles that
+omit this field. Provide `--holdings-run` with a frozen, hash-checked cache.
+The current adapter model supports unique US fund symbols and direct equity
+security ISINs; bond and other unsupported evidence can remain unresolved.
+
+The default inclusive guardrails are 5,000 bp (50%) maximum pairwise security
+overlap and 4,000 bp (40%) maximum sector weight within the equity sleeve.
+These are configurable illustrative policy choices, not universal investment
+limits. Explicit profile caps override these defaults and are printed in
+`selection_policy.effective_caps`; neither defaults nor requested caps are
+silently relaxed. Sleeve weights, position counts and fee eligibility screens
+remain profile inputs.
+
+Among all supported combinations that pass the bounds, minimize, in order:
+
+1. The largest pairwise holdings-overlap upper bound.
+2. The largest aggregate equity-sector upper bound.
+3. Weighted average annual fees within each sleeve, in alphabetic asset-class
+   order, then symbol and venue for deterministic ties. Different sleeve fee
+   metrics are not added together.
+
+Identical security holdings with different benchmark names fail the overlap
+check. Benchmark spelling is not a diversification measure or a gate in this
+mode. Share-class identity deduplication and explicitly requested exposure
+groups still apply. Same benchmark labels can coexist only when their actual
+holdings pass the controls.
+
+Every candidate remains in the report. `counts.holdings_supported` is separate
+from fee-screen eligibility. `candidate_evidence` identifies eligible
+funds outside the holdings-supported search, with reasons. Optimality is only
+within the supplied, usable evidence subset, not the complete directory.
+Partial portfolios can pass only when their conservative upper bounds pass.
+Missing evidence is unknown, never zero overlap. If coverage is insufficient,
+return `unknown_evidence` with no positions and both cash budgets unallocated.
+The search is exhaustive within that subset up to 1,000 combinations and 20
+positions. If the bound prevents completion, withhold even a feasible interim
+combination as `search_limit`; do not claim an optimum.
+
+These checks measure direct holdings and sector concentration. They do not
+establish independent economic risks, geographic/style diversification, low
+return correlation, volatility or drawdown limits. Sector compatibility still
+requires matching dates, taxonomy and version; no classification is guessed.
+
+```powershell
+etf-expert allocate snapshot.json profile.json --holdings-run holdings-cache --output portfolio.json
+# Explicit historical reproduction only:
+etf-expert allocate snapshot.json profile.json --selection-mode legacy_fee --output historical-replay.json
+```
+
+`legacy_fee` can also be set explicitly in a profile. It retains the old
+fee/symbol/venue ranking, exact benchmark-label deduplication and optional
+first-feasible cap search. Without a profile edit, the CLI override reproduces
+historical reports byte-for-byte. Existing research-pool expansion and risk
+reporting replay the saved report's construction mode; an old expansion
+simulation does not become a new holdings-diversified allocation.
+
 ## Optional diversification caps
 
 Set any of these top-level profile fields. Values are inclusive integer basis
-points. Omit an unused field. Nulls, booleans, fractional values and numeric
+points. Omitted overlap/sector fields use the defaults above in holdings mode;
+legacy mode omits those checks. Nulls, booleans, fractional values and numeric
 strings are invalid.
 
 | Profile field | Range | Denominator and scope |
@@ -98,8 +157,8 @@ For example, add `"max_fund_weight_bps": 3500`,
 `"max_sector_weight_bps": 3000` and `"max_pairwise_overlap_bps": 2500`
 to require 35% per fund, 30% of equity sleeve NAV per sector and 25% per
 fund pair. The caps work alongside preferences, fee screens, class
-identifiers, exposure labels and configured exposure groups.
-Omitting all three fields preserves historical behavior and output.
+identifiers and configured exposure groups. Exact exposure-label deduplication
+applies only in explicit legacy mode.
 
 ```powershell
 etf-expert allocate snapshot.json profile.json --holdings-run data/runs/my-holdings --output portfolio.json
@@ -148,7 +207,7 @@ measure economic overlap, portfolio volatility or maximum loss.
 
 Weights and requested counts stay fixed. A fund cap below the rounded-up
 equal weight makes the sleeve infeasible. Remainder basis points go to the
-earliest positions in fee order. With evidence caps enabled, the search
+earliest positions in fee order. In explicit legacy mode with evidence caps, the search
 checks the legacy portfolio first, then enumerates combinations in
 lexicographic fee/symbol/venue rank order within alphabetically ordered
 sleeves. It selects the first verified combination. The method expresses
@@ -195,7 +254,11 @@ metric is still required for ranking. No other fee basis is a fallback.
 The [ongoing-charges evidence rules](comparison-rules.md#ongoing-charges-evidence)
 describe attribution, units and limitations. Fees from different bases are not
 pooled into a common ranking; each allocation uses its explicitly named metric.
-Existing profiles retain their metrics and behavior.
+Existing profiles retain their metrics; historical selection behavior requires
+explicit legacy mode.
+
+The following steps describe **explicit legacy mode**; normal allocation uses
+the holdings selection described above.
 
 1. Screen every requested listing. A candidate must be in the requested
    market, currency and asset class, pass the applicable comparison rules,
@@ -313,7 +376,8 @@ snapshot from the checkout root with a fresh output path.
 etf-expert allocate snapshot.json data/us-equity-groups.json --output grouped.json
 ```
 
-Both allocation fields are optional. Omit them to replay earlier profiles.
+Both allocation fields are optional. Historical replay also requires
+`--selection-mode legacy_fee`; normal selection still requires holdings evidence.
 
 * Set `allow_gross_fallback` to true with `fee_metric` set to
   `expense_ratio` to use a sourced, dated `gross_expense_ratio` only when

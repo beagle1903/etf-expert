@@ -59,9 +59,11 @@ def cash_cents(value):
 
 def validate_profile(profile):
     validate_fields(profile, "as_of market currency initial_cash recurring_cash excluded_symbols max_age_days "
-                    "allocations risk_tolerance investment_horizon_months " + " ".join(CAP_FIELDS),
+                    "allocations risk_tolerance investment_horizon_months selection_mode " + " ".join(CAP_FIELDS),
                     "profile")
     validate_caps(profile)
+    if profile.get("selection_mode", "holdings") not in ("holdings", "legacy_fee"):
+        raise ValueError("selection_mode must be holdings or legacy_fee")
     date = observation_date(profile.get("as_of"))
     age = profile.get("max_age_days", 180)
     market, currency = profile.get("market"), profile.get("currency")
@@ -267,7 +269,7 @@ def candidates(records, filters, allocations):
     return rows
 
 
-def select(rows, allocations):
+def select(rows, allocations, *, use_exposure_labels=True):
     positions, blockers, capacity = [], [], {}
     for strategy, a in sorted(allocations.items()):
         pool = sorted(
@@ -283,7 +285,7 @@ def select(rows, allocations):
                 row["exposure_group"] = group
             if identity in identities:
                 row["selection"] = "share class already selected"
-            elif label in labels:
+            elif use_exposure_labels and label in labels:
                 row["selection"] = "exposure label already selected in this asset class"
             elif a.exposure_groups and group is None:
                 row["selection"] = "benchmark not mapped to a configured exposure group"
@@ -329,14 +331,21 @@ def allocate_cents(positions, cents):
     return amounts
 
 
-def build(records, profile, *, holdings_run=None):
+def build(records, profile, *, holdings_run=None, selection_mode=None):
     filters, allocations, initial, recurring = validate_profile(profile)
     allocations, policy = preference_policy(profile, allocations)
+    mode = selection_mode or profile.get("selection_mode", "holdings")
+    if mode not in ("holdings", "legacy_fee"):
+        raise ValueError("selection_mode must be holdings or legacy_fee")
     caps = validate_caps(profile)
+    if mode == "holdings":
+        caps.setdefault("max_pairwise_overlap_bps", 5000)
+        if "equity" in allocations:
+            caps.setdefault("max_sector_weight_bps", 4000)
     if holdings_run is not None and not {"max_sector_weight_bps", "max_pairwise_overlap_bps"} & caps.keys():
         raise ValueError("A holdings run requires a sector or overlap cap")
     rows = candidates(records, filters, allocations)
-    positions, blockers, capacity = select(rows, allocations)
+    positions, blockers, capacity = select(rows, allocations, use_exposure_labels=mode == "legacy_fee")
     if policy and policy["blockers"]:
         blockers = policy["blockers"] + blockers
         positions = []
@@ -346,7 +355,7 @@ def build(records, profile, *, holdings_run=None):
             policy["limitations"][-1] = "No volatility or drawdown constraint is enforced."
         positions, blockers, diagnostics = controlled_selection(
             rows, allocations, caps, filters, Path(holdings_run) if holdings_run is not None else None,
-            positions, blockers, capacity,
+            positions, blockers, capacity, prefer_diversification=mode == "holdings",
         )
     if (policy and policy["blockers"]) or (diagnostics and blockers):
         for row in rows:
@@ -387,6 +396,19 @@ def build(records, profile, *, holdings_run=None):
     }
     if policy is not None:
         result["preference_policy"] = policy
+    if mode == "holdings":
+        if diagnostics is not None:
+            diagnostics["requested"] = {key: profile[key] for key in CAP_FIELDS if key in profile}
+            diagnostics["effective_caps"] = caps
+        result["counts"]["holdings_supported"] = sum(
+            item["usable_holdings"] for item in (diagnostics or {}).get("candidate_evidence", []))
+        result["selection_policy"] = {
+            "mode": "holdings", "version": 1, "effective_caps": caps,
+            "objective": ["lowest worst-pair overlap upper bound", "lowest largest-sector upper bound",
+                          "lowest weighted annual fee per sleeve in asset-class order", "symbol and venue"],
+            "scope": "eligible candidates with usable holdings in the supplied cache; full candidate universe retained",
+            "limitations": ["Direct security overlap and sector concentration do not measure correlations, geography, style or future losses.",
+                            "Missing evidence is not low overlap. No weights are normalized or caps relaxed."]}
     if diagnostics is not None:
         result["diversification"] = diagnostics
     return result
@@ -401,6 +423,8 @@ Example: {prog} snapshot.json profile.json --output portfolio.json""".format(pro
     )
     parser.add_argument("snapshot", type=Path, help="Saved issuer-reviewed snapshot JSON (records array)")
     parser.add_argument("profile", type=Path, help="Illustrative portfolio profile JSON")
+    parser.add_argument("--selection-mode", choices=["holdings", "legacy_fee"],
+                        help="Default: holdings-based diversification; legacy_fee explicitly replays old fee-first runs")
     parser.add_argument("--holdings-run", type=Path, help="Frozen issue #40 raw-cache directory for sector or overlap caps")
     parser.add_argument("--output", type=Path, help="Save full JSON report, including all candidate reasons and allocation blockers; otherwise print JSON")
     args = parser.parse_args(argv)
@@ -411,7 +435,7 @@ Example: {prog} snapshot.json profile.json --output portfolio.json""".format(pro
     try:
         records = json.loads(args.snapshot.read_text(encoding="utf-8"))["records"]
         profile = json.loads(args.profile.read_text(encoding="utf-8"))
-        result = build(records, profile, holdings_run=args.holdings_run)
+        result = build(records, profile, holdings_run=args.holdings_run, selection_mode=args.selection_mode)
         output = json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -44,7 +44,7 @@ def assemble(records):
 
 
 def profile(metric=METRIC):
-    return {"as_of": DAY, "market": "EU", "currency": "EUR", "initial_cash": "1000",
+    return {"as_of": DAY, "market": "EU", "currency": "EUR", "initial_cash": "1000", "selection_mode": "legacy_fee",
             "recurring_cash": "0", "allocations": [{"strategy": "equity", "positions": 1,
             "weight_bps": 10000, "fee_metric": metric, "fee_cap_bps": 7}]}
 

@@ -61,6 +61,17 @@ It reports changes and review effort. Installing it performs no live research.
 
 ## Local workflow
 
+Allocation now defaults to **holdings-based diversification**. Supply a frozen
+`--holdings-run` cache. It enforces configurable default limits of 50% pairwise
+security overlap and 40% of equity-sleeve NAV in any sector, then prefers lower
+overlap and sector concentration before fees. Different benchmark labels do
+not establish diversification. Missing or incompatible evidence withholds the
+allocation and reports the gaps; it never falls back to fee-first selection.
+See [the policy and historical replay option](docs/portfolio-rules.md#default-holdings-selection).
+Use `--selection-mode legacy_fee` only to reproduce historical fee-first runs.
+The examples without a holdings cache now produce a withheld evidence report.
+
+
 Use the [portfolio risk report](docs/portfolio-risk.md) to check a saved allocation
 against its profile and measure volatility and month-end drawdown from cached prices.
 
@@ -115,7 +126,8 @@ Use your evidence date and create your own [allocation profile](docs/portfolio-r
 Optional `risk_tolerance` and `investment_horizon_months` apply documented
 [illustrative preference limits](docs/portfolio-rules.md#optional-preference-policy)
 to explicit sleeve weights and existing bond screens. Conflicts are saved as
-infeasible results; profiles omitting both controls retain historical behavior.
+infeasible results; omitting these controls adds no preference limits.
+Holdings-based selection remains the default.
 Optional [diversification caps](docs/portfolio-rules.md#optional-diversification-caps)
 limit fund weight, equity-sector concentration and pairwise holdings overlap.
 Use `--holdings-run` to replay dated sector and overlap evidence.
@@ -384,7 +396,7 @@ uv run --offline --no-sync python scripts/screen_etfs.py data/runs/full-cohort-2
 ## Illustrative allocation
 
 `scripts/build_portfolio.py` reads the same saved snapshot and a local
-profile. It applies the profile's asset-class and fee rules, then reports
+profile. It applies the profile's screens and holdings diversification policy, then reports
 candidate decisions, weights, and cash amounts. See the
 [selection rules and complete example](docs/portfolio-rules.md).
 

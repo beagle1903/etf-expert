@@ -13,7 +13,9 @@ etf-expert risk-report snapshot.json profile.json portfolio.json --prices data/r
 Use a new cache directory and a new output file. Collection returns exit code 1
 if a request failed or was skipped. The report runs offline, including when either
 evidence option is omitted. For a portfolio constructed with holdings caps, supply
-the same evidence used for construction. If allocation replay differs, the CLI
+the same evidence used for construction, including default holdings-mode caps.
+The saved report identifies its mode; historical reports without a policy marker
+replay explicitly with the legacy selector. If allocation replay differs, the CLI
 returns exit code 2. Compare the historical allocation with its original allocator
 version before interpreting differences.
 
