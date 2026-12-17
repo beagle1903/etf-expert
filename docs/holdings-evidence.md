@@ -36,6 +36,39 @@ are reserved ignoring case to protect the frozen cohort and report files.
 
 ## Supported evidence and limits
 
+### Vanguard research only
+
+The [#59 review](vanguard-holdings-2026-12-17.md) leaves the production
+dependency for [#60](https://github.com/beagle1903/etf-expert/issues/60)
+open. Full holdings scope, a reconciled NAV denominator, instrument
+treatment and compatible row classifications remain unverified.
+Vanguard replay can diagnose printed fields only. It cannot supply
+overlap bounds, sector comparisons or allocation inputs.
+
+Use `adapter: "vanguard-json"` with the exact US symbol and reviewed
+`https://investor.vanguard.com/irr/funds/profile/{id}-AdditionalFundData`
+URL. Only VB (0969) and VEA (0936) are supported. The final URL must match
+and the sibling `historicalPrice.ticker` must agree. Profile URL and class
+CUSIP come from the dated review. Collection does not refresh that mapping.
+The observation is `holdingDetails.asOfDate`. The usual date checks apply.
+
+Each row keeps its original fields, array and one-based index. A valid ISIN
+means syntax and checksum only. Duplicate groups list all occurrences.
+No row, including a derivative with a valid ISIN, enters resolved positions.
+The creation/redemption basket is excluded. Unexpected arrays or malformed
+structures leave the request unsupported with raw bytes available.
+
+Printed sums include signed two-decimal percentage strings within ±100%.
+Missing or invalid weights are flagged and omitted, with null sums when
+none are readable. `negative_fields` records leading minus signs on quantity,
+value and face amount. Negative and negative-zero weights have distinct
+statuses. `printed_residual_pct` subtracts the signed sum across all three
+arrays from 100. This arithmetic cannot establish economic direction,
+cash or NAV coverage. NAV totals and bounds remain null even if the
+printed sum equals 100. See the [offline replay](vanguard-replay-60.md).
+
+### CSV evidence
+
 `ishares-csv` requires an exact `title` and the printed `Fund Holdings as of`
 date. It reads either `Market Weight` or `Weight (%)` as percentage points,
 never both, and retains the original fields. A full-export footer establishes
