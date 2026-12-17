@@ -14,8 +14,10 @@ from urllib.request import urlopen
 
 if __package__:
     from .holdings import valid_isin
+    from . import vanguard_holdings
 else:
     from holdings import valid_isin
+    import vanguard_holdings
 
 
 def dump(value):
@@ -45,6 +47,8 @@ def load_cohort(path):
             raise ValueError("unknown fund or non-HTTPS issuer URL")
         if request["adapter"] == "ishares-csv" and not request.get("title"):
             raise ValueError("ishares-csv requires exact fund title")
+        if request["adapter"] == "vanguard-json":
+            vanguard_holdings.check_source(request)
         if request.get("requested_date"):
             date.fromisoformat(request["requested_date"])
     return cohort
@@ -157,6 +161,8 @@ def normalize(rows, metadata):
 
 
 def parse(raw, request):
+    if request["adapter"] == "vanguard-json":
+        return vanguard_holdings.parse(raw, request)
     if request["adapter"] not in ("ishares-csv", "dated-csv"):
         raise ValueError("unsupported source adapter; raw retained")
     content = raw.decode("utf-8-sig")
@@ -236,6 +242,8 @@ def replay_request(root, request, cohort):
             raise ValueError(record.get("error") or "missing raw cache")
         if record["error"] or record["status"] != 200:
             raise ValueError(record["error"] or "HTTP failure")
+        if request["adapter"] == "vanguard-json" and record.get("final_url") != request["url"]:
+            raise ValueError("unverified Vanguard final URL")
         result.update(parse(raw, request))
         observed = date.fromisoformat(result["metadata"]["observation_date"])
         collected = datetime.fromisoformat(record["finished"])
@@ -253,7 +261,7 @@ def replay_request(root, request, cohort):
             reasons.append("requested observation date mismatch")
         result["date_errors"] = reasons
         result["bounds_usable"] &= not reasons
-    except (OSError, ValueError, KeyError, StopIteration, UnicodeError, csv.Error) as exc:
+    except (OSError, ValueError, KeyError, TypeError, StopIteration, UnicodeError, csv.Error) as exc:
         result.update(status="unsupported", errors=[str(exc)], bounds_usable=False)
     return result
 
