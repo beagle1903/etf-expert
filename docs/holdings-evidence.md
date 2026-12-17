@@ -77,6 +77,12 @@ export scope, not security coverage. Only exactly one raw
 Numeric weights, exporter column names and a nearly 100% sum do not establish
 NAV basis. Current exports without the declaration remain unverified.
 
+The [December 17 iShares review](ishares-holdings-2026-12-17.md) found
+the detailed IVV and IVE downloads identical to the corresponding CSVs.
+The separate All-tab JSON provides security ISINs, but missing weights
+and discrepancies with same-day net assets block overlap bounds.
+That JSON remains research only.
+
 `dated-csv` supports a metadata-rich local input schema. This adapter is
 verified with synthetic fixtures only; no live issuer is claimed to publish
 this schema. It must contain raw metadata rows `Observation Date` (ISO),

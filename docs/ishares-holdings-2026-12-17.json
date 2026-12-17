@@ -1,0 +1,287 @@
+{
+  "collected_utc": "2026-12-17",
+  "csv_pair": {
+    "exact_pct": null,
+    "lower_pct": null,
+    "reason": "missing, conflicting, unverified or stale evidence",
+    "upper_pct": null
+  },
+  "csv_sector_comparison": {
+    "reason": "unusable dated weights",
+    "status": "unknown"
+  },
+  "decision": "research only",
+  "direct_get_budget": 16,
+  "funds": {
+    "IVE": {
+      "csv_errors": [
+        "invalid weights retained",
+        "missing or invalid weight",
+        "unverified NAV weight basis"
+      ],
+      "distinct_valid_isins": 435,
+      "download_matches_csv": true,
+      "duplicate_isin_groups": 0,
+      "equity_valid_isins": 434,
+      "equity_with_isin_and_market_weight": 433,
+      "fund_cusip": "464287408",
+      "fund_isin": "US4642874089",
+      "invalid_isins": 0,
+      "market": {
+        "column_total_mismatches": 0,
+        "invalid_non_null": 0,
+        "missing": 4,
+        "net_assets_mismatches": 8,
+        "printed_sum": "100.00",
+        "tested": 435,
+        "total_usd": "47334529851.12"
+      },
+      "matching_formatted_columns": 16,
+      "name": "iShares S&P 500 Value ETF",
+      "nav_basis": null,
+      "negative_quantities": 1,
+      "notional": {
+        "column_total_mismatches": 0,
+        "invalid_non_null": 0,
+        "missing": 3,
+        "net_assets_mismatches": 25,
+        "printed_sum": "99.99",
+        "tested": 436,
+        "total_usd": "47411848339.14"
+      },
+      "null_counts": {
+        "accrualDate": 437,
+        "countryOfRisk": 1,
+        "cusip": 26,
+        "exchange": 4,
+        "isin": 4,
+        "marketWeight": 4,
+        "notionalWeight": 3,
+        "sedol": 4
+      },
+      "observed": "2026-12-16",
+      "page_holdings": 434,
+      "page_net_assets_usd": "47302000000",
+      "pilot": {
+        "collected": "2026-12-15T08:07:50.971535+00:00",
+        "comparison": "excluded: date mismatch",
+        "observed": "2026-12-11",
+        "sha256": "e23bd6a6df5cda3ec0b83928566f6e9130ecc4ea70ce327dc3d5bab48461a2e1"
+      },
+      "product_id": "239728",
+      "repeated_ticker_groups": 1,
+      "rows": 439,
+      "sector_taxonomy": null,
+      "sector_version": null,
+      "types": {
+        "CASH": 1,
+        "COLLATERAL": 2,
+        "EQUITY": 434,
+        "INDEX": 1,
+        "STIF": 1
+      },
+      "valid_isin_rows": 435
+    },
+    "IVV": {
+      "csv_errors": [
+        "invalid weights retained",
+        "missing or invalid weight",
+        "unverified NAV weight basis"
+      ],
+      "distinct_valid_isins": 506,
+      "download_matches_csv": true,
+      "duplicate_isin_groups": 0,
+      "equity_valid_isins": 504,
+      "equity_with_isin_and_market_weight": 503,
+      "fund_cusip": "464287200",
+      "fund_isin": "US4642872000",
+      "invalid_isins": 0,
+      "market": {
+        "column_total_mismatches": 0,
+        "invalid_non_null": 0,
+        "missing": 6,
+        "net_assets_mismatches": 169,
+        "printed_sum": "99.98",
+        "tested": 506,
+        "total_usd": "808413102122.88"
+      },
+      "matching_formatted_columns": 16,
+      "name": "iShares Core S&P 500 ETF",
+      "nav_basis": null,
+      "negative_quantities": 0,
+      "notional": {
+        "column_total_mismatches": 0,
+        "invalid_non_null": 0,
+        "missing": 5,
+        "net_assets_mismatches": 172,
+        "printed_sum": "100.02",
+        "tested": 507,
+        "total_usd": "809551001072.88"
+      },
+      "null_counts": {
+        "accrualDate": 507,
+        "countryOfRisk": 1,
+        "cusip": 29,
+        "exchange": 6,
+        "isin": 6,
+        "marketWeight": 6,
+        "notionalWeight": 5,
+        "sedol": 6
+      },
+      "observed": "2026-12-16",
+      "page_holdings": 505,
+      "page_net_assets_usd": "785461000000",
+      "pilot": {
+        "collected": "2026-12-15T08:07:49.550287+00:00",
+        "comparison": "excluded: date mismatch",
+        "observed": "2026-12-11",
+        "sha256": "27c12b1cea38c5f213dce2b303bcb82055a90ec392af2f3ef48f8d3f07ac51b4"
+      },
+      "product_id": "239726",
+      "repeated_ticker_groups": 2,
+      "rows": 512,
+      "sector_taxonomy": null,
+      "sector_version": null,
+      "types": {
+        "CASH": 1,
+        "COLLATERAL": 4,
+        "EQUITY": 504,
+        "INDEX": 1,
+        "STIF": 1,
+        "WARRANT": 1
+      },
+      "valid_isin_rows": 506
+    }
+  },
+  "responses": {
+    "HoldingUtils-DJfgHvRV-DoGXJ6We.js": {
+      "end": "2026-12-17T16:55:05.046481+00:00",
+      "length": 2775,
+      "sha256": "92fa292e7afc48e807ba0b2711e47d3d15c0c36539cc4c476c94e2bc6a4a7c3e",
+      "start": "2026-12-17T16:55:04.455235+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/_astro/_mode-injectable/HoldingUtils-DJfgHvRV-DoGXJ6We.js"
+    },
+    "ProductPageAjaxUtils-BfsG17Sv-1mFm3q85.js": {
+      "end": "2026-12-17T16:55:05.308435+00:00",
+      "length": 850,
+      "sha256": "709542943baf689a79b12a875c5d98dfd3d644f3b12a2e6b8bb93638b5fb7285",
+      "start": "2026-12-17T16:55:05.068412+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/_astro/_mode-injectable/ProductPageAjaxUtils-BfsG17Sv-1mFm3q85.js"
+    },
+    "apiHost-T9mGKQJp-DTR2Z1wC.js": {
+      "end": "2026-12-17T16:55:24.804996+00:00",
+      "length": 112,
+      "sha256": "6714d8f04758717f44d38b828f9b6f959bf86493119d80194dd1086d398280b3",
+      "start": "2026-12-17T16:55:24.279598+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/_astro/_mode-injectable/apiHost-T9mGKQJp-DTR2Z1wC.js"
+    },
+    "holdings-clientonly-v3-C7If6Qex.js": {
+      "end": "2026-12-17T16:55:04.427903+00:00",
+      "length": 10941,
+      "sha256": "a6a13b5036143f806554c391c9599da2a1a69e7bc52648c5936bb0e517c8267b",
+      "start": "2026-12-17T16:55:04.117255+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/_astro/_mode-injectable/holdings-clientonly-v3-C7If6Qex.js"
+    },
+    "holdings-v3-WC20S5rs.js": {
+      "end": "2026-12-17T16:55:05.544632+00:00",
+      "length": 2502,
+      "sha256": "c2a15c54e0f4e5a62e9ba12b43b19102500e09378280fbe0f3e1ad80252ce241",
+      "start": "2026-12-17T16:55:05.329422+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/_astro/_mode-injectable/holdings-v3-WC20S5rs.js"
+    },
+    "ive.csv": {
+      "end": "2026-12-17T16:54:46.929283+00:00",
+      "length": 81005,
+      "sha256": "d758e9bf73a7a4e6f68c05d678cfb6d8b5c86c360b9932472fe73c7ff1f79b03",
+      "start": "2026-12-17T16:54:46.540416+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/us/products/239728/ishares-s-p-500-value-etf/latest-holdings.csv"
+    },
+    "ive.detail.csv": {
+      "end": "2026-12-17T16:56:02.998770+00:00",
+      "length": 81005,
+      "sha256": "d758e9bf73a7a4e6f68c05d678cfb6d8b5c86c360b9932472fe73c7ff1f79b03",
+      "start": "2026-12-17T16:56:01.841432+00:00",
+      "status": 200,
+      "url": "https://www.blackrock.com/varnish-api/blk-one01-product-data/product-data/api/v1/get-fund-document?appType=PRODUCT_PAGE&appSubType=ISHARES&targetSite=us-ishares&locale=en_US&portfolioId=239728&userType=individual&asOfDate=20261216&component=holdings"
+    },
+    "ive.html": {
+      "end": "2026-12-17T16:53:47.001768+00:00",
+      "length": 1948003,
+      "sha256": "6aba6e8afbcfae2b650bfe1439ab8703b2080729986aa2bb5b4f443988cdb221",
+      "start": "2026-12-17T16:53:45.174099+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/us/products/239728/ishares-s-p-500-value-etf"
+    },
+    "ive.json": {
+      "end": "2026-12-17T16:56:06.034663+00:00",
+      "length": 193451,
+      "sha256": "7698cd7fc4aefa1f322cfb286de88165a2e4152f9c8fefc0166ffee9294ddb5d",
+      "start": "2026-12-17T16:56:03.040023+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/varnish-api/blk-one01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_US&portfolioId=239728&targetSite=us-ishares&userType=individual&excludeContent=true&asOfDate=20261216&includeConfig=true"
+    },
+    "ivv.csv": {
+      "end": "2026-12-17T16:54:46.523123+00:00",
+      "length": 96340,
+      "sha256": "5aab90044cab1ea1b51de6ce8db0310dd48729f537282a2db5e062072747c27f",
+      "start": "2026-12-17T16:54:46.133384+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf/latest-holdings.csv"
+    },
+    "ivv.detail.csv": {
+      "end": "2026-12-17T16:55:57.502209+00:00",
+      "length": 96340,
+      "sha256": "5aab90044cab1ea1b51de6ce8db0310dd48729f537282a2db5e062072747c27f",
+      "start": "2026-12-17T16:55:55.402979+00:00",
+      "status": 200,
+      "url": "https://www.blackrock.com/varnish-api/blk-one01-product-data/product-data/api/v1/get-fund-document?appType=PRODUCT_PAGE&appSubType=ISHARES&targetSite=us-ishares&locale=en_US&portfolioId=239726&userType=individual&asOfDate=20261216&component=holdings"
+    },
+    "ivv.html": {
+      "end": "2026-12-17T16:53:45.147901+00:00",
+      "length": 3138294,
+      "sha256": "157a20d492f788846054f64d79d06120e9cfb7329f447b5266d7422c95be060a",
+      "start": "2026-12-17T16:53:42.881493+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf"
+    },
+    "ivv.json": {
+      "end": "2026-12-17T16:56:01.808950+00:00",
+      "length": 226856,
+      "sha256": "608f3aaa500cb008153f16f37ed4af9a5fd8119d0b96fee7034f86e39ebfde61",
+      "start": "2026-12-17T16:55:57.525296+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/varnish-api/blk-one01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_US&portfolioId=239726&targetSite=us-ishares&userType=individual&excludeContent=true&asOfDate=20261216&includeConfig=true"
+    },
+    "product.js": {
+      "end": "2026-12-17T16:54:46.117674+00:00",
+      "length": 32914,
+      "sha256": "0e076f92600334f3d7b2cabc2aa20ebfb69b93e624026a9a0cbbd362c517f3cf",
+      "start": "2026-12-17T16:54:45.580553+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/_astro/_mode-injectable/product-pages-d0XUj_hV.js"
+    },
+    "productPageUrlUtils-CX5Qrt3x-DU-GryZM.js": {
+      "end": "2026-12-17T16:55:24.263980+00:00",
+      "length": 1484,
+      "sha256": "c972816e874e5a7255f453654e9dc02b7692c926842f1f8f8aa08e2be7f828da",
+      "start": "2026-12-17T16:55:23.630355+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/_astro/_mode-injectable/productPageUrlUtils-CX5Qrt3x-DU-GryZM.js"
+    },
+    "useFetchDataV2-BZQ5CzjI-6j42cyrU.js": {
+      "end": "2026-12-17T16:55:25.457756+00:00",
+      "length": 1180,
+      "sha256": "67a48bab0794c92b649777c09d488650a5d170062a8590f5c2cee1deeac205a9",
+      "start": "2026-12-17T16:55:24.828018+00:00",
+      "status": 200,
+      "url": "https://www.ishares.com/_astro/_mode-injectable/useFetchDataV2-BZQ5CzjI-6j42cyrU.js"
+    }
+  },
+  "web_reader_page_checks": 2
+}
