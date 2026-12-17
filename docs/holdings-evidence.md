@@ -131,3 +131,6 @@ access-blocked source pilot; it supplies no additional usable holdings.
 The [December 13 filing review](sec-nport-2026-12-13.md) links all four
 share classes and checks two September position excerpts. Complete filings
 and usable overlap bounds remain unavailable in the pilot.
+The [December 17 Vanguard review](vanguard-holdings-2026-12-17.md) confirms
+fresh VB and VEA observations. Portfolio completeness and the NAV basis
+of the detailed percentages remain unverified.

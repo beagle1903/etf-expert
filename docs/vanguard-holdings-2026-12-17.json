@@ -1,0 +1,259 @@
+{
+  "funds": {
+    "VB": {
+      "age_days": {
+        "2026-12-06": 6,
+        "2026-12-17": 17
+      },
+      "arrays": {
+        "derivativeHoldings": {
+          "absent_isin": 7,
+          "distinct_valid_isin": 0,
+          "invalid_isin": 0,
+          "missing_weight": 0,
+          "negative_face": 0,
+          "negative_quantity": 0,
+          "negative_value": 0,
+          "negative_value_types": {},
+          "negative_weight": 0,
+          "negative_zero": 0,
+          "printed_sum_pct": "0.09",
+          "printed_zero": 4,
+          "repeated_groups": 0,
+          "rows": 7,
+          "types": {
+            "CT.PORTSWAP": 5,
+            "DE.IND": 2
+          },
+          "valid_isin_rows": 0
+        },
+        "equityHoldings": {
+          "absent_isin": 1,
+          "distinct_valid_isin": 1288,
+          "invalid_isin": 0,
+          "missing_weight": 4,
+          "negative_face": 0,
+          "negative_quantity": 0,
+          "negative_value": 0,
+          "negative_value_types": {},
+          "negative_weight": 0,
+          "negative_zero": 0,
+          "printed_sum_pct": "98.78",
+          "printed_zero": 28,
+          "repeated_groups": 0,
+          "rounding_check": {
+            "inconsistent_rows": {
+              "shareClassTotalNetAssets": 1262,
+              "totalNetAssets": 133
+            },
+            "lower_usd": "178011701489.3617021276595745",
+            "tested": 1285,
+            "upper_usd": "178028013636.3636363636363636"
+          },
+          "rows": 1289,
+          "types": {
+            "EQ.REIT": 91,
+            "EQ.RIGHT": 2,
+            "EQ.STOCK": 1196
+          },
+          "valid_isin_rows": 1288
+        },
+        "shortTermReservesHoldings": {
+          "absent_isin": 8,
+          "distinct_valid_isin": 0,
+          "invalid_isin": 0,
+          "missing_weight": 1,
+          "negative_face": 0,
+          "negative_quantity": 0,
+          "negative_value": 0,
+          "negative_value_types": {},
+          "negative_weight": 0,
+          "negative_zero": 0,
+          "printed_sum_pct": "1.15",
+          "printed_zero": 2,
+          "repeated_groups": 0,
+          "rows": 8,
+          "types": {
+            "CRNY": 2,
+            "MM.CASH": 6
+          },
+          "valid_isin_rows": 0
+        }
+      },
+      "assets": {
+        "shareClassTotalNetAssets": "$78.1 billion",
+        "totalNetAssets": "$175.9 billion"
+      },
+      "cusip": "922908751",
+      "fund_id": "0969",
+      "name": "Vanguard Morningstar Small-Cap ETF",
+      "observation": "2026-11-30",
+      "pilot": {
+        "collected": "2026-12-15T08:08:22.619774+00:00",
+        "date": "10/31/2026",
+        "rows": 1301,
+        "sha256": "efd9caa204eb73fc3278a44075600c288196f74ff7f6a04804102467e016def4"
+      },
+      "sector_available": true,
+      "sector_date": "11/30/2026",
+      "stock_count": 1289
+    },
+    "VEA": {
+      "age_days": {
+        "2026-12-06": 6,
+        "2026-12-17": 17
+      },
+      "arrays": {
+        "derivativeHoldings": {
+          "absent_isin": 312,
+          "distinct_valid_isin": 3,
+          "invalid_isin": 0,
+          "missing_weight": 0,
+          "negative_face": 154,
+          "negative_quantity": 154,
+          "negative_value": 154,
+          "negative_value_types": {
+            "CT.FOREX": 136,
+            "CT.SPOT": 18
+          },
+          "negative_weight": 78,
+          "negative_zero": 76,
+          "printed_sum_pct": "0.72",
+          "printed_zero": 153,
+          "repeated_groups": 0,
+          "rows": 315,
+          "types": {
+            "CT.FOREX": 272,
+            "CT.PORTSWAP": 1,
+            "CT.SPOT": 36,
+            "DE.IND": 6
+          },
+          "valid_isin_rows": 3
+        },
+        "equityHoldings": {
+          "absent_isin": 4,
+          "distinct_valid_isin": 3873,
+          "invalid_isin": 0,
+          "missing_weight": 8,
+          "negative_face": 0,
+          "negative_quantity": 0,
+          "negative_value": 0,
+          "negative_value_types": {},
+          "negative_weight": 0,
+          "negative_zero": 0,
+          "printed_sum_pct": "95.18",
+          "printed_zero": 2067,
+          "repeated_groups": 4,
+          "rounding_check": {
+            "inconsistent_rows": {
+              "shareClassTotalNetAssets": 1280,
+              "totalNetAssets": 143
+            },
+            "lower_usd": "306863484285.7142857142857143",
+            "tested": 3873,
+            "upper_usd": "3.067420700E+11"
+          },
+          "rows": 3881,
+          "types": {
+            "EQ.DRCPT": 9,
+            "EQ.PREF": 25,
+            "EQ.REIT": 173,
+            "EQ.RIGHT": 4,
+            "EQ.STOCK": 3667,
+            "EQ.WRT": 3
+          },
+          "valid_isin_rows": 3877
+        },
+        "shortTermReservesHoldings": {
+          "absent_isin": 18,
+          "distinct_valid_isin": 0,
+          "invalid_isin": 0,
+          "missing_weight": 0,
+          "negative_face": 0,
+          "negative_quantity": 0,
+          "negative_value": 0,
+          "negative_value_types": {},
+          "negative_weight": 0,
+          "negative_zero": 0,
+          "printed_sum_pct": "1.59",
+          "printed_zero": 12,
+          "repeated_groups": 0,
+          "rows": 18,
+          "types": {
+            "CRNY": 16,
+            "MM.CASH": 2
+          },
+          "valid_isin_rows": 0
+        }
+      },
+      "assets": {
+        "shareClassTotalNetAssets": "$223.5 billion",
+        "totalNetAssets": "$301.8 billion"
+      },
+      "cusip": "921943858",
+      "fund_id": "0936",
+      "name": "Vanguard FTSE Developed Markets ETF",
+      "observation": "2026-11-30",
+      "pilot": {
+        "collected": "2026-12-15T08:08:24.352104+00:00",
+        "date": "10/31/2026",
+        "rows": 3890,
+        "sha256": "dcf2336a93ffd36820674cbc34d9ec49f5e3f22cb6f790dc429b729c4ea7f7b9"
+      },
+      "sector_available": false,
+      "sector_date": null,
+      "stock_count": 3881
+    }
+  },
+  "plan_sha256": "bba1eda23e82000def677577ad224168c0726dfb8a518699d4ddb3bb29f1bb73",
+  "sources": {
+    "common.js": {
+      "end": "2026-12-17T10:41:34.467603+00:00",
+      "length": 360911,
+      "sha256": "6e3623b6a04f2ed56b29bb41611662b986f65823de74d4fdddd46d2a12863011",
+      "start": "2026-12-17T10:41:33.004740+00:00",
+      "status": 200,
+      "url": "https://funds-web-components.cdn.web.vanguard.com/common-CBxxiw7Y.js"
+    },
+    "vanguard.js": {
+      "end": "2026-12-17T10:41:31.994232+00:00",
+      "length": 194161,
+      "sha256": "839ed0d8d501170639034e1095263772b13b88033d8beff93643f7b0e7704dca",
+      "start": "2026-12-17T10:41:30.412276+00:00",
+      "status": 200,
+      "url": "https://funds-web-components.cdn.web.vanguard.com/portfolio-composition.js"
+    },
+    "vb.data": {
+      "end": "2026-12-17T10:41:38.013859+00:00",
+      "length": 827178,
+      "sha256": "7bee66ca90f8ce499e9ecd811613598b0ce9817bd9c964da930a7b604a0d05ac",
+      "start": "2026-12-17T10:41:35.481940+00:00",
+      "status": 200,
+      "url": "https://investor.vanguard.com/irr/funds/profile/0969-AdditionalFundData"
+    },
+    "vb.html": {
+      "end": "2026-12-17T10:41:27.628709+00:00",
+      "length": 219781,
+      "sha256": "20510a115d4ccfc6c19f493d1e8cf6add3f1bddf7b2398e19b91b20e03fe9a56",
+      "start": "2026-12-17T10:41:24.768279+00:00",
+      "status": 200,
+      "url": "https://investor.vanguard.com/investment-products/etfs/profile/vb"
+    },
+    "vea.data": {
+      "end": "2026-12-17T10:41:41.280226+00:00",
+      "length": 2190906,
+      "sha256": "89a802fac0d71d630a3b5aef90f5e5f89cab48425620d470634ff3141a628565",
+      "start": "2026-12-17T10:41:39.026657+00:00",
+      "status": 200,
+      "url": "https://investor.vanguard.com/irr/funds/profile/0936-AdditionalFundData"
+    },
+    "vea.html": {
+      "end": "2026-12-17T10:41:29.397403+00:00",
+      "length": 221501,
+      "sha256": "cef19e0938c85b0e8c1dbab97e2540e87d3ececb295269d4d706de01b2a4e111",
+      "start": "2026-12-17T10:41:28.639985+00:00",
+      "status": 200,
+      "url": "https://investor.vanguard.com/investment-products/etfs/profile/vea"
+    }
+  }
+}
