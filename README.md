@@ -399,6 +399,9 @@ uv run --offline --no-sync python scripts/screen_etfs.py data/runs/full-cohort-2
 profile. It applies the profile's screens and holdings diversification policy, then reports
 candidate decisions, weights, and cash amounts. See the
 [selection rules and complete example](docs/portfolio-rules.md).
+The [December 19 reassessment](docs/portfolio-assessment-2026-12-19.md)
+shows how to replay a saved simulation and check why holdings evidence
+left the new allocation unfilled.
 
 ## Continuous integration
 
