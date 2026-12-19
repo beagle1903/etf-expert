@@ -49,25 +49,40 @@ a separately validated baseline, never an edited saved file.
 
 ## Select and collect
 
-Start a UTC wall clock before candidate selection or source research. Use a
-unique batch folder under the pool. Inspect the active cohort, snapshot,
-profile and saved batch history. Choose up to N unresolved listings plausibly
-relevant to that profile, prioritizing usable official routes and remaining
-field gaps. Avoid repeatedly selecting a denied route without a new approach.
-Do not sample randomly or substitute already eligible funds to fill the count.
-Report fewer than N with the reason if source access limits the batch. Names
-and discovery labels are research hints only.
+Start a UTC wall clock before selection. Inspect the active cohort, snapshot,
+profile and saved history offline. Use a unique batch folder under the pool.
+N limits distinct funds investigated from the first fund-specific lookup,
+including route searches, fee checks, denied access and failed attempts.
+Never look up extra funds to rank them or replace failures. Keep this count
+across retries and replans. For a plan-only request do no live research.
 
-Locate official product documents or pages. Save a routes JSON in the batch's
-parent folder before planning. Follow the schema of data/issue-43-vym.json with
-sampling_rule and requests, each containing symbol, issuer, intent and sources
-with kind and HTTPS url. Explain the choices in sampling_rule. Keep every
-request in the pinned full universe. The CLI prioritizes unresolved requests,
-then profile strategy intent, then input order.
+Build the automatic shortlist from unresolved, profile-relevant US listings
+with plausible official routes. Use existing evidence or supplied discovery
+data only. Avoid repeating denied routes without a new approach. Do not add
+already eligible funds to fill the batch. Save routes JSON beside the batch
+following data/issue-43-vym.json. Explain the candidate set and input order
+in sampling_rule. Record all available competing fee leads in each request's
+optional fee_hints as described in docs/expansion.md. Preserve exact basis,
+source URL, observation and collection dates. Never infer fees from labels,
+substitute TER, net or waived figures, or invent dates.
 
-Run expand plan POOL BATCH --routes ROUTES --size N, then
-expand collect POOL BATCH. Resume the same batch after interruption. Use
---retry for a deliberate retry of failed collection/extraction when warranted,
+Run expand plan POOL BATCH --routes ROUTES --size N. Within relevant
+unresolved listings the CLI prefers compatible, fresh, sourced fees at or
+below the saved cap, then unknowns, then over-cap leads. Ties retain file
+order. Respect the saved gross fallback setting. Inspect state.json under
+value.screening for planned and deferred reasons and shortfall. A lead
+only sets priority. Never copy hints into the review as verified claims.
+
+For an explicit list append --tickers SYMBOL1 SYMBOL2 ... in user order.
+Never pad or truncate it. If official routes require new fund-specific
+research, first fix the roster offline under the same ranking and N limit.
+Record all attempted symbols and failed lookups in effort.json. Pin only
+the routable members in that order with --tickers and explain any shortfall.
+If none have routes, report the blocker without collecting or publishing.
+
+Run expand collect POOL BATCH only for the planned subset. Resume the same
+batch after interruption. Use --retry for a deliberate retry of failed
+collection or extraction when warranted,
 retaining the attempt history. Respect access denials and source terms. Keep
 unreadable responses and exclusions. No unattended collection loops.
 
@@ -105,7 +120,9 @@ is requested or required to recover this invocation's failed publication.
 
 ## Report
 
-Name the chosen funds and selection reasons. Show before/after requested,
+Name the chosen funds, selection reasons and material deferrals. Report N,
+planned, attempted (including failures) and any shortfall separately from
+the full pool counts. Show before/after requested,
 researched, comparison-ready, unresolved, eligible and selected counts. Name
 eligibility gains and losses with reasons and distinguish live observations
 from offline checks. State zero gain plainly. Include complete review effort,

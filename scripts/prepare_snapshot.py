@@ -16,6 +16,14 @@ def listing_key(listing):
     return listing["market"], listing["venue"], listing["symbol"]
 
 
+def normalize_fee(claim):
+    percent = decimal(claim.get("raw_percent"))
+    if ("annual_basis_points" not in claim and claim.get("metric") in FEE_METRICS
+            and percent is not None and percent >= 0):
+        return {**claim, "annual_basis_points": format(percent * 100, "f")}
+    return claim
+
+
 def prepare_snapshot(cohort, reviewed):
     listings = cohort["listings"]
     keys = [listing_key(listing) for listing in listings]
@@ -47,13 +55,7 @@ def prepare_snapshot(cohort, reviewed):
                     or conflict(record, "strategy")):
                 raise ValueError(f"Cannot apply reviewed strategy to {key}")
             record = {**record, "listing": {**listing, "strategy": strategy}}
-        fees = []
-        for claim in record.get("annual_fees") or ():
-            percent = decimal(claim.get("raw_percent"))
-            if ("annual_basis_points" not in claim and claim.get("metric") in FEE_METRICS
-                    and percent is not None and percent >= 0):
-                claim = {**claim, "annual_basis_points": format(percent * 100, "f")}
-            fees.append(claim)
+        fees = [normalize_fee(claim) for claim in record.get("annual_fees") or ()]
         records.append({**record, "annual_fees": fees} if record.get("annual_fees") is not None else record)
     return {
         **reviewed, "records": records, "requested_listing_count": len(keys),

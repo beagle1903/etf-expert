@@ -55,7 +55,8 @@ codex plugin marketplace add .
 ```
 
 Select **ETF Expert** in **ETF Expert Local** in Codex and install or
-update the plugin. Version 0.2.0 includes both skills. Reload the desktop
+update the plugin. Version 0.2.1 adds [offline fee screening](docs/expansion.md#offline-fee-screening)
+to automatic expansion planning. Reload the desktop
 app after installation if the new skill has not appeared. This
 local plugin requires the project and its saved runs on the same machine. It
 uses `D:/cdx-dev/etf-expert` unless a checkout is supplied. Install the

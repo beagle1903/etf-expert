@@ -21,11 +21,94 @@ etf-expert expand restore $r
 
 For a new batch supply a new folder and a reviewed list of potential issuer
 routes like [VYM](../data/issue-43-vym.json) or [SCHB](../data/issue-43.json).
-Use unique US symbols in the pinned cohort. The default limit is three requests,
-an operational review bound. The planner prioritizes unresolved listings, then
-exact profile strategy hints (equity or bond), then file order. It saves the
-whole input, selection rule and chosen subset. Rotate routes to cover new funds.
-Intent, name and catalogue information never approve claims.
+Use unique US symbols in the pinned cohort. The default limit is three funds.
+For a user-specified list append `--tickers VYM SCHB` to a plan command with
+both routes and a size of at least two. Only those symbols are planned, in
+that order. Duplicate, unknown and over-budget lists fail before collection.
+
+## Offline fee screening
+
+Supply existing official routes for unresolved, profile-relevant listings.
+The planner reads the pinned evidence automatically. If supplied discovery
+data also identifies a fee for this listing, add an optional `fee_hints`
+array to the request. For example, this fictional request shows the format.
+
+```json
+{
+  "symbol": "A",
+  "issuer": "Example",
+  "intent": "equity",
+  "sources": [{"kind": "product", "url": "https://issuer.example/a"}],
+  "fee_hints": [{
+    "metric": "expense_ratio",
+    "raw_percent": "0.25",
+    "as_of": "2026-11-18",
+    "source": {
+      "url": "https://issuer.example/catalogue",
+      "collected_at_utc": "2026-12-01T00:00:00Z"
+    }
+  }]
+}
+```
+
+Use `raw_percent` or `annual_basis_points` (25 here). Both must agree if
+present. Preserve each competing claim separately, including its actual
+metric, source URL and collection timestamp when known. A hint never inherits
+a saved document's URL. Use the observation date for freshness. A later
+collection date cannot make a stale observation current.
+
+Automatic planning orders unresolved listings first, then profile matches.
+A known strategy takes precedence over route intent. The planner respects
+market, currency and symbol exclusions when identifying profile matches.
+Only within the relevant unresolved group does the fee change priority.
+
+1. Prefer a usable fee at or below that allocation's cap. With no cap,
+   prefer a usable fee on the requested basis.
+2. Keep unknowns available for discovery. Missing, incompatible, undated,
+   invalid, unsourced, stale, future-only and conflicting claims give no
+   positive signal.
+3. Defer confirmed over-cap leads until after unknowns.
+
+Ties retain file order, including when there are no usable fees. The
+[comparison rules](comparison-rules.md) use the latest matching observation
+on or before the saved comparison date, inclusive of the maximum age.
+Later observations stay visible. Same-date disagreement or a relevant
+conflict flag blocks a lead. Never relabel TER, net, gross or waived fees.
+Only an [explicit profile fallback](portfolio-rules.md#optional-fee-fallback-and-benchmark-groups)
+can use gross when the primary claim is absent. The plan records both bases.
+
+Inspect `state.json` under `value.screening` for planned and deferred
+requests, input positions, reasons, fee observations, dates and shortfall.
+The complete input remains in `value.routes`. Collection follows the saved
+subset. Replay uses the frozen batch, even if the routes file changes.
+Hints cannot fill a worksheet, establish eligibility or change the profile.
+Review issuer evidence for the actual class, venue, trading currency,
+exposure and dated fee before publication.
+
+The budget counts distinct funds from the first new fund-specific lookup,
+including fee checks, route searches and failures. Rank only from existing
+or supplied data. If a route search is necessary, freeze the bounded roster
+first, log unsuccessful lookups and pin the remaining symbols in order.
+Never replace failures or probe extra funds. Report any shortfall and its
+reason, including when no usable route remains.
+
+### Simulated comparison
+
+The [offline test](../tests/test_expand.py) uses the same three unresolved
+equity routes, in order B, A, C, with two slots and a 25 bp expense-ratio
+cap. The previous order chose B and A. Fee screening chose A (25 bp) and
+C (unknown), deferring B (25.01 bp). In the simulated collection C failed
+and the independent review put A at 30 bp. No replacement was attempted.
+
+| Simulated full pool | Requested | Researched | Comparison-ready | Eligible | Selected |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 3 | 0 | 0 | 0 | 0 |
+| After two attempts | 3 | 1 | 1 | 0 | 0 |
+
+Only the new order was collected in the simulation. This compares planning
+decisions and demonstrates zero gain, without estimating live outcomes.
+
+## Collection and retries
 
 Only collect accesses the network. Respect issuer terms and stop on denied
 access. Each completed route checkpoints its attempt in state.json. Run collect
