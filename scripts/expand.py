@@ -10,10 +10,12 @@ import re
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
-from .build_portfolio import build, validate_profile
+from .build_portfolio import build, ranking_metric, validate_fields, validate_profile
 from .issuer_pilot import cached_text, collect, now, sample
-from .prepare_snapshot import listing_key, prepare_snapshot
+from .prepare_snapshot import listing_key, normalize_fee, prepare_snapshot
+from .refresh_evidence import dated
 from .review_worksheet import check_worksheet, make_worksheet
+from .screen_etfs import assess, fee_amount, fee_evidence, source_url
 
 
 def require(condition, message):
@@ -110,27 +112,113 @@ def initialize(root, folder):
     seal(root / "current.json", dict(active=ref, previous=None, revision=uuid4().hex))
 
 
-def plan(root, batch, routes, size):
+def fee_lead(record, hints, allocation, filters):
+    """Evaluate planning claims together without lending hints a reviewed source."""
+    require(isinstance(hints, list), "fee_hints must be a list of claims")
+    for hint in hints:
+        validate_fields(hint, "metric raw_percent annual_basis_points as_of source", "fee hint")
+    saved = [dict(c, source=c.get("source") or record.get("fee_and_exposure_source"))
+             for c in record.get("annual_fees") or ()]
+    claims = saved + [normalize_fee(h) for h in hints]
+    evidence = dict(annual_fees=claims, conflicts=record.get("conflicts"))
+    metric = ranking_metric(evidence, allocation) if allocation else None
+    cap = allocation.fee_cap_bps if allocation else None
+    observations = []
+    for i, claim in enumerate(claims):
+        date_state = dated(claim.get("as_of"), filters)["state"]
+        if date_state == "undated" and claim.get("as_of") is not None:
+            date_state = "invalid"
+        observations.append(dict(
+            origin="saved" if i < len(saved) else "discovery", claim=claim,
+            compatible=bool(metric and claim.get("metric") == metric),
+            date_state=date_state,
+            valid_amount=fee_amount(claim) is not None, sourced=bool(source_url(claim.get("source")))))
+    if allocation:
+        amount, problem = fee_evidence(evidence, metric, filters)
+    else:
+        amount, problem = None, "no matching allocation"
+    if amount is None:
+        tier = "unknown"
+    elif cap is None:
+        tier = "uncapped"
+    else:
+        tier = "within_cap" if amount <= cap else "over_cap"
+    return dict(requested_metric=allocation.fee_metric if allocation else None,
+                metric=metric, cap_bps=str(cap) if cap is not None else None,
+                amount_bps=str(amount) if amount is not None else None,
+                tier=tier, problem=problem, observations=observations)
+
+
+def screen_requests(requests, report, profile, size, tickers):
+    filters, allocations, *_ = validate_profile(profile)
+    candidates = {c["symbol"]: c for c in report["candidates"] if c["market"] == "US"}
+    rows = []
+    for position, request in enumerate(requests):
+        symbol = request["symbol"]
+        candidate = candidates[symbol]
+        record = candidate["evidence"]
+        strategy = candidate["strategy"] or request["intent"]
+        allocation = allocations.get(strategy)
+        relevant = allocation is not None and not assess(record, filters)["excluded"]
+        ready = candidate["comparison_ready"]
+        lead = fee_lead(record, request.get("fee_hints", []), allocation, filters)
+        reason = ["comparison-ready" if ready else "unresolved",
+                  f"{strategy} allocation" if relevant else "outside profile or unknown strategy"]
+        if relevant and not ready:
+            detail = lead["problem"] or f'{lead["metric"]} {lead["amount_bps"]} bp'
+            reason.append(f'{lead["tier"]} ({detail})')
+        rows.append(dict(symbol=symbol, input_index=position, strategy=strategy, relevant=relevant,
+                         comparison_ready=ready, fee=lead, priority_reason=", ".join(reason)))
+
+    if tickers is not None:
+        require(tickers and len(set(tickers)) == len(tickers) and len(tickers) <= size,
+                "Specify unique tickers within the requested size")
+        order = {symbol: i for i, symbol in enumerate(tickers)}
+        require(order.keys() <= {row["symbol"] for row in rows}, "Missing route for explicit ticker")
+        rows.sort(key=lambda row: order.get(row["symbol"], len(order)))
+        for row in rows:
+            row["priority_reason"] = ("explicit ticker order" if row["symbol"] in order
+                                      else "outside explicit ticker list")
+        count = len(tickers)
+    else:
+        def priority(row):
+            tier = row["fee"]["tier"] if row["relevant"] and not row["comparison_ready"] else "unknown"
+            return (row["comparison_ready"], not row["relevant"],
+                    {"within_cap": 0, "uncapped": 0, "unknown": 1, "over_cap": 2}[tier])
+
+        rows.sort(key=priority)  # Stable ties preserve route order.
+        count = min(size, len(rows))
+    return dict(mode="explicit" if tickers is not None else "automatic",
+                as_of=filters.as_of.isoformat(), max_age_days=filters.max_age_days,
+                planned=rows[:count], deferred=rows[count:], shortfall=size - count)
+
+
+def plan(root, batch, routes, size, tickers=None):
     current = load(root / "current.json")
     cohort, _, profile, report = baseline(current["active"])
-    strategies = {a["strategy"] for a in profile["allocations"]}
     requests = routes["requests"]
     sample(routes, cohort)
-    ready = {r["symbol"] for r in report["candidates"] if r["comparison_ready"]}
     require(size > 0 and routes["sampling_rule"].strip(), "Specify positive size and rule")
     for r in requests:
         require(r["sources"] and r["issuer"].strip(), "Missing issuer or sources")
         for s in r["sources"]:
             require(set(s) == {"url", "kind"} and s["url"].startswith("https://")
                     and s["kind"], "Expected HTTPS url and kind")
-    ordered = sorted(requests, key=lambda r: (r["symbol"] in ready, r["intent"] not in strategies))
-    selected = dict(requests=ordered[:size], sampling_rule=routes["sampling_rule"])
+    screening = screen_requests(requests, report, profile, size, tickers)
+    chosen = [requests[row["input_index"]] for row in screening["planned"]]
+    selected = dict(requests=chosen, sampling_rule=routes["sampling_rule"])
     work = make_worksheet(sample(selected, cohort))
     batch.mkdir()
     save(batch / "worksheet.json", work)
     seal(batch / "state.json", dict(current=current, started=now(), size=size,
-         priority="unresolved first, then profile strategy intent, then input order",
+         priority="explicit ticker order" if tickers else
+                  "unresolved first, then profile relevance, then fee tier for relevant unresolved, then input order",
+         screening=screening,
          routes=routes, selected=selected, attempts=[]))
+    print(json.dumps(dict(mode=screening["mode"], size=size, shortfall=screening["shortfall"],
+                          planned=[dict(symbol=r["symbol"], reason=r["priority_reason"])
+                                   for r in screening["planned"]],
+                          deferred=len(screening["deferred"])), indent=2))
 
 
 def documents(batch, state):
@@ -298,13 +386,13 @@ def candidate(batch, state, verify):
     return ref
 
 
-def execute(root, action, batch=None, routes=None, size=3, retry=False):
+def execute(root, action, batch=None, routes=None, size=3, retry=False, tickers=None):
     require(action in ("init", "plan", "collect", "check", "replay", "publish", "restore"), "Unknown action")
     if action == "init":
         return initialize(root, batch)
     with writer(root):
         if action == "plan":
-            return plan(root, batch, read(routes), size)
+            return plan(root, batch, read(routes), size, tickers)
         pointer = root / "current.json"
         current = load(pointer)
         if action == "restore":
@@ -339,6 +427,7 @@ def main(argv=None, *, prog=None):
         if name == "plan":
             cmd.add_argument("--routes", type=Path, required=True)
             cmd.add_argument("--size", type=int, default=3)
+            cmd.add_argument("--tickers", nargs="+", help="Only these route symbols, in this order, within --size")
         if name == "collect":
             cmd.add_argument("--retry", action="store_true")
     try:

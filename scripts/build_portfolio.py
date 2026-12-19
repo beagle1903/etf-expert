@@ -202,6 +202,15 @@ def evidence_sources(record):
     return list(dict.fromkeys(url for source in sources if (url := source_url(source))))
 
 
+def ranking_metric(record, allocation):
+    metric = allocation.fee_metric
+    if allocation.allow_gross_fallback and not conflict(record, metric):
+        metrics = [claim.get("metric") for claim in record.get("annual_fees") or ()]
+        if metric not in metrics and "gross_expense_ratio" in metrics:
+            return "gross_expense_ratio"
+    return metric
+
+
 def candidates(records, filters, allocations):
     rows = []
     identity_labels = defaultdict(set)
@@ -219,14 +228,9 @@ def candidates(records, filters, allocations):
         strategy = listing.get("strategy")
         allocation = allocations.get(strategy)
         rule = rules.get(strategy, filters)
-        metric = allocation.fee_metric if allocation else None
-        if (allocation and allocation.allow_gross_fallback
-                and not conflict(record, metric) and not any(
-            claim.get("metric") == metric for claim in record.get("annual_fees") or ()
-        ) and any(claim.get("metric") == "gross_expense_ratio" for claim in record.get("annual_fees") or ())):
-            metric = "gross_expense_ratio"
-            if allocation.fee_cap_bps is not None:
-                rule = replace(rule, fee_caps={metric: allocation.fee_cap_bps})
+        metric = ranking_metric(record, allocation) if allocation else None
+        if allocation and metric != allocation.fee_metric and allocation.fee_cap_bps is not None:
+            rule = replace(rule, fee_caps={metric: allocation.fee_cap_bps})
         result = assess(record, rule)
         status, reasons = result["status"], result["reasons"].copy()
         if allocation is None and strategy in ("equity", "bond"):
