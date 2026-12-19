@@ -268,17 +268,65 @@ def test_gross_fallback_requires_absent_primary_and_keeps_actual_basis():
     assert not build([r], p)["positions"]
     a["allow_gross_fallback"] = True
     assert build([r], p)["positions"][0]["ranking_fee_metric"] == "gross_expense_ratio"
-    for changes in ({"annual_basis_points": 26}, {"as_of": "2025-01-01"}, {"as_of": None},
-                    {"as_of": "2027-01-01"}, {"source": {"url": ""}}):
-        r["annual_fees"] = [{**gross, **changes}]
-        assert not build([r], p)["positions"]
-        r["annual_fees"] = [gross, {**gross, "metric": "expense_ratio", **changes}]
-        assert not build([r], p)["positions"]
     primary = dict(gross, metric="expense_ratio", annual_basis_points=12)
     r["annual_fees"] = [gross, primary]
     assert build([r], p)["positions"][0]["ranking_fee_metric"] == "expense_ratio"
-    r["annual_fees"].append(dict(primary, annual_basis_points=13))
-    assert not build([r], p)["positions"]
+    for claim, other_fees in ((primary, [gross]), (gross, [])):
+        r["annual_fees"] = [claim, dict(claim, annual_basis_points=13), *other_fees]
+        result = build([r], p)
+        row = result["candidates"][0]
+        assert row["screen_status"] == "unknown"
+        assert row["ranking_fee_metric"] == claim["metric"]
+        assert "conflicting fee amounts" in row["reasons"][0]
+        assert not result["positions"]
+
+
+@pytest.mark.parametrize("changes, status, reason", [
+    ({"annual_basis_points": 26}, "failed", "exceeds 25 bp"),
+    ({"as_of": "2025-01-01"}, "unknown", "days old"),
+    ({"as_of": None}, "unknown", "no fee observation"),
+    ({"as_of": "2027-01-01"}, "unknown", "no fee observation"),
+    ({"source": {"url": ""}}, "unknown", "fee source missing"),
+    ({"annual_basis_points": -1}, "unknown", "invalid fee amount"),
+    ({"raw_percent": "0.15"}, "unknown", "unit conversion"),
+])
+def test_gross_fallback_cannot_bypass_bad_primary_or_gross(changes, status, reason):
+    p = profile()
+    p["allocations"][0].update(positions=1, fee_metric="expense_ratio", fee_cap_bps=25,
+                               allow_gross_fallback=True)
+    r = fund("A", 10)
+    gross = dict(r["annual_fees"][0], metric="gross_expense_ratio")
+    for metric in ("expense_ratio", "gross_expense_ratio"):
+        r["annual_fees"] = [dict(gross, metric=metric, **changes)]
+        if metric == "expense_ratio":
+            r["annual_fees"].append(gross)
+        result = build([r], p)
+        row = result["candidates"][0]
+        assert row["ranking_fee_metric"] == metric
+        assert row["screen_status"] == status
+        assert any(reason in message for message in row["reasons"])
+        assert not result["positions"]
+
+
+def test_gross_fallback_screens_and_ranks_before_waivers_and_keeps_other_metrics_separate():
+    p = profile()
+    p["allocations"][0].update(positions=1, fee_metric="expense_ratio", fee_cap_bps=25,
+                               allow_gross_fallback=True)
+    waived, cheaper, over, net_only, ter_only = [fund(s, 9) for s in "ABCDE"]
+    net = dict(waived["annual_fees"][0], metric="net_expense_ratio", annual_basis_points=20)
+    for record, gross in ((waived, 22), (over, 26)):
+        record["annual_fees"] = [net, dict(net, metric="gross_expense_ratio", annual_basis_points=gross)]
+    cheaper["annual_fees"] = [dict(net, metric="expense_ratio", annual_basis_points=21)]
+    net_only["annual_fees"] = [net]
+    result = build([waived, cheaper, over, net_only, ter_only], p)
+    rows = {row["symbol"]: row for row in result["candidates"]}
+    assert [row["symbol"] for row in result["positions"]] == ["B"]
+    assert rows["A"]["ranking_fee_metric"] == "gross_expense_ratio"
+    assert rows["A"]["ranking_fee_bps"] == "22"
+    assert rows["C"]["screen_status"] == "failed"
+    for symbol in ("D", "E"):
+        assert rows[symbol]["screen_status"] == "unknown"
+        assert "requested fee metric missing" in rows[symbol]["reasons"][0]
 
 
 def test_group_selection_preserves_eligibility_and_withholds_incomplete_allocations():
