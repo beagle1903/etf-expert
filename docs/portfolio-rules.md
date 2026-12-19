@@ -369,6 +369,9 @@ allocation. All three runs replayed saved issuer evidence offline.
 
 ## Optional fee fallback and benchmark groups
 
+See the [25 bp gross fallback evaluation](fee-fallback-2026-12-19.md)
+for the fixed-cohort replay, waiver checks and FLJP fee comparison.
+
 Run the [three-group example](../data/us-equity-groups.json) on a reviewed
 snapshot from the checkout root with a fresh output path.
 
