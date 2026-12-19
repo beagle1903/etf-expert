@@ -1,0 +1,81 @@
+{
+  "sampling_rule": "One unresolved, unresearched US equity index listing per priority issuer in issue order. SCHB and BBUS cover broad US equities, FDIS a sector and FLIN a single country. No saved fee lead, substitution or retry. Stock Analysis is supplemental quote evidence only.",
+  "requests": [
+    {
+      "symbol": "SCHB",
+      "issuer": "Schwab",
+      "intent": "equity",
+      "sources": [
+        {
+          "kind": "issuer_catalogue",
+          "url": "https://www.schwab.com/etfs/invest-in-etfs"
+        },
+        {
+          "kind": "summary_prospectus",
+          "url": "https://www.sec.gov/Archives/edgar/data/1454889/000110465926020685/tm266454-1_497k.htm"
+        },
+        {
+          "kind": "supplemental_quote",
+          "url": "https://stockanalysis.com/etf/schb/"
+        }
+      ]
+    },
+    {
+      "symbol": "FDIS",
+      "issuer": "Fidelity",
+      "intent": "equity",
+      "sources": [
+        {
+          "kind": "factsheet",
+          "url": "https://institutional.fidelity.com/app/proxy/content?literatureURL=%2F9585926.PDF"
+        },
+        {
+          "kind": "supplemental_quote",
+          "url": "https://stockanalysis.com/etf/fdis/"
+        }
+      ]
+    },
+    {
+      "symbol": "BBUS",
+      "issuer": "JPMorgan",
+      "intent": "equity",
+      "sources": [
+        {
+          "kind": "factsheet",
+          "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/FS-BBUS.PDF"
+        },
+        {
+          "kind": "exchange",
+          "url": "https://www.cboe.com/us/equities/listings/listed_products/symbols/BBUS/"
+        },
+        {
+          "kind": "supplemental_quote",
+          "url": "https://stockanalysis.com/etf/bbus/"
+        }
+      ]
+    },
+    {
+      "symbol": "FLIN",
+      "issuer": "Franklin Templeton",
+      "intent": "equity",
+      "sources": [
+        {
+          "kind": "factsheet",
+          "url": "https://www.franklintempleton.com/forms-literature/download/FLIN-FF"
+        },
+        {
+          "kind": "summary_prospectus",
+          "url": "https://www.franklintempleton.com/forms-literature/download-preview/FLIN-PSUM"
+        },
+        {
+          "kind": "product",
+          "url": "https://www.franklintempleton.com/investments/options/exchange-traded-funds/products/26348/SINGLCLASS/franklin-ftse-india-etf"
+        },
+        {
+          "kind": "supplemental_quote",
+          "url": "https://stockanalysis.com/etf/flin/"
+        }
+      ]
+    }
+  ]
+}

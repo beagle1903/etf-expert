@@ -171,6 +171,9 @@ local rewrite. Do not edit files while commands run.
 
 ## December 6, 2026 observations
 
+The [December 19 issuer pilot](issuer-coverage-2026-12-19.md) tested
+alternative Schwab routes and three other issuers against a later snapshot.
+
 Two independent one-request batches used the same saved USD equity profile
 with a 25 bp expense-ratio ceiling. Wall time covers each timed run from
 initialization or planning through saving the review, including collection,
