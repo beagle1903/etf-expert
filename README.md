@@ -37,27 +37,45 @@ per-group quotas. Its historical cross-venue runs remain replayable.
 
 ## Codex plugin
 
-The local ETF Expert plugin packages the expansion workflow in
-[plugins/etf-expert/skills/expand/SKILL.md](plugins/etf-expert/skills/expand/SKILL.md).
-Select **ETF Expert / expand** and supply a count, or ask **ETF Expert expand 3**.
-The workflow recognizes `/expand 3` as a prompt in ETF Expert context, but the
-package does not register a separate native slash-command alias.
+Choose a workflow in the local ETF Expert plugin.
 
-Install using Codex's plugin commands from the repository root:
+| Example prompt | Scope |
+| --- | --- |
+| `$etf-expert:run` | [Assess](plugins/etf-expert/skills/run/SKILL.md) the complete active pool offline with the saved profile and verified holdings. |
+| `$etf-expert:run live refresh holdings for VB and VEA, one issuer request each, keep the saved date` | [Refresh](plugins/etf-expert/skills/run/references/refresh.md) only the specified evidence and reassess the full snapshot in a separate folder. |
+| `$etf-expert:expand 3` | [Research](plugins/etf-expert/skills/expand/SKILL.md) up to three candidates, simulate impact in the saved selection mode and publish validated research locally. |
+
+These are skill prompts. The Python CLI still uses the individual commands
+below. In ETF Expert context, `/expand 3` is also understood as a prompt.
+
+Register the local marketplace from the repository root.
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add etf-expert@etf-expert-local
 ```
 
-Reload the desktop app after installing if the plugin has not appeared. This
+Select **ETF Expert** in **ETF Expert Local** in Codex and install or
+update the plugin. Version 0.2.0 includes both skills. Reload the desktop
+app after installation if the new skill has not appeared. This
 local plugin requires the project and its saved runs on the same machine. It
-uses `D:/cdx-dev/etf-expert` unless a checkout is supplied. It reuses
-`data/runs/pool`, initializes from the documented complete baseline on first
-use, and preserves the saved comparison date and profile. The assistant chooses
-unresolved candidates, finds official sources, reviews supported claims and
-publishes after validation. Three candidates can yield zero eligible additions.
-It reports changes and review effort. Installing it performs no live research.
+uses `D:/cdx-dev/etf-expert` unless a checkout is supplied. Install the
+locked CLI as described below. Installation performs no live research.
+
+**Run** requires an intact active `data/runs/pool/current.json` (or a
+specified pool) and its publication history. Supply a reviewed holdings
+cache or use the compatible frozen cache from the [December 19 assessment](docs/portfolio-assessment-2026-12-19.md)
+where available. Missing holdings leave the evidence gap visible. The
+[CLI recipe](plugins/etf-expert/skills/run/references/assessment.md) saves
+the baseline, input hashes, source records, `run.json`, `assessment.json`,
+`risk.json` and `changes.md` in a new `data/runs/assessment-*` directory.
+Only an explicit date change creates a separate profile variant. Run
+never initializes, expands or publishes the pool.
+
+**Expand** can initialize the pool from the documented complete baseline
+on first use. It reviews official sources, preserves the saved date and
+profile, and reports gains, losses and effort. Three candidates can yield
+zero eligible additions. A historical fee-first simulation can still select
+positions that a separate holdings assessment must withhold.
 
 ## Local workflow
 

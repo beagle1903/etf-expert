@@ -1,16 +1,16 @@
 {
   "name": "etf-expert",
-  "version": "0.1.0",
-  "description": "Research bounded ETF batches with official evidence and recoverable local publication.",
+  "version": "0.2.0",
+  "description": "Assess saved ETF portfolios, refresh specified evidence or research bounded candidate batches.",
   "author": {"name": "Local"},
   "skills": "./skills/",
   "interface": {
     "displayName": "ETF Expert",
-    "shortDescription": "Expand the ETF research pool in small batches",
-    "longDescription": "Choose unresolved ETF candidates, collect official documents, explicitly review issuer claims, validate the complete snapshot and report gains and losses against the saved profile.",
+    "shortDescription": "Assess portfolios or expand ETF research",
+    "longDescription": "Run a separate holdings assessment on the saved pool, optionally refreshing specified issuer evidence. Expand researches a bounded candidate batch and publishes validated research locally.",
     "developerName": "Local",
     "category": "Productivity",
     "capabilities": ["Interactive", "Read", "Write"],
-    "defaultPrompt": ["Expand the ETF research pool by researching 3 candidates"]
+    "defaultPrompt": ["Run an offline assessment of my saved ETF Expert portfolio", "Expand the ETF research pool by researching 3 candidates"]
   }
 }

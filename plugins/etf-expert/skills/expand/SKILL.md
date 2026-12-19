@@ -7,6 +7,12 @@ description: Research a bounded batch of ETFs in the local ETF Expert project, e
 
 ## Invocation and scope
 
+Use `$etf-expert:run` for a separate assessment of the existing pool or a
+scoped refresh. Expansion simulates the batch in the saved baseline's
+selection mode. Report that mode from `selection_policy.mode` (historical
+reports without a marker use `legacy_fee`). A fee-first simulation provides
+no holdings-based diversification verdict.
+
 Interpret the number following expand as a positive integer candidate batch size.
 Default to 3 when omitted. A specific ticker list overrides automatic candidate
 choice and must fit the requested bound. Interpret /expand 3 as this workflow
