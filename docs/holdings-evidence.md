@@ -173,3 +173,6 @@ and usable overlap bounds remain unavailable in the pilot.
 The [December 17 Vanguard review](vanguard-holdings-2026-12-17.md) confirms
 fresh VB and VEA observations. Portfolio completeness and the NAV basis
 of the detailed percentages remain unverified.
+The [December 20 IVV and IVE follow-up](sec-nport-2026-12-20.md) confirms
+IVV's September index and records the remaining access and amendment gaps
+for both funds.
