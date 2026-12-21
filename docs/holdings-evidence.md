@@ -176,3 +176,5 @@ of the detailed percentages remain unverified.
 The [December 20 IVV and IVE follow-up](sec-nport-2026-12-20.md) confirms
 IVV's September index and records the remaining access and amendment gaps
 for both funds.
+The [version history review](sec-nport-history-2026-12-20.md) corroborates
+both accessions. Neither fund has a verified public version for December 6.
