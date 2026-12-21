@@ -22,13 +22,6 @@ def package(ticker):
     <invstOrSecs><invstOrSec/></invstOrSecs></formData></edgarSubmission>""".encode()
     if ticker == "IVV":
         xml = xml.ljust(514823)
-    index = f"""<h1>Form NPORT-P</h1>SEC Accession No. {acc}
-    <div>Filing Date</div><div>2026-11-27</div>
-    <div>Accepted</div><div>2026-11-27 13:43:13</div>
-    <div>Period of Report</div><div>2026-09-30</div>
-    <tr><td>primary_doc.xml</td><td>NPORT-P</td><td>{len(xml)}</td></tr>
-    <td>{acc}.txt</td> CIK 0001100663 Series {series}
-    <tr><td>Class/Contract {share}</td><td>Test Fund</td><td>{ticker}</td></tr>""".encode()
     txt = f"""<SEC-DOCUMENT>
 <SEC-HEADER>
 <ACCEPTANCE-DATETIME>20261127134313
@@ -46,6 +39,16 @@ CENTRAL INDEX KEY: 0001100663
 <FILENAME>primary_doc.xml
 <TEXT><XML>
 """.encode() + xml + b"\n</XML></TEXT></DOCUMENT></SEC-DOCUMENT>"
+    if ticker == "IVV":
+        txt = txt.replace(b"<SEC-HEADER>", b"<SEC-HEADER>" + b" " * (516380 - len(txt)))
+    index = f"""<h1>Form NPORT-P</h1>SEC Accession No. {acc}
+    <div>Filing Date</div><div>2026-11-27</div>
+    <div>Accepted</div><div>2026-11-27 13:43:13</div>
+    <div>Period of Report</div><div>2026-09-30</div>
+    <tr><td>primary_doc.xml</td><td>NPORT-P</td><td>{len(xml)}</td></tr>
+    <tr><td>Complete submission text file</td><td>{acc}.txt</td>
+    <td>&nbsp;</td><td>{len(txt):,}</td></tr> CIK 0001100663 Series {series}
+    <tr><td>Class/Contract {share}</td><td>Test Fund</td><td>{ticker}</td></tr>""".encode()
     return [index, txt, xml]
 
 
@@ -118,6 +121,8 @@ def test_denial_stops_before_next_request(collect, status):
 
 @pytest.mark.parametrize("slot,old,new", [
     (0, b"Form NPORT-P", b"Form NPORT-P/A"),
+    (0, b"516,380", b"516,379"),
+    (0, b"516,380", b""),
     (0, b"514823", b"514824"),
     (0, b"IVV", b"IVE"),
     (1, b"C000012040", b"C000012042"),
@@ -143,8 +148,27 @@ def test_reject_invalid_xml(body):
         pilot.check_xml(body, "IVE", len(body), body)
 
 
+@pytest.mark.parametrize("ticker", ["IVV", "IVE"])
+@pytest.mark.parametrize("suffix,reason", [
+    (b"", "submission byte count differs from index"),
+    (b" " * len(b"</SEC-DOCUMENT>"), "missing submission closing tag"),
+    (b"</SEC-DOCUMENT>extra", "submission byte count differs from index"),
+])
+def test_reject_incomplete_submission_before_xml(collect, ticker, suffix, reason):
+    index, txt, _ = package(ticker)
+    damaged = txt.removesuffix(b"</SEC-DOCUMENT>") + suffix
+    prior = [] if ticker == "IVV" else package("IVV")
+    folder, report = collect(prior + [index, damaged])
+    assert report["requests"] == len(prior) + 2
+    assert not report["funds"][ticker]["verified"]
+    assert report["funds"][ticker]["reason"] == reason
+    assert not (folder / f"{ticker}-primary_doc.xml").exists()
+
+
 def test_ive_needs_independent_header(collect):
-    folder, report = collect(package("IVV") + [package("IVE")[0], package("IVV")[1]])
+    index, txt, _ = package("IVE")
+    folder, report = collect(package("IVV") + [index, txt.replace(b"C000012042", b"C000012040")])
+    assert report["funds"]["IVE"]["reason"] == "header mismatch <CLASS-CONTRACT-ID>"
     assert report["requests"] == 5 and report["funds"]["IVV"]["verified"]
     assert not report["funds"]["IVE"]["verified"]
     assert not (folder / "IVE-primary_doc.xml").exists()

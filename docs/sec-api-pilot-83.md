@@ -32,12 +32,12 @@ Successful downloads, including conflicting versions, stay in the ignored
 run folder with source URLs, timestamps, lengths and SHA-256 hashes.
 
 1. Check IVV accession `0002071691-26-029094`, including the index size
-   of 514,823 bytes for the XML. Extract the header from the complete
+   of 514,823 bytes for the XML and 516,380 for the complete submission. Extract the header from the complete
    submission text. Compare identity, period and filing and acceptance
    dates before fetching the XML. Compare the original XML with the embedded
    document, allowing outer whitespace only.
 2. If IVV passes, check IVE accession `0000940400-26-047639` independently,
-   using its own index size and header. Check both funds against the
+   using both sizes from its own index and its own header. Check both funds against the
    [pinned series and classes](sec-nport-2026-12-20.md).
 
 ## Replay

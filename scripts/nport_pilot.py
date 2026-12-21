@@ -47,6 +47,7 @@ def plan():
                                  source="https://www.sec.gov/Archives/edgar/data" + folder + name,
                                  url="https://" + HOST + folder + name))
     return dict(period=PERIOD, cik=CIK, form="NPORT-P", ivv_xml_bytes=514823,
+                ivv_submission_bytes=516380,
                 requests=requests, max_gets=6, timeout_seconds=TIMEOUT,
                 max_bytes_per_body=LIMIT, max_total_bytes=6 * LIMIT,
                 spacing_seconds=2, redirects=0, retries=0,
@@ -72,26 +73,36 @@ def check_index(raw, ticker):
     require(re.search(rf"\bCIK\s+{CIK}\b", text), "index CIK")
     require(re.findall(r"\bSeries\s+(S\d+)", text) == [series], "index series")
     require(re.findall(r"\bClass/Contract\s+(C\d+)", text) == [share], "index class")
-    rows = re.split(r"</tr\s*>", html, flags=re.I)
-    class_rows = [" ".join(unescape(re.sub(r"<[^>]+>", " ", row)).split())
-                  for row in rows if share in row]
-    require(any(re.search(rf"\b{share}\b.*\b{ticker}$", row) for row in class_rows),
+    rows = [" ".join(unescape(re.sub(r"<[^>]+>", " ", row)).split())
+            for row in re.findall(r"<tr\b[^>]*>(.*?)</tr\s*>", html, flags=re.I | re.S)]
+    require(any(re.search(rf"\b{share}\b.*\b{ticker}$", row) for row in rows),
             "index ticker")
-    sizes = re.findall(r"\bprimary_doc\.xml\s+NPORT-P\s+([\d,]+)", text)
-    require(len(sizes) == 1 and acc + ".txt" in text, "index documents")
-    size = int(sizes[0].replace(",", ""))
-    require(0 < size < LIMIT, "index XML length outside budget")
-    require(ticker != "IVV" or size == 514823, "IVV index length conflict")
+
+    def listed_size(pattern):
+        matches = [m.group(1) for row in rows
+                   if (m := re.search(pattern + r"\s+(\d+|\d{1,3}(?:,\d{3})+)$", row))]
+        require(len(matches) == 1, "missing or ambiguous index size")
+        size = int(matches[0].replace(",", ""))
+        require(0 < size < LIMIT, "index length outside budget")
+        return size
+
+    size = listed_size(r"\bprimary_doc\.xml\s+NPORT-P")
+    submission_size = listed_size(rf"\bComplete submission text file\s+{re.escape(acc)}\.txt")
+    if ticker == "IVV":
+        require(size == 514823 and submission_size == 516380, "IVV index length conflict")
     filed = re.findall(r"Filing Date\s+([\d-]+)", text)
     accepted = re.findall(r"Accepted\s+([\d-]+ [\d:]+)", text)
     require(len(filed) == len(accepted) == 1, "missing or ambiguous index dates")
     datetime.strptime(filed[0], "%Y-%m-%d")
     datetime.strptime(accepted[0], "%Y-%m-%d %H:%M:%S")
-    return dict(index_xml_bytes=size, filed=filed[0], accepted=accepted[0])
+    return dict(index_xml_bytes=size, index_submission_bytes=submission_size,
+                filed=filed[0], accepted=accepted[0])
 
 
 def check_submission(raw, ticker, index):
     acc, series, share = FUNDS[ticker]
+    require(len(raw) == index["index_submission_bytes"], "submission byte count differs from index")
+    require(raw.rstrip().endswith(b"</SEC-DOCUMENT>"), "missing submission closing tag")
     head, end, documents = raw.partition(b"</SEC-HEADER>")
     require(end and b"<SEC-HEADER>" in head, "missing SEC header")
     fields = {
