@@ -266,14 +266,18 @@ def replay_request(root, request, cohort):
     return result
 
 
+def matched_weight(x, y):
+    """Sum original NAV weights shared by two verified long equity maps."""
+    return sum((min(x[k], y[k]) for k in x.keys() & y.keys()), Decimal(0))
+
+
 def pair(a, b):
     unknown = dict(lower_pct=None, upper_pct=None, exact_pct=None)
     if not a or not b or not a.get("bounds_usable") or not b.get("bounds_usable"):
         return dict(**unknown, reason="missing, conflicting, unverified or stale evidence")
     if a["metadata"]["observation_date"] != b["metadata"]["observation_date"]:
         return dict(**unknown, reason="observation dates differ; no nearest-date fallback")
-    x, y = a["positions"], b["positions"]
-    lower = sum((min(x[k], y[k]) for k in x.keys() & y.keys()), Decimal(0))
+    lower = matched_weight(a["positions"], b["positions"])
     # Unresolved mass on either side could match a disclosed or unknown position.
     upper = min(Decimal(100), lower + 100 - a["resolved_weight_pct"] + 100 - b["resolved_weight_pct"])
     return dict(lower_pct=lower, upper_pct=upper,

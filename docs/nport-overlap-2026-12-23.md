@@ -1,9 +1,10 @@
 # IVV and IVE N-PORT replay, December 23, 2026
 
-**The 50% direct security overlap test is unknown.** All 947 position
-percentages reconcile. Both signed totals exceed 100% of NAV. Each filing
-includes collateral and an index future. Applying the nonnegative overlap
-bounds to just the equities would discard material accounting information.
+**IVV and IVE fail the 50% direct equity overlap cap.** Their 435 shared
+equity ISINs contribute at least **58.028009972196%** of NAV using the
+lower of the two reported weights for each security. All 947 position
+percentages reconcile. Both signed totals exceed NAV, so the full
+upper bound and exact overlap remain unknown.
 
 ## Results from the frozen originals
 
@@ -53,13 +54,23 @@ or sector assignment was attempted.
   valid security ISIN and a reconciled weight. Preserve lending flags,
   duplicate rows, unmatched identifiers and non-equity rows separately.
   A duplicate needs review before a bound can be used.
-- This pilot admits the [existing bound](holdings-evidence.md#dates-sectors-and-overlap)
-  only for reconciled nonnegative equities and cash fully accounting
-  for NAV, with aligned dates and no unsupported exposures or liabilities.
-  Each truncated resolved holding is a lower bound on its true weight.
-  Missing identities, truncation remainders and cash remain in the upper
-  bound budget. If the model fails, withhold both bounds and the cap
-  decision. Keep sector evidence independent.
+- For the direct long equity lower bound, sum the smaller reported NAV
+  weight for every shared ISIN. Use the original fund NAV denominators.
+  Truncation can only reduce these positive weights. Unidentified equities
+  can add matches. Cash, other funds, collateral, shorts, derivatives
+  and liabilities contribute no direct long equity rows and cannot subtract
+  from that sum. The metric does not measure net economic exposure.
+- Require aligned, fresh dates, a reconciled balance sheet, verified
+  percentages, usable long equity rows, no duplicate equity ISINs and
+  direct equity value within NAV. Report any failures in
+  `lower_bound_errors`. The separate `bounds_usable` flag describes
+  eligibility for the [two-sided model](holdings-evidence.md#dates-sectors-and-overlap).
+  Only that model can supply an upper bound, using the remaining NAV
+  budget for unidentified holdings, truncation and cash. It requires a
+  complete nonnegative accounting of NAV with no unsupported exposures.
+- A lower bound above 50% fails. A pass requires an upper bound at or
+  below 50%. All other cases remain unknown, including a lower bound
+  of exactly 50% with no upper bound. The decision is research only.
 - For #77, the resolved rows can support dated classification research.
   Their weights alone cannot prove portfolio sector compliance or make
   either fund eligible for selection.
@@ -89,7 +100,10 @@ uv run --offline --no-sync etf-expert holdings nport-replay data/runs data/runs/
 ```
 
 The CLI and direct script produced identical bytes with SHA-256
-`4f224ded8da807599b82d5e86b80d10851b82e64ad47052a066a3514e3399665`.
+`64e9c22a71b8515c00786d74cf7e43593a345963d1e532e7d45512c97fe0502d`.
+An independent check using the original USD values and net assets gave
+58.028009972416% to 12 decimal places, consistent with the slightly
+smaller sum of the truncated reported percentages.
 The private source directories are `nport-83-20261222T072741565516Z`
 and `nport-84-20261222T075248Z`. The report contains row-level data and
 belongs outside Git. It does not feed the allocator.
@@ -101,4 +115,5 @@ integrity, dates, missing weights, precision, unsupported exposures,
 accounting and deterministic replay. A partial fixture has 25% matched
 and unresolved budgets of 10% and 5%, yielding 25–40% and passing the
 50% cap. Another gives 45–55% and remains unknown. These examples use
-synthetic positions only.
+synthetic positions only. Signed fixtures with collateral and futures
+check that 49% and 50% lower bounds alone remain unknown and 51% fails.
