@@ -184,3 +184,6 @@ Both disclosed totals exceed 100% of NAV, so the full upper bound is
 unavailable. The 435 shared direct equity ISINs alone establish a 58.0280%
 lower bound and fail the 50% cap. This research result does not measure
 economic exposure or change the allocator.
+The [September sector pilot](nport-sectors-2026-12-23.md) retains all 504
+distinct verified equity ISINs. No licensed historical classification
+snapshot was verified, so both 40% sector checks remain unknown.

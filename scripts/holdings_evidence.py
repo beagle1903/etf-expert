@@ -331,16 +331,23 @@ def main(argv=None, prog=None):
     nport = sub.add_parser("nport-replay", help="Research IVV/IVE from the frozen #83 and #84 runs")
     nport.add_argument("runs", type=Path)
     nport.add_argument("output", type=Path)
+    sectors = sub.add_parser("nport-sectors", help="Check September IVV/IVE sector evidence for research only")
+    sectors.add_argument("report", type=Path)
+    sectors.add_argument("output", type=Path)
     args = parser.parse_args(argv)
     if args.action == "collect":
         collect(args.cohort, args.directory)
-    elif args.action == "nport-replay":
+    elif args.action in ("nport-replay", "nport-sectors"):
         if __package__:
-            from .nport_overlap import write_report
+            from . import nport_overlap, nport_sectors
         else:
-            from nport_overlap import write_report
+            import nport_overlap
+            import nport_sectors
         try:
-            write_report(args.runs, args.output)
+            if args.action == "nport-replay":
+                nport_overlap.write_report(args.runs, args.output)
+            else:
+                nport_sectors.write_report(args.report, args.output)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             parser.error(str(exc))
     else:
