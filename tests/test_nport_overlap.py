@@ -63,15 +63,11 @@ def test_reported_precision_and_signed_value():
     (xml(row(100, pct="100.0")), "precision"),
     (xml(row(100), row(1, B)), "exceeds 100"),
     (xml(row(60), row(40)), "duplicate"),
-    (xml(row(99), row(1, B, asset="DE")), "unsupported derivative"),
-    (xml(row(99), row(1, B, extra="<derivativeInfo/>")), "unsupported derivative"),
-    (xml(row(99), row(1, B, extra='<securityLending><cashCollateralCondition '
-                                 'isCashCollateral="Y"/></securityLending>')), "collateral"),
     (xml(row(100)).replace(b"CORP", b"RF"), "unsupported fund"),
-    (xml(row(100), liabilities=1), "liabilities"),
-    (xml(row(99)), "unexplained"),
     (xml(row(100)).replace(b"<totAssets>100", b"<totAssets>99"), "balance sheet"),
-    (xml(row(100)).replace(b"<assetsAttrMiscSec>0", b"<assetsAttrMiscSec>1"), "miscellaneous"),
+    (xml(row(90), row(10, B, pct="")), "unreconciled"),
+    (xml(row(90), row(10, B, pct="9.000000000000")), "mismatch"),
+    (xml(row(90), row(11, None), liabilities=1), "direct equity value"),
     (xml(row(100, None)), "no resolved"),
 ])
 def test_withhold(bad, reason):
@@ -84,6 +80,42 @@ def test_withhold(bad, reason):
         assert fund["disclosed_weight_pct"] is None and fund["positions"] == {}
     if reason == "duplicate":
         assert fund["duplicate_rows"] == [dict(identity=A, row=2)]
+
+
+@pytest.mark.parametrize("source,reason", [
+    (xml(row(99), row(1, B, asset="DE")), "unsupported derivative"),
+    (xml(row(99), row(1, B, extra="<derivativeInfo/>")), "unsupported derivative"),
+    (xml(row(99), row(1, B, extra='<securityLending><cashCollateralCondition '
+                                 'isCashCollateral="Y"/></securityLending>')), "collateral"),
+    (xml(row(99), row(1, B).replace("CORP", "RF")), "unsupported fund"),
+    (xml(row(100), liabilities=1), "liabilities"),
+    (xml(row(99)), "unexplained"),
+    (xml(row(99)).replace(b"<assetsAttrMiscSec>0", b"<assetsAttrMiscSec>1"), "miscellaneous"),
+])
+def test_only_verified_shares_can_establish_failure(source, reason):
+    fund = n.analyze(source)
+    for other, expected, decision in [(A, fund["resolved_weight_pct"], "fail"), (B, 0, "unknown")]:
+        result = n.overlap({"IVV": fund, "IVE": n.analyze(xml(row(100, other)))})
+        assert result["lower_pct"] == expected and result["cap_result"] == decision
+        assert result["upper_pct"] is result["exact_pct"] is result["economic_overlap_pct"] is None
+        assert any(reason in message for message in result["blockers"]["IVV"])
+
+
+@pytest.mark.parametrize("shared,decision", [(49, "unknown"), (50, "unknown"), (51, "fail")])
+def test_signed_filing_uses_original_nav_without_rescaling(shared, decision):
+    future = row(-1, B, asset="DE", pct="-1.00000000000")
+    collateral = row(4, B, extra="<securityLending><isCashCollateral>Y</isCashCollateral></securityLending>")
+    first = n.analyze(xml(row(shared), row(99 - shared, None), collateral, future, liabilities=2))
+    second = n.analyze(xml(row(75), row(25, B)))
+    assert first["disclosed_weight_pct"] == 102 and not first["bounds_usable"]
+    assert first["unmatched_equity_rows"] == [2]
+    result = n.overlap({"IVV": first, "IVE": second})
+    assert result["shared_equity_isins"] == 1 and result["lower_pct"] == shared
+    assert result["upper_pct"] is result["exact_pct"] is None
+    assert result["cap_result"] == decision
+    second["metadata"]["observation_date"] = "2026-09-29"
+    blocked = n.overlap({"IVV": first, "IVE": second})
+    assert blocked["lower_pct"] is None and blocked["cap_result"] == "unknown"
 
 
 @pytest.fixture

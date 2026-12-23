@@ -11,11 +11,11 @@ from decimal import Decimal, ROUND_DOWN, localcontext
 if __package__:
     from . import nport_pilot as pilot
     from .diversification import disposition
-    from .holdings_evidence import pair, valid_isin
+    from .holdings_evidence import matched_weight, pair, valid_isin
 else:
     import nport_pilot as pilot
     from diversification import disposition
-    from holdings_evidence import pair, valid_isin
+    from holdings_evidence import matched_weight, pair, valid_isin
 
 ORIGINALS = "nport-83-20261222T072741565516Z"
 HISTORY = "nport-84-20261222T075248Z"
@@ -143,8 +143,10 @@ def analyze(raw):
     nav, cash = balance["netAssets"], balance["cshNotRptdInCorD"]
     require(nav is not None and nav > 0, "invalid net assets")
     errors = set()
-    if None in balance.values() or balance["totAssets"] - balance["totLiabs"] != nav:
-        errors.add("incomplete or inconsistent balance sheet")
+    lower_errors = set()
+    if (None in balance.values() or balance["totLiabs"] < 0
+            or balance["totAssets"] - balance["totLiabs"] != nav):
+        lower_errors.add("incomplete or inconsistent balance sheet")
     if balance["totLiabs"] != 0:
         errors.add("liabilities outside nonnegative model")
     if balance["assetsAttrMiscSec"] != 0:
@@ -158,15 +160,18 @@ def analyze(raw):
     positions, duplicates, missing, seen = {}, [], [], set()
     for row in rows:
         errors.update(row["errors"])
+        if not row["reconciled"]:
+            lower_errors.add("unreconciled NAV percentage")
         if row["kind"] != "equity":
             continue
+        lower_errors.update(row["errors"])
         code = row["identity"]
         if code is None:
             missing.append(row["row"])
             continue
         if code in seen:
             duplicates.append(dict(identity=code, row=row["row"]))
-            errors.add("duplicate equity ISIN requires review")
+            lower_errors.add("duplicate equity ISIN requires review")
         seen.add(code)
         if not row["errors"]:
             positions[code] = positions.get(code, Decimal(0)) + row["weight_pct"]
@@ -181,7 +186,11 @@ def analyze(raw):
     if (disclosed is not None and disclosed > 100) or resolved > 100:
         errors.add("disclosed weight exceeds 100%")
     if not positions:
-        errors.add("no resolved long equities")
+        lower_errors.add("no resolved long equities")
+    if sum(value for row, value in zip(rows, values) if row["kind"] == "equity"
+           and value is not None) > nav:
+        lower_errors.add("direct equity value exceeds NAV")
+    errors.update(lower_errors)
     # Truncated positive weights are lower bounds. Their omitted fractions,
     # cash and unidentified equities all stay in the remaining NAV budget.
     return dict(metadata=dict(observation_date=observed, weight_basis="NAV", currency="USD"),
@@ -195,14 +204,28 @@ def analyze(raw):
                 invalid_weight_rows=[row["row"] for row in rows if not row["reconciled"]
                                      or not 0 <= row["weight_pct"] <= 100],
                 duplicate_rows=duplicates, unmatched_equity_rows=missing,
+                lower_bound_errors=sorted(lower_errors),
                 bounds_usable=not errors, errors=sorted(errors),
                 status="unsupported" if errors else "complete" if resolved == 100 else "partial",
                 positions=positions, rows=rows)
 
 
 def overlap(funds):
-    result = pair(funds["IVV"], funds["IVE"])
-    return dict(**result, cap_pct=CAP,
+    left, right = funds["IVV"], funds["IVE"]
+    result = pair(left, right)
+    # Gross long equities alone can prove a breach. Other assets and
+    # liabilities cannot subtract from matched shares under this definition.
+    # Never infer an upper bound from a signed or incomplete balance.
+    aligned = left["metadata"]["observation_date"] == right["metadata"]["observation_date"]
+    if aligned and not left["lower_bound_errors"] and not right["lower_bound_errors"]:
+        x, y = left["positions"], right["positions"]
+        result["shared_equity_isins"] = len(x.keys() & y.keys())
+        if result["lower_pct"] is None:
+            result.update(lower_pct=matched_weight(x, y),
+                          observation_date=left["metadata"]["observation_date"],
+                          reason="verified long equity minimum weights only; no safe NAV upper bound")
+    return dict(**result, metric="direct_long_equity_pct_nav", cap_pct=CAP,
+                economic_overlap_pct=None,
                 cap_result=disposition(result["lower_pct"], result["upper_pct"], CAP),
                 blockers={k: v["errors"] for k, v in funds.items() if v["errors"]})
 

@@ -180,4 +180,7 @@ The [version history review](sec-nport-history-2026-12-20.md) corroborates
 both accessions. Neither fund has a verified public version for December 6.
 The [December 23 N-PORT replay](nport-overlap-2026-12-23.md) reconciles
 all 947 rows in the two subsequently acquired originals for research.
-Both disclosed totals exceed 100% of NAV. The overlap bounds remain unknown.
+Both disclosed totals exceed 100% of NAV, so the full upper bound is
+unavailable. The 435 shared direct equity ISINs alone establish a 58.0280%
+lower bound and fail the 50% cap. This research result does not measure
+economic exposure or change the allocator.
