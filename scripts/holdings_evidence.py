@@ -324,9 +324,21 @@ def main(argv=None, prog=None):
     fetch.add_argument("directory", type=Path)
     replay = sub.add_parser("replay")
     replay.add_argument("directory", type=Path)
+    nport = sub.add_parser("nport-replay", help="Research IVV/IVE from the frozen #83 and #84 runs")
+    nport.add_argument("runs", type=Path)
+    nport.add_argument("output", type=Path)
     args = parser.parse_args(argv)
     if args.action == "collect":
         collect(args.cohort, args.directory)
+    elif args.action == "nport-replay":
+        if __package__:
+            from .nport_overlap import write_report
+        else:
+            from nport_overlap import write_report
+        try:
+            write_report(args.runs, args.output)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.error(str(exc))
     else:
         result = report(args.directory)
         (args.directory / "holdings-report.json").write_text(dump(result), encoding="utf-8")

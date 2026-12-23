@@ -169,7 +169,7 @@ The [SEC N-PORT bulk preflight](sec-nport-2026-12-12.md) records a separate
 access-blocked source pilot; it supplies no additional usable holdings.
 The [December 13 filing review](sec-nport-2026-12-13.md) links all four
 share classes and checks two September position excerpts. Complete filings
-and usable overlap bounds remain unavailable in the pilot.
+and usable overlap bounds were unavailable at that stage.
 The [December 17 Vanguard review](vanguard-holdings-2026-12-17.md) confirms
 fresh VB and VEA observations. Portfolio completeness and the NAV basis
 of the detailed percentages remain unverified.
@@ -178,3 +178,6 @@ IVV's September index and records the remaining access and amendment gaps
 for both funds.
 The [version history review](sec-nport-history-2026-12-20.md) corroborates
 both accessions. Neither fund has a verified public version for December 6.
+The [December 23 N-PORT replay](nport-overlap-2026-12-23.md) reconciles
+all 947 rows in the two subsequently acquired originals for research.
+Both disclosed totals exceed 100% of NAV. The overlap bounds remain unknown.
