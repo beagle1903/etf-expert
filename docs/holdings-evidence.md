@@ -187,3 +187,8 @@ economic exposure or change the allocator.
 The [September sector pilot](nport-sectors-2026-12-23.md) retains all 504
 distinct verified equity ISINs. No licensed historical classification
 snapshot was verified, so both 40% sector checks remain unknown.
+The [ten-fund aligned pilot](aligned-holdings-2026-12-24.md) replays
+these two XMLs using the offline-only `nport-research` adapter alongside
+six September issuer CSVs and two off-date Vanguard feeds. The normal
+cache supplies no selectable holdings. The separate verified lower bound
+excludes 56 five-fund sets and the remaining 196 are unknown.

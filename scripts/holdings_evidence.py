@@ -57,6 +57,8 @@ def load_cohort(path):
 def collect(cohort_path, root):
     """One attempt per candidate; exclusive directory, 5 MiB/response, no retries."""
     cohort = load_cohort(cohort_path)
+    if any(r["adapter"] == "nport-research" for r in cohort["requests"]):
+        raise ValueError("N-PORT research inputs are frozen replay only")
     root.mkdir(parents=True, exist_ok=False)
     (root / "cohort.json").write_text(dump(cohort), encoding="utf-8")
     stopped = None
@@ -161,6 +163,12 @@ def normalize(rows, metadata):
 
 
 def parse(raw, request):
+    if request["adapter"] == "nport-research":
+        if __package__:
+            from .nport_overlap import cache_diagnostic
+        else:
+            from nport_overlap import cache_diagnostic
+        return cache_diagnostic(raw, request)
     if request["adapter"] == "vanguard-json":
         return vanguard_holdings.parse(raw, request)
     if request["adapter"] not in ("ishares-csv", "dated-csv"):

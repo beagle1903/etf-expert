@@ -210,6 +210,26 @@ def analyze(raw):
                 positions=positions, rows=rows)
 
 
+def cache_diagnostic(raw, request):
+    """Expose the two reviewed XMLs to normal replay without enabling selection."""
+    digests = {
+        "IVV": "5f78cfcccff664ca3014ddaf6f4d9d4d24f86e2dc665a714f6e2feca29453c62",
+        "IVE": "dd4c7d75ffc6405da5f05d2215c16d675d6b8879f2dc31a4b74df0c75eb22f78",
+    }
+    ticker = request["fund"]
+    require(hashlib.sha256(raw).hexdigest() == digests.get(ticker)
+            and request.get("requested_date") == pilot.PERIOD
+            and any(r["ticker"] == ticker and r["file"].endswith(".xml")
+                    and r["url"] == request["url"] for r in pilot.plan()["requests"]),
+            "expected reviewed September N-PORT original and source")
+    with localcontext() as ctx:
+        ctx.prec = 50
+        result = analyze(raw)
+    result["errors"].append("research only; separate filing history review required")
+    result.update(status="conflicting", bounds_usable=False, strict_backtest_usable=False)
+    return result
+
+
 def overlap(funds):
     left, right = funds["IVV"], funds["IVE"]
     result = pair(left, right)
