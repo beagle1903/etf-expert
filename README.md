@@ -421,6 +421,9 @@ candidate decisions, weights, and cash amounts. See the
 The [December 19 reassessment](docs/portfolio-assessment-2026-12-19.md)
 shows how to replay a saved simulation and check why holdings evidence
 left the new allocation unfilled.
+The [December 24 five-position assessment](docs/five-position-assessment-2026-12-24.md)
+compares selection modes, position counts and frozen holdings evidence
+using the same full snapshot.
 
 ## Continuous integration
 
