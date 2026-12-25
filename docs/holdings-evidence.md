@@ -192,3 +192,7 @@ these two XMLs using the offline-only `nport-research` adapter alongside
 six September issuer CSVs and two off-date Vanguard feeds. The normal
 cache supplies no selectable holdings. The separate verified lower bound
 excludes 56 five-fund sets and the remaining 196 are unknown.
+The [IVE statement review](ive-statements-2026-12-24.md) confirms a
+250,000-share difference and flags a contingent right in the earlier
+EC population. The right was outside the 435 shared identifiers.
+The filing-only lower bound stands. Combined bounds remain unavailable.
