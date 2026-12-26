@@ -165,9 +165,9 @@ def verified_replay(folder):
     return report
 
 
-def collect(folder, symbols, start, as_of, previous=None):
+def collect(folder, symbols, start, as_of, previous=None, *, cutoff=None):
     listings = watchlist(symbols)
-    cutoff = datetime.now(UTC)
+    cutoff = cutoff or datetime.now(UTC)
     expected = sessions(start, as_of, cutoff)
     manifest = dict(symbols=symbols, start=str(start), as_of=str(as_of), cutoff_utc=cutoff.isoformat(),
                     previous_sha256=None, baseline={}, requests={})
