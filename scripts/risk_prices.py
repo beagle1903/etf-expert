@@ -20,20 +20,40 @@ def month_ends(as_of):
     return ends[::-1]
 
 
-def monthly_closes(raw, position, currency, ends, collected):
+def cached_response(folder, digest):
+    # Cache filenames are content hashes, independent of user-supplied tickers.
+    if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValueError("invalid price cache hash")
+    raw = (folder / (digest + ".raw")).read_bytes()
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError("price cache hash mismatch")
+    return raw
+
+
+def chart_result(raw):
     chart = json.loads(raw)["chart"]
     if chart.get("error"):
         raise ValueError(str(chart["error"]))
     result, = chart["result"]
-    meta = result["meta"]
-    venues = {"PCX": "P", "NGM": "Q", "NMS": "Q", "NCM": "Q", "NYQ": "N", "BTS": "Z"}
+    return result
+
+
+VENUES = {"PCX": "P", "NGM": "Q", "NMS": "Q", "NCM": "Q", "NYQ": "N", "BTS": "Z"}
+
+
+def validate_listing(meta, position, currency):
     if (position["market"] != "US" or meta["symbol"] != position["symbol"]
-            or venues.get(meta["exchangeName"]) != position["venue"] or position["venue"] is None
+            or VENUES.get(meta["exchangeName"]) != position["venue"] or position["venue"] is None
             or meta["instrumentType"] != "ETF" or meta["dataGranularity"] != "1d"
             or meta["exchangeTimezoneName"] != "America/New_York"):
         raise ValueError("unsupported or mismatched US daily ETF listing")
     if meta["currency"] != currency or position["currency"] != currency:
         raise ValueError("price currency mismatch; FX conversion unavailable")
+
+
+def monthly_closes(raw, position, currency, ends, collected):
+    result = chart_result(raw)
+    validate_listing(result["meta"], position, currency)
     if collected.date() <= ends[-1]:
         raise ValueError("collection predates the completed window")
     last = {}
@@ -93,13 +113,7 @@ def history(positions, profile, manifest_path):
         try:
             if entry.get("error") or not entry:
                 raise ValueError(entry.get("error", "no price evidence"))
-            digest = entry["sha256"]
-            # Cache filenames are content hashes, independent of user-supplied tickers.
-            if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
-                raise ValueError("invalid price cache hash")
-            raw = (manifest_path.parent / (digest + ".raw")).read_bytes()
-            if sha256(raw).hexdigest() != digest:
-                raise ValueError("price cache hash mismatch")
+            raw = cached_response(manifest_path.parent, entry["sha256"])
             collected = datetime.fromisoformat(entry["collected_at_utc"])
             if collected.utcoffset() is None or not entry["url"].startswith("https://query1.finance.yahoo.com/v8/finance/chart/"):
                 raise ValueError("missing dated Yahoo chart provenance")

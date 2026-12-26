@@ -91,6 +91,15 @@ Use `--selection-mode legacy_fee` only to reproduce historical fee-first runs.
 The examples without a holdings cache now produce a withheld evidence report.
 
 
+Use [daily prices](docs/daily-prices.md) for a US ETF watchlist or benchmark
+even when allocation is withheld. Each new run stores both market and adjusted
+closes and can be verified offline.
+
+```powershell
+etf-expert daily-prices collect data/runs/watch-1 --symbols IVV VB VEA --as-of 2026-12-25
+etf-expert daily-prices replay data/runs/watch-1
+```
+
 Use the [portfolio risk report](docs/portfolio-risk.md) to check a saved allocation
 against its profile and measure volatility and month-end drawdown from cached prices.
 
