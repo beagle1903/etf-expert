@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, time, UTC, date
 from hashlib import sha256
+from http.client import HTTPException, IncompleteRead
 import json
 from pathlib import Path
 from urllib.error import HTTPError
@@ -12,16 +13,44 @@ from urllib.request import Request, urlopen
 from .risk_prices import month_ends
 
 
+def chart_url(symbol, first, exclusive_end):
+    def epoch(day):
+        return int(datetime.combine(day, time.min, UTC).timestamp())
+
+    query = urlencode(dict(period1=epoch(first), period2=epoch(exclusive_end), interval="1d",
+                           events="div,splits", includeAdjustedClose="true"))
+    return f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe='')}?{query}"
+
+
+def fetch_chart(url, output):
+    entry = dict(url=url, collected_at_utc=datetime.now(UTC).isoformat())
+    data = None
+    try:
+        try:
+            response = urlopen(Request(url, headers={"User-Agent": "ETF-Expert/0.1"}), timeout=20)
+        except HTTPError as exc:
+            entry["error"] = str(exc)
+            response = exc
+        with response:
+            entry["http_status"] = response.status
+            data = response.read()
+    except IncompleteRead as exc:
+        entry["error"] = str(exc)
+        data = exc.partial
+    except (OSError, HTTPException) as exc:
+        entry["error"] = str(exc) or type(exc).__name__
+    if data is not None:
+        digest = sha256(data).hexdigest()
+        (output / (digest + ".raw")).write_bytes(data)
+        entry["sha256"] = digest
+    return entry
+
+
 def collect(portfolio, output):
     if portfolio["status"] != "allocated" or not portfolio["positions"]:
         raise ValueError("requires an allocated portfolio")
     as_of = date.fromisoformat(portfolio["profile"]["as_of"])
     first = month_ends(as_of)[0].replace(day=1)
-    def epoch(day):
-        return int(datetime.combine(day, time.min, UTC).timestamp())
-
-    query = urlencode(dict(period1=epoch(first), period2=epoch(as_of.replace(day=1)), interval="1d",
-                           events="div,splits", includeAdjustedClose="true"))
     output.mkdir(parents=True, exist_ok=False)
     manifest = {}
     stop = None
@@ -33,25 +62,9 @@ def collect(portfolio, output):
         if stop or position["market"] != "US":
             entry["error"] = stop or "unsupported listing market"
         else:
-            url = f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe='')}?{query}"
-            entry.update(url=url, collected_at_utc=datetime.now(UTC).isoformat())
-            try:
-                request = Request(url, headers={"User-Agent": "ETF-Expert/0.1"})
-                with urlopen(request, timeout=20) as response:
-                    data = response.read()
-                    entry["http_status"] = response.status
-            except HTTPError as exc:
-                entry.update(http_status=exc.code, error=str(exc))
-                data = exc.read()
-                if exc.code in (403, 429):
-                    stop = f"skipped after HTTP {exc.code}"
-            except OSError as exc:
-                entry["error"] = str(exc)
-                data = None
-            if data is not None:
-                digest = sha256(data).hexdigest()
-                (output / (digest + ".raw")).write_bytes(data)
-                entry["sha256"] = digest
+            entry.update(fetch_chart(chart_url(symbol, first, as_of.replace(day=1)), output))
+            if entry.get("http_status") in (403, 429):
+                stop = f"skipped after HTTP {entry['http_status']}"
         (output / "prices.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
 
