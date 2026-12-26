@@ -125,10 +125,10 @@ def validate_profile(profile):
     return filters, allocations, cash_cents(profile.get("initial_cash")), cash_cents(profile.get("recurring_cash"))
 
 
-def preference_policy(profile, allocations):
-    """Apply illustrative suitability limits without inferring or replacing weights."""
+def preference_limits(profile):
+    """Shared illustrative caps for explicitly supplied preferences only."""
     if not {"risk_tolerance", "investment_horizon_months"} & profile.keys():
-        return allocations, None
+        return None
     risk = profile.get("risk_tolerance")
     horizon = profile.get("investment_horizon_months")
     if "risk_tolerance" in profile and (not isinstance(risk, str) or risk not in ("low", "medium", "high")):
@@ -146,18 +146,38 @@ def preference_policy(profile, allocations):
         limits.append((0, 1, 0) if horizon < 36 else (6000, 3, 10) if horizon < 84 else (10000, None, None))
         explanations.append(f"investment_horizon_months={horizon}: equity cap {limits[-1][0]} bp; "
                             f"bond duration cap {limits[-1][1]} years; below-IG cap {limits[-1][2]}% (None means no added cap)")
-    equity_cap = min(limit[0] for limit in limits)
 
-    def tighter(explicit, index):
-        values = [Decimal(limit[index]) for limit in limits if limit[index] is not None]
-        if explicit is not None:
-            values.append(explicit)
-        return min(values) if values else None
+    def strictest(index):
+        return min((limit[index] for limit in limits if limit[index] is not None), default=None)
+
+    return {
+        "version": "illustrative-preferences-v1",
+        "max_equity_weight_bps": strictest(0),
+        "max_duration_years": strictest(1),
+        "max_below_ig_pct": strictest(2),
+        "explanations": explanations,
+    }
+
+
+def preference_policy(profile, allocations):
+    """Apply illustrative suitability limits without inferring or replacing weights."""
+    limits = preference_limits(profile)
+    if limits is None:
+        return allocations, None
+    equity_cap = limits["max_equity_weight_bps"]
+    explanations = limits["explanations"]
+
+    def tighter(explicit, cap):
+        if cap is None:
+            return explicit
+        return Decimal(cap) if explicit is None else min(Decimal(cap), explicit)
 
     effective = dict(allocations)
     if bond := allocations.get("bond"):
-        effective["bond"] = replace(bond, max_duration_years=tighter(bond.max_duration_years, 1),
-                                    max_below_ig_pct=tighter(bond.max_below_ig_pct, 2))
+        effective["bond"] = replace(
+            bond, max_duration_years=tighter(bond.max_duration_years, limits["max_duration_years"]),
+            max_below_ig_pct=tighter(bond.max_below_ig_pct, limits["max_below_ig_pct"]),
+        )
     equity_weight = allocations["equity"].weight_bps if "equity" in allocations else 0
     blockers = []
     if equity_weight > equity_cap:
@@ -166,8 +186,9 @@ def preference_policy(profile, allocations):
     explanations.append("Explicit weights and position counts are retained. The strictest enabled cap applies; "
                         "a looser explicit bond cap cannot override a preference cap.")
     return effective, {
-        "version": "illustrative-preferences-v1",
-        "requested": {"risk_tolerance": risk, "investment_horizon_months": horizon},
+        "version": limits["version"],
+        "requested": {"risk_tolerance": profile.get("risk_tolerance"),
+                      "investment_horizon_months": profile.get("investment_horizon_months")},
         "effective_constraints": {
             "max_equity_weight_bps": equity_cap,
             "allocations": [
