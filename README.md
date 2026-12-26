@@ -96,6 +96,14 @@ the research profile. Partial policies are welcome. Inspect the rules, their
 sources and missing preferences for a review date with
 `etf-expert policy show --as-of 2026-03-31`.
 
+Compare an [account snapshot](docs/portfolio-diagnostics.md) with the
+personal policy even when allocation is withheld. The offline command
+writes Markdown and JSON in a new directory.
+
+```powershell
+etf-expert diagnose data/runs/account.json --as-of 2026-12-11 --output data/runs/review-1
+```
+
 Use [daily prices](docs/daily-prices.md) for a US ETF watchlist or benchmark
 even when allocation is withheld. Each new run stores both market and adjusted
 closes and can be verified offline.
