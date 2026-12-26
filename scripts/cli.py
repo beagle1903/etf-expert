@@ -5,6 +5,7 @@ from importlib import import_module
 
 
 COMMANDS = {
+    "daily": ("daily", "Brief the last completed US ETF session or replay a saved briefing"),
     "diagnose": ("portfolio_diagnostics", "Compare an investor account snapshot with a dated personal policy"),
     "policy": ("investment_policy", "Save personal review preferences or show the policy effective on a date"),
     "daily-prices": ("daily_prices", "Collect or replay completed US ETF sessions for explicit symbols"),

@@ -41,6 +41,8 @@ Choose a workflow in the local ETF Expert plugin.
 
 | Example prompt | Scope |
 | --- | --- |
+| `$etf-expert:daily` | [Brief](plugins/etf-expert/skills/daily/SKILL.md) the last completed US session for IVV, VB, VEA and the saved watchlist. |
+| `$etf-expert:daily VTI SPY` | Use an explicit watchlist for this briefing, keeping the benchmarks and leaving any saved list intact. |
 | `$etf-expert:run` | [Assess](plugins/etf-expert/skills/run/SKILL.md) the complete active pool offline with the saved profile and verified holdings. |
 | `$etf-expert:run live refresh holdings for VB and VEA, one issuer request each, keep the saved date` | [Refresh](plugins/etf-expert/skills/run/references/refresh.md) only the specified evidence and reassess the full snapshot in a separate folder. |
 | `$etf-expert:expand 3` | [Research](plugins/etf-expert/skills/expand/SKILL.md) up to three candidates, simulate impact in the saved selection mode and publish validated research locally. |
@@ -55,12 +57,17 @@ codex plugin marketplace add .
 ```
 
 Select **ETF Expert** in **ETF Expert Local** in Codex and install or
-update the plugin. Version 0.2.1 adds [offline fee screening](docs/expansion.md#offline-fee-screening)
-to automatic expansion planning. Reload the desktop
-app after installation if the new skill has not appeared. This
-local plugin requires the project and its saved runs on the same machine. It
+update the plugin. Version 0.3.0 adds the [daily briefing](docs/daily.md).
+Reload the desktop app after installation if the new skill has not appeared. This
+local plugin requires the project on the same machine. It
 uses `D:/cdx-dev/etf-expert` unless a checkout is supplied. Install the
 locked CLI as described below. Installation performs no live research.
+
+**Daily** works on a fresh checkout. Run `etf-expert daily collect` to
+fetch two completed closes per symbol and save a dated briefing under
+`data/runs/daily/`. Add symbols to `data/runs/daily/watchlist.txt` or use
+`--symbols VTI SPY`. Use `etf-expert daily replay <run-folder>` offline.
+See [daily briefing](docs/daily.md) for alerts and data limitations.
 
 **Run** requires an intact active `data/runs/pool/current.json` (or a
 specified pool) and its publication history. Supply a reviewed holdings
@@ -73,7 +80,8 @@ Only an explicit date change creates a separate profile variant. Run
 never initializes, expands or publishes the pool.
 
 **Expand** can initialize the pool from the documented complete baseline
-on first use. It reviews official sources, preserves the saved date and
+on first use. Automatic planning includes [offline fee screening](docs/expansion.md#offline-fee-screening).
+Expand reviews official sources, preserves the saved date and
 profile, and reports gains, losses and effort. Three candidates can yield
 zero eligible additions. A historical fee-first simulation can still select
 positions that a separate holdings assessment must withhold.
