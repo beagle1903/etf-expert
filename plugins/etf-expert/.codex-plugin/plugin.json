@@ -1,16 +1,16 @@
 {
   "name": "etf-expert",
-  "version": "0.3.0",
-  "description": "Brief the last US ETF session, assess saved portfolios, refresh evidence or research bounded candidate batches.",
+  "version": "0.4.0",
+  "description": "Review brokerage positions, brief US ETF markets, assess saved portfolios or research new candidates.",
   "author": {"name": "Local"},
   "skills": "./skills/",
   "interface": {
     "displayName": "ETF Expert",
-    "shortDescription": "Brief ETF markets, assess portfolios or expand research",
-    "longDescription": "Daily compares completed US sessions for benchmarks and a watchlist without a portfolio. Run assesses the saved pool and can refresh specified issuer evidence. Expand researches a bounded candidate batch and publishes validated research locally.",
+    "shortDescription": "Review ETF positions, brief markets or expand research",
+    "longDescription": "Review explains a decision for each brokerage position from a screenshot or saved account. Daily compares completed US sessions for benchmarks and a watchlist without a portfolio. Run assesses the saved pool and can refresh specified issuer evidence. Expand researches a bounded candidate batch and publishes validated research locally.",
     "developerName": "Local",
     "category": "Productivity",
     "capabilities": ["Interactive", "Read", "Write"],
-    "defaultPrompt": ["Brief the last completed US ETF session and my watchlist", "Run an offline assessment of my saved ETF Expert portfolio", "Expand the ETF research pool by researching 3 candidates"]
+    "defaultPrompt": ["Brief the last completed US ETF session and my watchlist", "Review every ETF position in my brokerage screenshot", "Expand the ETF research pool by researching 3 candidates"]
   }
 }

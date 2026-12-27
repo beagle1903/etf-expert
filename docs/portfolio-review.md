@@ -1,0 +1,115 @@
+# Review brokerage positions
+
+Use the local ETF Expert plugin with one of these prompts.
+
+- Attach a screenshot and ask `$etf-expert:review Review all visible accounts and flag any gaps.`
+- Ask `$etf-expert:review data/runs/import-1/snapshot.json section 1 as of 2026-12-11`
+  or give a normalized `account-1.json` file.
+- Ask `$etf-expert:review In data/runs/review-demo/result/review.json, why Hold SYNTH_B despite the loss? What would change it?`
+
+The review uses the [brokerage import](portfolio-import.md),
+[personal policy](investment-policy.md) and [account diagnostics](portfolio-diagnostics.md).
+It runs offline without a successful allocation, active pool or daily briefing.
+The issuer worksheet still uses `etf-expert review init` and `review export`.
+Keep account inputs and results private under Git-ignored `data/runs/`.
+
+## Nine-position example
+
+Run from the repository root in PowerShell after the locked installation.
+The [fixture](../tests/fixtures/portfolio-review/screenshot.json) is a synthetic
+screenshot transcription. It includes dated synthetic classifications.
+Use a new demo directory on every run. This example keeps a separate policy
+history. All inputs and prices here are synthetic.
+
+```powershell
+$demo = 'data/runs/review-demo'
+$fixture = 'tests/fixtures/portfolio-review'
+$reviewArgs = @("$demo/import/snapshot.json", '--section', '1', '--as-of', '2026-12-11', '--history', "$demo/history", '--holdings-run', 'tests/fixtures/holdings-evidence')
+uv run --offline --no-sync etf-expert import-portfolio "$fixture/screenshot.json" --output "$demo/import"
+uv run --offline --no-sync etf-expert policy save "$fixture/policy.json" --history "$demo/history"
+uv run --offline --no-sync etf-expert review-portfolio @reviewArgs --output "$demo/prep"
+```
+
+Inspect `prep/evidence.json` before writing decisions. The example below
+uses [explanations written for this fixture](../tests/fixtures/portfolio-review/explanations.json)
+only. In an actual review Codex fills in a copy of `prep/worksheet.json`
+from the account evidence. Preserve the evidence hash, row numbers, symbols
+and order. Include all visible positions even when a symbol is unreadable.
+
+```powershell
+$notes = Get-Content "$fixture/explanations.json" -Raw | ConvertFrom-Json
+$sheet = Get-Content "$demo/prep/worksheet.json" -Raw | ConvertFrom-Json
+$sheet.priorities = $notes.priorities
+$sheet.decisions = $notes.decisions
+$sheet | ConvertTo-Json -Depth 5 | Set-Content "$demo/decisions.json" -Encoding utf8
+uv run --offline --no-sync etf-expert review-portfolio @reviewArgs --decisions "$demo/decisions.json" --output "$demo/result"
+Get-Content "$demo/result/review.md"
+```
+
+The account reconciles to 60% equity, 25% bonds and 15% cash. SYNTH_A is
+two percentage points over its fund limit. SYNTH_B has a reported loss
+and remains within its limit. Their December 10 holdings measure 50% overlap.
+The other 35 pairs are unknown. The example considers G for the bond shortfall
+and leaves H and I unresolved. These are separate decisions about a shared
+five-point gap. Recheck the account after any change.
+
+## Inputs and freshness
+
+- Use `--section N` with an importer's `snapshot.json` to retain the input
+  hash, import time, corrections and reconciliation. Section numbers start
+  at one. Run each account separately. When a displayed unit price and exact
+  quantity are both present, the cross-check allows half a cent per unit plus
+  half a cent on the total for rounding. A normalized account file omits the
+  original unit price and does not need `--section`.
+- `--as-of` chooses the review date and effective policy. For a current review
+  use today's date. A stale or undated snapshot, unresolved import or even
+  a one-cent total difference blocks directional conclusions. Use a historical
+  date only to answer a historical question. Use `--history PATH` for a
+  separate policy directory or `--version ID` for a pinned policy.
+- The broker's same-day position values support weight checks without a
+  separate price feed. Optional `--prices FOLDER` cross-checks a saved
+  [daily-prices](daily-prices.md) run. The review date, final completed
+  session, snapshot date and exact share basis must agree. Require the
+  same US listing, venue and USD currency. Missing evidence or any difference
+  over one cent between market close times shares and position value blocks
+  the account review because the weights may change. No adjusted close or
+  later price replaces a snapshot value. For later valuations use `diagnose`.
+- Use dated, sourced equity or bond classifications as described in diagnostics.
+  Document externally established classifications separately from what the
+  screenshot displayed. Without exact class weights, drift remains unknown.
+  Optional `--holdings-run FOLDER` verifies issuer evidence under the same
+  limits as diagnostics. Matching mandates suggest possible shared exposure.
+  Only compatible dated constituent evidence measures overlap. A listing
+  match alone cannot establish legal identity.
+- To consider one new listing, add `--candidate PATH` to both commands.
+  Supply a JSON object like
+  `{"symbol":"SYNTH_J","market":"US","venue":"P","classification":{"asset_class":"bond","source":"Synthetic J factsheet","as_of":"2026-12-10"}}`.
+  The candidate remains outside the snapshot, count, weights and pair checks.
+
+## Decisions and record
+
+Python computes the observations and limits the available actions. Codex
+chooses among them, weighs competing evidence and writes the explanations.
+These are conservative rules for directional policy reviews.
+
+| Action | Required evidence |
+| --- | --- |
+| Buy / Add | A new listing / existing position in a class underweight by at least the threshold, with cash above the policy range and room under applicable limits. New listings need a free slot. Unchecked bond risk limits block increases in bonds. |
+| Hold | A documented holding within applicable weight and count limits whose class drift is below the review threshold. |
+| Reduce | A partial trim for a breached fund or equity limit or a class overweight by at least the threshold. |
+| Sell | Full exit only when the policy sets a zero upper bound for the entire class. Reported losses never select an action. |
+| Insufficient Evidence | Always available. Required for missing targets or threshold, unresolved account gaps or conflicting signals such as a fund above its cap in an underweight class. |
+
+For each row give `action`, `reason`, `conviction` (low, medium or high,
+low for Insufficient Evidence), `conviction_reason`, `counterargument` and
+`reassess_when`. State account-wide `priorities`. Keep trade amounts out
+of the text. The current policy sets no fund-specific trade sizes. Nothing
+places orders.
+
+Repeat the preparation command with the same inputs, a new output directory
+and `--decisions PATH`. Python recomputes the evidence and checks its digest,
+row coverage, allowed actions and required fields. It cannot verify the
+meaning of free text. Review the explanations against the dated observations.
+Exit 2 indicates an invalid input, changed evidence or a file error. A
+successful run writes `review.md` and a UTC-stamped `review.json` with
+the decisions, evidence, policy version and sources. Preserve both files.
