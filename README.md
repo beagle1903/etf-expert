@@ -72,6 +72,11 @@ See the [nine-position example](docs/portfolio-review.md#nine-position-example)
 and single-position follow-up. The separate `etf-expert review` command
 still handles issuer worksheets.
 
+To [track recommendations](docs/recommendations.md), add `--ledger data/runs/ledger`
+when finalizing each review. Use `etf-expert recommendations show data/runs/ledger`
+to revisit decisions and `recommendations evaluate` to compare them with
+subsequent saved closes.
+
 **Daily** works on a fresh checkout. Run `etf-expert daily collect` to
 fetch up to 22 completed sessions per symbol and save a dated briefing under
 `data/runs/daily/`. Add symbols to `data/runs/daily/watchlist.txt` or use

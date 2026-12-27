@@ -119,3 +119,5 @@ meaning of free text. Review the explanations against the dated observations.
 Exit 2 indicates an invalid input, changed evidence or a file error. A
 successful run writes `review.md` and a UTC-stamped `review.json` with
 the decisions, evidence, policy version and sources. Preserve both files.
+For [forward tracking](recommendations.md), add `--ledger PATH` to the
+final command with `--decisions`. Keep this separate from policy `--history`.

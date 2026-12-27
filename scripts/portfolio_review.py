@@ -203,8 +203,11 @@ Output: evidence.json and worksheet.json, or review.json and review.md with --de
     parser.add_argument("--holdings-run", type=Path)
     parser.add_argument("--candidate", type=Path, help="One proposed new listing")
     parser.add_argument("--decisions", type=Path, help="Completed worksheet for validation")
+    parser.add_argument("--ledger", type=Path, help="Also archive this finalized review for forward tracking")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.ledger and not args.decisions:
+        parser.error("--ledger requires --decisions")
     try:
         evidence = prepare(args.snapshot, args.as_of, args.history, args.version, args.section,
                            args.prices, args.holdings_run, args.candidate)
@@ -212,12 +215,22 @@ Output: evidence.json and worksheet.json, or review.json and review.md with --de
             notes = read_json(args.decisions)
             validate(evidence, notes)
             record = dict(evidence=evidence, recorded_at_utc=datetime.now(UTC).isoformat(), **notes)
+            if args.ledger:
+                record["tracking"] = dict(schema_version=1, method="forward-v1",
+                                          price_basis="snapshot position values in account currency")
             files = {"review.json": encode(record), "review.md": markdown(record)}
         else:
             files = {"evidence.json": encode(evidence), "worksheet.json": encode(worksheet(evidence))}
         args.output.mkdir(parents=True, exist_ok=False)
         for name, content in files.items():
             (args.output / name).write_text(content, encoding="utf-8", newline="\n")
+        if args.ledger:
+            raw = files["review.json"].encode()
+            archive = args.ledger / "reviews" / (sha256(raw).hexdigest() + ".json")
+            archive.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open("xb") as output:
+                output.write(raw)
+            print(archive)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.error(str(exc))
     print(args.output / ("review.md" if args.decisions else "worksheet.json"))
