@@ -7,9 +7,10 @@ Keep inputs, evidence and results private under the ignored `data/runs/` folder.
 ## Try a synthetic account
 
 Save this as `data/runs/account.json`. It uses the synthetic symbols from the
-holdings tests. [The brokerage importer (#100)](https://github.com/beagle1903/etf-expert/issues/100)
-is pending. This command accepts normalized manual input. It does not read
-screenshots, parse localized amounts or certify that the transcription is complete.
+holdings tests. You can also use an `account-N.json` file from the
+[brokerage importer](portfolio-import.md). Run that step first for localized
+amounts or a screenshot transcription. Each diagnostic reads one normalized
+section and checks exact differences even within the importer's rounding tolerance.
 
 ```json
 {
