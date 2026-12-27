@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "effective_from": "2026-12-01",
+  "cash_treatment": "include",
+  "base_currency": "USD",
+  "targets_bps": {
+    "equity": 6000,
+    "bond": 3000,
+    "cash": 1000
+  },
+  "rebalance_threshold_bps": 200,
+  "max_fund_weight_bps": 1800,
+  "max_positions": 10
+}

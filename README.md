@@ -41,6 +41,8 @@ Choose a workflow in the local ETF Expert plugin.
 
 | Example prompt | Scope |
 | --- | --- |
+| `$etf-expert:review` with a brokerage screenshot | [Review](plugins/etf-expert/skills/review/SKILL.md) each position and explain what would change the decision. |
+| `$etf-expert:review data/runs/import-1/snapshot.json section 1 as of 2026-12-11` | Review a saved account with its dated policy. |
 | `$etf-expert:daily` | [Brief](plugins/etf-expert/skills/daily/SKILL.md) the last completed US session for IVV, VB, VEA and the saved watchlist. |
 | `$etf-expert:daily VTI SPY` | Use an explicit watchlist for this briefing, keeping the benchmarks and leaving any saved list intact. |
 | `$etf-expert:run` | [Assess](plugins/etf-expert/skills/run/SKILL.md) the complete active pool offline with the saved profile and verified holdings. |
@@ -57,11 +59,17 @@ codex plugin marketplace add .
 ```
 
 Select **ETF Expert** in **ETF Expert Local** in Codex and install or
-update the plugin. Version 0.3.0 adds the [daily briefing](docs/daily.md).
+update the plugin. Version 0.4.0 adds [position reviews](docs/portfolio-review.md).
 Reload the desktop app after installation if the new skill has not appeared. This
 local plugin requires the project on the same machine. It
 uses `D:/cdx-dev/etf-expert` unless a checkout is supplied. Install the
 locked CLI as described below. Installation performs no live research.
+
+**Review** uses `etf-expert review-portfolio` offline. Codex writes the
+explanations and Python checks the account, policy and permitted directions.
+See the [nine-position example](docs/portfolio-review.md#nine-position-example)
+and single-position follow-up. The separate `etf-expert review` command
+still handles issuer worksheets.
 
 **Daily** works on a fresh checkout. Run `etf-expert daily collect` to
 fetch two completed closes per symbol and save a dated briefing under

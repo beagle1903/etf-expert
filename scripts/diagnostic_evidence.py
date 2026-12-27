@@ -12,7 +12,7 @@ from .screen_etfs import Filters, observation_date
 CACHE_ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, OverflowError)
 
 
-def revalue(account, as_of, folder):
+def revalue(account, as_of, folder, *, same_session=False):
     if folder is None:
         return dict(reason="no daily prices supplied")
     try:
@@ -23,7 +23,10 @@ def revalue(account, as_of, folder):
     reasons = []
     if daily["as_of"] != as_of:
         reasons.append("price run does not match review date")
-    if not account["as_of"] or session <= account["as_of"]:
+    if same_session:
+        if session != account["as_of"]:
+            reasons.append("close session does not match snapshot date")
+    elif not account["as_of"] or session <= account["as_of"]:
         reasons.append("requires a session after a dated snapshot")
     rows = []
     for row in account["positions"]:

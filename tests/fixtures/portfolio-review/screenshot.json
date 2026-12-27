@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "source": "screenshot",
+  "sections": [
+    {
+      "account": "Synthetic USD account",
+      "currency": "USD",
+      "number_format": "en-US",
+      "as_of": "2026-12-11",
+      "position_count": 9,
+      "account_total": "$10,000.00",
+      "invested_total": "$8,500.00",
+      "cash": "$1,500.00",
+      "positions": [
+        {
+          "symbol": "SYNTH_A",
+          "market": "US",
+          "venue": "P",
+          "value": "$2,000.00",
+          "classification": {
+            "asset_class": "equity",
+            "mandate": "Large cap",
+            "as_of": "2026-12-10",
+            "source": "Synthetic A factsheet"
+          }
+        },
+        {
+          "symbol": "SYNTH_B",
+          "market": "US",
+          "venue": "P",
+          "value": "$1,000.00",
+          "reported_gain_pct": "-18.4%",
+          "classification": {
+            "asset_class": "equity",
+            "mandate": "Large cap",
+            "as_of": "2026-12-10",
+            "source": "Synthetic B factsheet"
+          }
+        },
+        {
+          "symbol": "SYNTH_C",
+          "market": "US",
+          "venue": "P",
+          "value": "$1,000.00",
+          "classification": {
+            "asset_class": "equity",
+            "mandate": "Developed ex-US",
+            "as_of": "2026-12-10",
+            "source": "Synthetic C factsheet"
+          }
+        },
+        {
+          "symbol": "SYNTH_D",
+          "market": "US",
+          "venue": "P",
+          "value": "$700.00",
+          "classification": {
+            "asset_class": "equity",
+            "mandate": "Small cap",
+            "as_of": "2026-12-10",
+            "source": "Synthetic D factsheet"
+          }
+        },
+        {
+          "symbol": "SYNTH_E",
+          "market": "US",
+          "venue": "P",
+          "value": "$700.00",
+          "classification": {
+            "asset_class": "equity",
+            "mandate": "Emerging markets",
+            "as_of": "2026-12-10",
+            "source": "Synthetic E factsheet"
+          }
+        },
+        {
+          "symbol": "SYNTH_F",
+          "market": "US",
+          "venue": "P",
+          "value": "$600.00",
+          "classification": {
+            "asset_class": "equity",
+            "mandate": "Dividend",
+            "as_of": "2026-12-10",
+            "source": "Synthetic F factsheet"
+          }
+        },
+        {
+          "symbol": "SYNTH_G",
+          "market": "US",
+          "venue": "P",
+          "value": "$1,200.00",
+          "classification": {
+            "asset_class": "bond",
+            "mandate": "Treasury",
+            "as_of": "2026-12-10",
+            "source": "Synthetic G factsheet"
+          }
+        },
+        {
+          "symbol": "SYNTH_H",
+          "market": "US",
+          "venue": "P",
+          "value": "$800.00",
+          "classification": {
+            "asset_class": "bond",
+            "mandate": "Corporate credit",
+            "as_of": "2026-12-10",
+            "source": "Synthetic H factsheet"
+          }
+        },
+        {
+          "symbol": "SYNTH_I",
+          "market": "US",
+          "venue": "P",
+          "value": "$500.00",
+          "classification": {
+            "asset_class": "bond",
+            "mandate": "Short Treasury",
+            "as_of": "2026-12-10",
+            "source": "Synthetic I factsheet"
+          }
+        }
+      ]
+    }
+  ]
+}

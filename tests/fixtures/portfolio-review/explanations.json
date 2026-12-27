@@ -1,0 +1,95 @@
+{
+  "priorities": "Review A’s fund cap first. Keep the total equity target in view when trimming. Bonds are five points below target and cash is five points above. Consider G first and reassess the gap before any other increase. Only A and B have measured overlap. The remaining 35 pairs are unknown.",
+  "decisions": [
+    {
+      "row": 1,
+      "symbol": "SYNTH_A",
+      "action": "Reduce",
+      "conviction": "high",
+      "reason": "A is two percentage points over the 18% fund limit. Trim the excess while keeping its large-cap role.",
+      "conviction_reason": "The weight breach is measurable even without full constituent coverage.",
+      "counterargument": "Equity is exactly on target. Trimming A alone would leave it underweight.",
+      "reassess_when": "A falls to 18% or the equity sleeve moves two points below target."
+    },
+    {
+      "row": 2,
+      "symbol": "SYNTH_B",
+      "action": "Hold",
+      "conviction": "medium",
+      "reason": "B is at 10% with equity on target. The reported 18.4% loss has no dated period or independent exit signal.",
+      "conviction_reason": "The allocation supports keeping B, though it overlaps A.",
+      "counterargument": "The December 10 holdings show 50% security overlap with A. B may duplicate exposure.",
+      "reassess_when": "A fresh holdings comparison shows that B adds no distinct exposure, or B exceeds 18%."
+    },
+    {
+      "row": 3,
+      "symbol": "SYNTH_C",
+      "action": "Hold",
+      "conviction": "medium",
+      "reason": "The developed ex-US position is at 10% and the overall equity weight matches policy.",
+      "conviction_reason": "The factsheet supports the class. The policy sets no separate regional target.",
+      "counterargument": "Actual country concentration is unknown without constituents.",
+      "reassess_when": "A country breakdown shows concentration across C and E, or equity reaches 62%."
+    },
+    {
+      "row": 4,
+      "symbol": "SYNTH_D",
+      "action": "Hold",
+      "conviction": "medium",
+      "reason": "Small-cap D is at 7%, within the fund cap and inside an on-target equity sleeve.",
+      "conviction_reason": "The account weight is known but small-cap exposure has no separate limit.",
+      "counterargument": "The mandate alone cannot establish diversification against A and B.",
+      "reassess_when": "A dated look-through shows duplication with the large-cap funds or D exceeds 18%."
+    },
+    {
+      "row": 5,
+      "symbol": "SYNTH_E",
+      "action": "Hold",
+      "conviction": "medium",
+      "reason": "At 7%, E has no fund or equity threshold breach.",
+      "conviction_reason": "There is no policy change specific to emerging markets.",
+      "counterargument": "The emerging markets label cannot rule out geographic concentration.",
+      "reassess_when": "Equity reaches 62% or a new policy limits emerging markets below 7%."
+    },
+    {
+      "row": 6,
+      "symbol": "SYNTH_F",
+      "action": "Hold",
+      "conviction": "medium",
+      "reason": "Dividend equity F accounts for 6% and equity is at target.",
+      "conviction_reason": "The decision covers allocation only. Income quality remains unknown.",
+      "counterargument": "Dividend names may already appear in A and B.",
+      "reassess_when": "Constituent evidence confirms material duplication or F rises above 18%."
+    },
+    {
+      "row": 7,
+      "symbol": "SYNTH_G",
+      "action": "Add",
+      "conviction": "medium",
+      "reason": "Consider G for the five-point bond shortfall using excess cash. Its Treasury mandate fits the requested class and there is room below the cap.",
+      "conviction_reason": "Both the cash surplus and bond shortfall are measured. Duration is unknown.",
+      "counterargument": "I also holds a Treasury mandate and may better fit a shorter horizon.",
+      "reassess_when": "Bonds rise above 28%, G reaches 18%, or cash falls to 10%."
+    },
+    {
+      "row": 8,
+      "symbol": "SYNTH_H",
+      "action": "Insufficient Evidence",
+      "conviction": "low",
+      "reason": "The corporate credit mandate could fill the bond gap, but credit quality is undocumented.",
+      "conviction_reason": "The class weight alone cannot establish the credit risk of H.",
+      "counterargument": "H is only 8% and the portfolio is five points short of bonds.",
+      "reassess_when": "A dated breakdown of credit quality and the investor’s credit preference are available."
+    },
+    {
+      "row": 9,
+      "symbol": "SYNTH_I",
+      "action": "Insufficient Evidence",
+      "conviction": "low",
+      "reason": "The short Treasury label alone does not establish whether I complements G.",
+      "conviction_reason": "There is no dated duration comparison or maturity schedule for G and I.",
+      "counterargument": "I is only 5% and could also address the bond shortfall.",
+      "reassess_when": "Comparable maturity and duration data distinguish I from G."
+    }
+  ]
+}
