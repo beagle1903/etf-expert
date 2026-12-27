@@ -59,7 +59,8 @@ codex plugin marketplace add .
 ```
 
 Select **ETF Expert** in **ETF Expert Local** in Codex and install or
-update the plugin. Version 0.4.0 adds [position reviews](docs/portfolio-review.md).
+update the plugin. Version 0.5.0 adds trend comparisons to daily briefings
+and [position reviews](docs/portfolio-review.md).
 Reload the desktop app after installation if the new skill has not appeared. This
 local plugin requires the project on the same machine. It
 uses `D:/cdx-dev/etf-expert` unless a checkout is supplied. Install the
@@ -72,10 +73,12 @@ and single-position follow-up. The separate `etf-expert review` command
 still handles issuer worksheets.
 
 **Daily** works on a fresh checkout. Run `etf-expert daily collect` to
-fetch two completed closes per symbol and save a dated briefing under
+fetch up to 22 completed sessions per symbol and save a dated briefing under
 `data/runs/daily/`. Add symbols to `data/runs/daily/watchlist.txt` or use
 `--symbols VTI SPY`. Use `etf-expert daily replay <run-folder>` offline.
 See [daily briefing](docs/daily.md) for alerts and data limitations.
+Use `etf-expert signals <run-folder>/prices` to reproduce the [trend and
+momentum comparison](docs/signals.md) offline or select a different benchmark.
 
 **Run** requires an intact active `data/runs/pool/current.json` (or a
 specified pool) and its publication history. Supply a reviewed holdings

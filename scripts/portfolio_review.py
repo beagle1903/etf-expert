@@ -8,8 +8,9 @@ import json
 from pathlib import Path
 import re
 
+from . import signals
 from .build_portfolio import validate_fields
-from .diagnostic_evidence import look_through, revalue
+from .diagnostic_evidence import look_through, price_check
 from .investment_policy import HISTORY, bounds, policy_as_of, read_json, unique_fields
 from .portfolio_diagnostics import compare, position, snapshot, text
 from .portfolio_import import diagnostic_input
@@ -123,7 +124,7 @@ def prepare(path, as_of, history=HISTORY, version=None, section=None, prices=Non
     reference, account, valid = read_account(path, section, as_of)
     comparison = compare(account, policy) if valid else None
     holdings = look_through(account, holdings_run) if valid else None
-    check = revalue(account, as_of, prices, same_session=True) if valid else {}
+    check, daily = price_check(account, as_of, prices, same_session=True) if valid else ({}, None)
     gaps = account_gaps(account, policy, prices, check)
     rows = list(account["positions"])
     if candidate:
@@ -140,10 +141,15 @@ def prepare(path, as_of, history=HISTORY, version=None, section=None, prices=Non
         action, basis = (None, "resolve account gaps first") if gaps else choices(row, is_new, comparison, rules)
         checks.append(dict(row=index, symbol=row["symbol"], candidate=is_new, basis=basis,
                            allowed=[action, UNKNOWN] if action else [UNKNOWN]))
-    return dict(schema_version=1, as_of=as_of, source=reference, snapshot=account, policy=policy,
-                comparison=comparison, holdings=holdings, prices=check, gaps=gaps, checks=checks,
-                candidate=rows[-1] if candidate else None,
-                paths=dict(holdings=holdings_run, prices=prices, candidate=candidate))
+    evidence = dict(schema_version=1, as_of=as_of, source=reference, snapshot=account, policy=policy,
+                    comparison=comparison, holdings=holdings, prices=check, gaps=gaps, checks=checks,
+                    candidate=rows[-1] if candidate else None,
+                    paths=dict(holdings=holdings_run, prices=prices, candidate=candidate))
+    if daily and daily["as_of"] == as_of == account["as_of"] == check["session"]:
+        targets = [dict(symbol=row["symbol"], venue=row["venue"], market=row["market"],
+                        currency=account["currency"]) for row in rows]
+        evidence["signals"] = signals.build(daily, targets)
+    return evidence
 
 
 def encode(data):
@@ -193,7 +199,7 @@ Output: evidence.json and worksheet.json, or review.json and review.md with --de
     parser.add_argument("--as-of", required=True)
     parser.add_argument("--history", type=Path, default=HISTORY)
     parser.add_argument("--version")
-    parser.add_argument("--prices", type=Path, help="Optional daily-prices close cross-check")
+    parser.add_argument("--prices", type=Path, help="Optional daily-prices close cross-check and trends vs IVV:P")
     parser.add_argument("--holdings-run", type=Path)
     parser.add_argument("--candidate", type=Path, help="One proposed new listing")
     parser.add_argument("--decisions", type=Path, help="Completed worksheet for validation")

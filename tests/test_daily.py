@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from etf_expert import collect_risk_prices, daily
+from etf_expert import collect_risk_prices, daily, daily_prices
 from etf_expert.cli import main
 from test_daily_prices import Response, chart
 
@@ -122,6 +122,20 @@ def test_exact_move_and_venue_change():
     rows = {"ABC": dict(listing=dict(venue="Q"), status="complete", alerts=["rise"])}
     changes = daily.transitions(rows, prior)
     assert changes == dict(new=["ABC rise"], continuing=[], resolved=[], unassessed=["ABC rise"])
+
+
+def test_two_session_briefing_is_still_a_valid_baseline(tmp_path, quotes):
+    folder = tmp_path / "2025-07-06_20250706T210000Z"
+    prices = daily_prices.collect(folder / "prices", list(quotes), date(2025, 7, 2), AS_OF)
+    inputs = dict(watchlist=[], prior=None)
+    legacy = daily.build(prices, inputs)
+    assert legacy["policy"] == "daily-briefing-v1" and "signals" not in legacy
+    (folder / "inputs.json").write_bytes(daily_prices.encode(inputs))
+    (folder / "briefing.json").write_bytes(daily_prices.encode(legacy))
+    (folder / "briefing.md").write_bytes(daily.markdown(legacy))
+    _, report = daily.collect(tmp_path, AS_OF)
+    assert report["alert_changes"]["continuing"] == ["VB drop"]
+    assert report["signals"]["status"] == "partial"
 
 
 def test_reject_bad_watchlist_and_unavailable_prior_close(tmp_path):

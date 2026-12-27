@@ -27,7 +27,10 @@ jobs, delegate or trade.
 Answer in chat with the two session dates, calendar caveats, benchmark moves,
 watchlist coverage, largest adjusted moves, alert reasons and what changed
 since the prior briefing. Identify first runs, missing benchmarks, stale quotes
-and unresolved comparisons. Account for each requested symbol, using the linked
+and unresolved comparisons. When present, summarize the trend table's
+ranking coverage, ties, gaps and crossings between sessions. Distinguish
+RSI from 20-session excess return versus the named benchmark.
+Account for each requested symbol, using the linked
 table for longer lists. Include a concrete research question and risk grounded
 in the evidence. Distinguish market observations from personal decisions.
 Avoid inferring causes or trade recommendations. Give the Yahoo collection
