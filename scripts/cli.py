@@ -5,6 +5,7 @@ from importlib import import_module
 
 
 COMMANDS = {
+    "signals": ("signals", "Measure ETF trends and relative returns offline from saved daily prices"),
     "daily": ("daily", "Brief the last completed US ETF session or replay a saved briefing"),
     "import-portfolio": ("portfolio_import", "Validate a brokerage transcription and save private account snapshots"),
     "review-portfolio": ("portfolio_review", "Prepare or validate a dated decision for each account position"),

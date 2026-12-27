@@ -38,6 +38,13 @@ holidays and pre-close runs use the most recent completed pair. The as-of
 date limits observations. Historical queries use the version of the data
 available at collection time.
 
+New briefings request up to 22 completed sessions in the same call per
+symbol. The [trend table](signals.md) shows adjusted averages, returns,
+RSI changes and crossings, with excess returns ranked against IVV on
+NYSE Arca. Check its separate coverage before interpreting a rank.
+An older gap can prevent a trend comparison even when the latest pair
+is complete. Earlier two-session briefings still replay as originally saved.
+
 - **Price** compares USD market closes. **Adjusted** compares Yahoo adjusted
   closes for the same dates. For both, the percentage is 100 times the
   difference divided by the earlier value. A distribution can make these
@@ -79,8 +86,9 @@ etf-expert daily replay $latest.FullName
   comparison run fails verification, collection stops before requesting
   data. Restore the evidence or start a separate history.
 
-Exit 0 means complete coverage, 1 means a usable report with partial or
-failed data, and 2 indicates an input, file or verification error.
+Exit 0 means complete coverage of the last pair, 1 means partial or
+failed pair data, and 2 indicates an input, file or verification error.
+Check `signals.status` in new reports for longer-window coverage.
 
 ## Live check on December 26, 2026
 

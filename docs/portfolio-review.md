@@ -74,6 +74,12 @@ five-point gap. Recheck the account after any change.
   over one cent between market close times shares and position value blocks
   the account review because the weights may change. No adjusted close or
   later price replaces a snapshot value. For later valuations use `diagnose`.
+- The same verified `--prices` folder also supplies optional [trends and
+  momentum](signals.md) when the dates match. Include IVV:P and 22 completed
+  sessions for the full comparison. The report retains each holding and
+  candidate in review order. An absent benchmark or insufficient adjusted
+  history leaves gaps in this evidence without changing allowed actions.
+  The market-close checks above still apply.
 - Use dated, sourced equity or bond classifications as described in diagnostics.
   Document externally established classifications separately from what the
   screenshot displayed. Without exact class weights, drift remains unknown.

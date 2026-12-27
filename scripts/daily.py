@@ -7,7 +7,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from . import daily_prices
+from . import daily_prices, signals
 from .daily_prices import encode, watchlist
 from .us_sessions import CLOSED, NEW_YORK, sessions
 
@@ -53,15 +53,16 @@ def observation(fund, days):
     adjusted = [row.get("adjusted_close") for row in (before, after)]
     change = price_change = None
     alerts = []
-    if fund["status"] == "complete":
+    complete = fund["status"] != "failed" and None not in closes + adjusted
+    if complete:
         price_change = change_pct(closes)
         change = change_pct(adjusted)
         if abs(change) >= MOVE_PCT:
             alerts.append("rise" if change > 0 else "drop")
     else:
         alerts.append("data gap")
-    return dict(listing=fund["listing"], source=fund["source"], status=fund["status"],
-                errors=fund["errors"], market_closes=closes, adjusted_closes=adjusted,
+    return dict(listing=fund["listing"], source=fund["source"], status="complete" if complete else fund["status"],
+                errors=[] if complete else fund["errors"], market_closes=closes, adjusted_closes=adjusted,
                 price_change_pct=price_change, adjusted_change_pct=change, alerts=alerts)
 
 
@@ -85,7 +86,7 @@ def transitions(rows, prior):
 
 
 def build(prices, inputs):
-    days = prices["expected_sessions"]
+    days = prices["expected_sessions"][-2:]
     rows = {s: observation(fund, days) for s, fund in prices["funds"].items()}
     ranked = sorted((s for s in rows if rows[s]["status"] == "complete"),
                     key=lambda s: -abs(rows[s]["adjusted_change_pct"]))
@@ -110,7 +111,7 @@ def build(prices, inputs):
     if declines:
         s = declines[0]
         risks.append(f"{s} had the largest observed decline ({rows[s]['adjusted_change_pct']:+.2f}%).")
-    return dict(policy="daily-briefing-v1", prices_sha256=sha256(encode(prices)).hexdigest(),
+    report = dict(policy="daily-briefing-v1", prices_sha256=sha256(encode(prices)).hexdigest(),
                 inputs_sha256=sha256(encode(inputs)).hexdigest(), cutoff_utc=prices["cutoff_utc"],
                 as_of=prices["as_of"], session=days[1], previous_session=days[0],
                 calendar_notes=calendar_notes(days[1], prices["as_of"]),
@@ -118,6 +119,10 @@ def build(prices, inputs):
                 status="partial" if gaps else "complete", missing_benchmarks=[s for s in gaps if s in BENCHMARKS],
                 movers=movers, research=research, risks=risks, move_threshold_pct=MOVE_PCT,
                 prior_session=prior["session"] if prior else None, alert_changes=transitions(rows, prior))
+    # Old two-session briefings must still replay byte for byte.
+    if "benchmark" in inputs:
+        report.update(policy="daily-briefing-v2", signals=signals.build(prices, benchmark=inputs["benchmark"]))
+    return report
 
 
 def percent(value):
@@ -127,8 +132,9 @@ def percent(value):
 def markdown(report):
     prior = report["prior_session"]
     rows = report["symbols"]
+    scope = "close pair " if "signals" in report else ""
     lines = [
-        f"# US ETF briefing for {report['as_of']} ({report['status']})",
+        f"# US ETF briefing for {report['as_of']} ({scope}{report['status']})",
         "",
         f"Last completed US session **{report['session']}** vs **{report['previous_session']}**. "
         f"Cutoff {report['cutoff_utc']}.",
@@ -167,6 +173,8 @@ def markdown(report):
     ])
     for state, alerts in report["alert_changes"].items():
         lines.append(f"- **{state.title()}** {', '.join(alerts) or 'none'}")
+    if "signals" in report:
+        lines.extend(signals.markdown(report["signals"]))
     lines.extend(["", "## Yahoo Finance chart requests", ""])
     for symbol, row in rows.items():
         source = row["source"]
@@ -200,7 +208,7 @@ def baseline(history, as_of):
 def collect(history, as_of=None, symbols=None, path=None):
     cutoff = datetime.now(UTC)
     as_of = as_of or cutoff.astimezone(NEW_YORK).date()
-    start = max(date(min(CLOSED), 1, 1), as_of - timedelta(days=14))
+    start = max(date(min(CLOSED), 1, 1), as_of - timedelta(days=45))
     days = sessions(start, as_of, cutoff)
     if len(days) < 2:
         raise ValueError("need two completed US sessions in calendar")
@@ -208,9 +216,10 @@ def collect(history, as_of=None, symbols=None, path=None):
     if symbols is None and path is None and saved.exists():
         path = saved
     selected, tokens = resolve_watchlist(symbols, path)
-    inputs = dict(watchlist=selected, prior=baseline(history, as_of))
+    inputs = dict(watchlist=selected, prior=baseline(history, as_of), benchmark=signals.DEFAULT_BENCHMARK)
     folder = history / f"{as_of}_{cutoff:%Y%m%dT%H%M%S%fZ}"
-    prices = daily_prices.collect(folder / "prices", tokens, date.fromisoformat(days[-2]), as_of, cutoff=cutoff)
+    first = date.fromisoformat(days[-signals.HISTORY:][0])
+    prices = daily_prices.collect(folder / "prices", tokens, first, as_of, cutoff=cutoff)
     report = build(prices, inputs)
     (folder / "inputs.json").write_bytes(encode(inputs))
     (folder / "briefing.md").write_bytes(markdown(report))

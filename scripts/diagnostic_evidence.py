@@ -13,12 +13,18 @@ CACHE_ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AttributeE
 
 
 def revalue(account, as_of, folder, *, same_session=False):
+    check, _ = price_check(account, as_of, folder, same_session=same_session)
+    return check
+
+
+def price_check(account, as_of, folder, *, same_session):
+    """Return the valuation and the same verified price input for further analysis."""
     if folder is None:
-        return dict(reason="no daily prices supplied")
+        return dict(reason="no daily prices supplied"), None
     try:
         daily = verified_replay(folder)
     except CACHE_ERRORS as exc:
-        return dict(reason=f"daily replay failed: {exc}")
+        return dict(reason=f"daily replay failed: {exc}"), None
     session = daily["expected_sessions"][-1]
     reasons = []
     if daily["as_of"] != as_of:
@@ -53,7 +59,7 @@ def revalue(account, as_of, folder, *, same_session=False):
     return dict(session=session, as_of=daily["as_of"], cutoff_utc=daily["cutoff_utc"],
                 requests_sha256=daily["requests_sha256"], positions=rows, valued_count=len(priced),
                 invested_value=sum(priced) if complete else None,
-                reason=None if complete else "incomplete valuation or unreconciled snapshot")
+                reason=None if complete else "incomplete valuation or unreconciled snapshot"), daily
 
 
 def mandate(row):

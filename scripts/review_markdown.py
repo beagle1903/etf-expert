@@ -1,5 +1,6 @@
 """Render validated account decisions and the underlying diagnostic observations."""
 
+from . import signals
 from .diagnostic_markdown import check, holdings_lines, show
 
 
@@ -80,6 +81,10 @@ def observation(evidence, check_row):
 def markdown(record):
     evidence = record["evidence"]
     lines = context(evidence)
+    if "signals" in evidence:
+        lines.extend(signals.markdown(evidence["signals"]))
+    else:
+        lines.extend(["", "Trends unavailable without verified prices aligned to the review and snapshot dates."])
     lines.extend(["", "## Portfolio priorities", "", show(record["priorities"]), "",
                   "Directional review only. Reduce means a partial trim and Sell means a full exit. "
                   "No trade sizes or orders.", ""])
