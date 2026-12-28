@@ -44,6 +44,7 @@ Choose a workflow in the local ETF Expert plugin.
 | `$etf-expert:review` with a brokerage screenshot | [Review](plugins/etf-expert/skills/review/SKILL.md) each position and explain what would change the decision. |
 | `$etf-expert:review data/runs/import-1/snapshot.json section 1 as of 2026-12-11` | Review a saved account with its dated policy. |
 | `$etf-expert:review Where would a new 500 USD go in this account?` | Model a [buy-only contribution](docs/portfolio-review.md#new-cash-contributions) using a saved price run and the personal policy. |
+| `$etf-expert:review Compare keeping IVV with VOO and SPY for S&P 500 tracking.` | [Compare replacements](docs/portfolio-review.md#replacement-etfs) using a dated account and saved evidence. |
 | `$etf-expert:daily` | [Brief](plugins/etf-expert/skills/daily/SKILL.md) the last completed US session for IVV, VB, VEA and the saved watchlist. |
 | `$etf-expert:daily VTI SPY` | Use an explicit watchlist for this briefing, keeping the benchmarks and leaving any saved list intact. |
 | `$etf-expert:run` | [Assess](plugins/etf-expert/skills/run/SKILL.md) the complete active pool offline with the saved profile and verified holdings. |
@@ -60,7 +61,7 @@ codex plugin marketplace add .
 ```
 
 Select **ETF Expert** in **ETF Expert Local** in Codex and install or
-update the plugin. Version 0.6.0 adds [new cash contributions](docs/portfolio-review.md#new-cash-contributions)
+update the plugin. Version 0.7.0 adds [replacement comparisons](docs/portfolio-review.md#replacement-etfs)
 to position reviews.
 Reload the desktop app after installation if the new skill has not appeared. This
 local plugin requires the project on the same machine. It

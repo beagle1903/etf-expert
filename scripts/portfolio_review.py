@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import re
 
-from . import contribution, signals
+from . import contribution, replacements, signals
 from .build_portfolio import validate_fields
 from .diagnostic_evidence import listing_quote, look_through, price_check
 from .investment_policy import HISTORY, bounds, policy_as_of, read_json, unique_fields
@@ -121,11 +121,12 @@ def choices(row, candidate, comparison, rules, *, new_cash=False):
 
 
 def prepare(path, as_of, history=HISTORY, version=None, section=None, prices=None, holdings_run=None,
-            candidate=None):
+            candidate=None, *, replacement_targets=None):
     policy = policy_as_of(history, as_of, version)
     reference, account, valid = read_account(path, section, as_of)
     comparison = compare(account, policy) if valid else None
-    holdings = look_through(account, holdings_run) if valid else None
+    alternatives = replacement_targets.values() if replacement_targets else ()
+    holdings = look_through(account, holdings_run, alternatives) if valid else None
     check, daily = price_check(account, as_of, prices, same_session=True) if valid else ({}, None)
     gaps = account_gaps(account, policy, prices, check)
     rows = list(account["positions"])
@@ -153,6 +154,10 @@ def prepare(path, as_of, history=HISTORY, version=None, section=None, prices=Non
         targets = [dict(symbol=row["symbol"], venue=row["venue"], market=row["market"],
                         currency=account["currency"]) for row in rows]
         evidence["signals"] = signals.build(daily, targets)
+    if replacement_targets:
+        evidence["replacement_windows"] = {
+            key: replacements.window(daily, target, as_of) for key, target in replacement_targets.items()
+        }
     return evidence
 
 
@@ -198,7 +203,8 @@ def main(argv=None, *, prog=None):
         epilog="""Example:
   etf-expert review-portfolio account.json --as-of 2026-12-11 --output data/runs/prep
 Output: evidence.json and worksheet.json, review.json and review.md with --decisions,
-or contribution.json and contribution.md with --contribution 500 --currency USD --prices FOLDER.""")
+contribution.json and contribution.md with --contribution 500 --currency USD --prices FOLDER,
+or replacements.json and replacements.md with --replacements SCOPE.json --issuer-snapshot FILE.""")
     parser.add_argument("snapshot", type=Path)
     parser.add_argument("--section", type=int, help="One-based section of an import record")
     parser.add_argument("--as-of", required=True)
@@ -207,6 +213,8 @@ or contribution.json and contribution.md with --contribution 500 --currency USD 
     parser.add_argument("--prices", type=Path, help="Optional daily-prices close cross-check and trends vs IVV:P")
     parser.add_argument("--holdings-run", type=Path)
     parser.add_argument("--candidate", type=Path, help="One proposed new listing")
+    parser.add_argument("--replacements", type=Path, help="Offline keep-or-switch scope and dated evidence")
+    parser.add_argument("--issuer-snapshot", type=Path, help="Reviewed ETF snapshot for --replacements")
     parser.add_argument("--contribution", help="Model this much new cash separately from the account")
     parser.add_argument("--currency", help="Explicit contribution currency (USD for US ETF closes)")
     parser.add_argument("--fee-per-buy", help="Flat fee per proposed purchase (default 0)")
@@ -215,6 +223,10 @@ or contribution.json and contribution.md with --contribution 500 --currency USD 
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     scenario = args.contribution is not None
+    if bool(args.replacements) != bool(args.issuer_snapshot):
+        parser.error("Use --replacements and --issuer-snapshot together")
+    if args.replacements and (args.candidate or scenario or args.decisions or args.ledger):
+        parser.error("Run --replacements separately from candidates, contributions and decisions")
     if scenario != (args.currency is not None) or (not scenario and args.fee_per_buy is not None):
         parser.error("Use --contribution and --currency together, optionally with --fee-per-buy")
     if scenario and args.decisions:
@@ -222,9 +234,14 @@ or contribution.json and contribution.md with --contribution 500 --currency USD 
     if args.ledger and not args.decisions:
         parser.error("--ledger requires --decisions")
     try:
+        scope = read_json(args.replacements) if args.replacements else None
+        targets = replacements.listings(scope) if args.replacements else None
         evidence = prepare(args.snapshot, args.as_of, args.history, args.version, args.section,
-                           args.prices, args.holdings_run, args.candidate)
-        if scenario:
+                           args.prices, args.holdings_run, args.candidate, replacement_targets=targets)
+        if args.replacements:
+            result = replacements.compare(evidence, scope, targets, args.issuer_snapshot)
+            files = {"replacements.json": encode(result), "replacements.md": replacements.markdown(result)}
+        elif scenario:
             result = contribution.plan(evidence, args.contribution, args.currency, args.fee_per_buy, choices)
             files = {"contribution.json": encode(result), "contribution.md": contribution.markdown(result)}
         elif args.decisions:
@@ -249,4 +266,5 @@ or contribution.json and contribution.md with --contribution 500 --currency USD 
             print(archive)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.error(str(exc))
-    print(args.output / ("contribution.md" if scenario else "review.md" if args.decisions else "worksheet.json"))
+    report = next((name for name in files if name.endswith(".md")), "worksheet.json")
+    print(args.output / report)

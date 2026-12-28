@@ -92,6 +92,86 @@ five-point gap. Recheck the account after any change.
   `{"symbol":"SYNTH_J","market":"US","venue":"P","classification":{"asset_class":"bond","source":"Synthetic J factsheet","as_of":"2026-12-10"}}`.
   The candidate remains outside the snapshot, count, weights and pair checks.
 
+## Replacement ETFs
+
+Ask `$etf-expert:review Should I keep IVV for S&P 500 tracking or consider
+VOO and SPY?` with an account, a saved issuer snapshot and saved prices.
+You can also specify a maximum number of same-benchmark alternatives to
+find in that snapshot. The review skill records the actual listings in
+the scope file before comparing them. Additional issuer research requires
+a separate, explicitly bounded request.
+
+Use a fresh output directory and an explicit [issuer snapshot](../README.md)
+with the same `records` array used by `screen`. The command never resolves
+or publishes an active pool. Keep the scope, account and reports private.
+
+```powershell
+uv run --offline --no-sync etf-expert review-portfolio data/runs/import-1/snapshot.json --section 1 --as-of 2026-12-11 --prices data/runs/prices-1 --replacements data/runs/scope.json --issuer-snapshot data/runs/research/snapshot.json --output data/runs/switch-1
+```
+
+The following synthetic scope illustrates an exact list. A missing listing
+stays in the comparison. Use uppercase US symbols and venues. Supply a
+documented mandate in the same terms as the intended role and a named
+benchmark for each listing. A general strategy description alone cannot
+establish the benchmark. Retain source and collection dates when available.
+
+```json
+{
+  "held": "AAA:P",
+  "role": "US large cap index tracking",
+  "fee_metric": "expense_ratio",
+  "alternatives": ["BBB:Q", "CCC:P"],
+  "facts": {
+    "AAA:P": {
+      "mandate": "US large cap index tracking", "benchmark": "Index A",
+      "source": "Synthetic A factsheet", "as_of": "2026-09-30",
+      "collected_at_utc": "2026-12-01T13:00:00Z"
+    },
+    "BBB:Q": {
+      "mandate": "US large cap index tracking", "benchmark": "Index A",
+      "source": "Synthetic B factsheet", "as_of": "2026-09-30",
+      "collected_at_utc": "2026-12-01T14:00:00Z",
+      "spread": {"bps": "2.5", "source": "Synthetic quote", "as_of": "2026-12-11"},
+      "switch": {"trading_usd": "2", "taxes_usd": "1", "source": "Synthetic estimate", "as_of": "2026-12-11"}
+    }
+  }
+}
+```
+
+Read `replacements.md` alongside `replacements.json`. Counts exclude the held
+fund. The report preserves requested order and applies these checks.
+
+- **Requested** covers every named alternative. **Researched** counts exact
+  US listing matches with reviewed records. Missing reviews stay unresolved.
+- **Comparable** requires both listings to pass the issuer screen, including
+  applicable bond checks. Use one [fee measure](../scripts/screen_etfs.py)
+  throughout, with no gross/net fallback. Mandates and benchmarks need a
+  source and an observation within 180 days through the review date.
+  The reviewed exposure must confirm the benchmark. Supply 21 consecutive
+  USD adjusted closes ending on the review session for both funds. Return
+  measures the change from first to last. Maximum drawdown measures the
+  worst fall from a running peak. Neither predicts future results.
+- **Eligible** means a comparable, distinct share class in the same identifier
+  system with matching class, mandate and benchmark, ignoring case and
+  repeated spaces. The incumbent must qualify for Hold under the personal
+  policy. Already-held alternatives need a separate consolidation analysis.
+  **Excluded** covers every other request with reasons. No eligibility
+  here certifies tradability or selects an order. Only `--holdings-run`
+  can support constituent overlap bounds against the incumbent and other
+  positions. A share-class identifier alone cannot establish economic fit.
+- Supply optional same-day sourced bid-ask spreads in basis points and
+  separate estimates for all-in trading costs on both legs (including
+  spread and slippage) and incremental taxes in USD. Use explicit zero
+  only if supported. Without both costs, payback and net savings stay
+  unknown. At constant value and fees, 10 bp saved on 6,000 USD is 6 USD
+  annually. A 3 USD switch pays back in six months. Horizon net savings
+  also require a policy horizon. A positive estimate leaves execution,
+  future performance and any unresolved concentration risks open.
+
+Run contributions, candidate reviews and finalized decisions separately.
+The [offline tests](../tests/test_replacements.py) exercise the installed
+command, exclusions, repeatability and unchanged inputs.
+
 ## New cash contributions
 
 Ask `$etf-expert:review Where would a new 500 USD go in this account and why?`
