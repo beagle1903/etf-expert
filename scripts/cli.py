@@ -8,7 +8,7 @@ COMMANDS = {
     "signals": ("signals", "Measure ETF trends and relative returns offline from saved daily prices"),
     "daily": ("daily", "Brief the last completed US ETF session or replay a saved briefing"),
     "import-portfolio": ("portfolio_import", "Validate a brokerage transcription and save private account snapshots"),
-    "review-portfolio": ("portfolio_review", "Prepare or validate a dated decision for each account position"),
+    "review-portfolio": ("portfolio_review", "Review dated positions or model a buy-only cash contribution"),
     "recommendations": ("recommendations", "Inspect tracked reviews, record fills or measure forward outcomes"),
     "diagnose": ("portfolio_diagnostics", "Compare an investor account snapshot with a dated personal policy"),
     "policy": ("investment_policy", "Save personal review preferences or show the policy effective on a date"),

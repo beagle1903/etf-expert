@@ -17,6 +17,20 @@ def revalue(account, as_of, folder, *, same_session=False):
     return check
 
 
+def listing_quote(daily, row, currency):
+    session = daily["expected_sessions"][-1]
+    fund = daily["funds"].get(row["symbol"], {})
+    close = fund.get("observations", {}).get(session, {}).get("market_close")
+    errors = []
+    if close is None:
+        errors.append("no market close for session")
+    elif fund["listing"] != dict(symbol=row["symbol"], market=row["market"], venue=row["venue"],
+                                 currency=currency):
+        errors.append("market, venue or currency mismatch")
+    return dict(market_close=close, errors=errors, source=fund.get("source"),
+                price_errors=fund.get("errors", []))
+
+
 def price_check(account, as_of, folder, *, same_session):
     """Return the valuation and the same verified price input for further analysis."""
     if folder is None:
@@ -37,8 +51,7 @@ def price_check(account, as_of, folder, *, same_session):
     rows = []
     for row in account["positions"]:
         symbol = row["symbol"]
-        fund = daily["funds"].get(symbol, {})
-        close = fund.get("observations", {}).get(session, {}).get("market_close")
+        quote = listing_quote(daily, row, account["currency"])
         errors = reasons.copy()
         if symbol in account["duplicate_symbols"]:
             errors.append("duplicate symbol")
@@ -46,14 +59,9 @@ def price_check(account, as_of, folder, *, same_session):
             errors.append("no exact quantity")
         elif row["quantity_basis_date"] != session:
             errors.append("share basis not confirmed for session")
-        if close is None:
-            errors.append("no market close for session")
-        elif fund["listing"] != dict(symbol=symbol, market=row["market"], venue=row["venue"],
-                                     currency=account["currency"]):
-            errors.append("market, venue or currency mismatch")
-        value = None if errors else row["quantity"] * Decimal(str(close))
-        rows.append(dict(symbol=symbol, value=value, errors=errors, market_close=close,
-                         source=fund.get("source"), price_errors=fund.get("errors", [])))
+        errors.extend(quote["errors"])
+        value = None if errors else row["quantity"] * Decimal(str(quote["market_close"]))
+        rows.append(dict(quote, symbol=symbol, value=value, errors=errors))
     priced = [row["value"] for row in rows if row["value"] is not None]
     complete = len(priced) == len(rows) and not account["gaps"] and not reasons
     return dict(session=session, as_of=daily["as_of"], cutoff_utc=daily["cutoff_utc"],

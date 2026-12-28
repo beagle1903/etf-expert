@@ -92,6 +92,54 @@ five-point gap. Recheck the account after any change.
   `{"symbol":"SYNTH_J","market":"US","venue":"P","classification":{"asset_class":"bond","source":"Synthetic J factsheet","as_of":"2026-12-10"}}`.
   The candidate remains outside the snapshot, count, weights and pair checks.
 
+## New cash contributions
+
+Ask `$etf-expert:review Where would a new 500 USD go in this account and why?`
+with the account and saved prices. Supply the amount **outside** the reported
+balance. If the deposit is already in the snapshot, use a pre-deposit snapshot
+or review the existing cash separately. The command cannot detect a duplicate
+deposit from one snapshot.
+
+```powershell
+uv run --offline --no-sync etf-expert review-portfolio data/runs/import-1/snapshot.json --section 1 --as-of 2026-12-11 --prices data/runs/prices-1 --contribution 500 --currency USD --fee-per-buy 1.00 --output data/runs/deposit-1
+```
+
+The command writes `contribution.md` and `contribution.json` in a new folder.
+It preserves the original review evidence, including any pre-deposit checks,
+alongside the scenario. It leaves positions, policy, research profile and
+ledger unchanged. Run `--decisions` separately. No orders are submitted.
+
+- Only the deposit can pay for purchases or fees. The positive contribution
+  and optional nonnegative flat fee must be in whole cents. Fees default to
+  zero and apply once per funded listing. Use whole shares at unadjusted
+  market close, rounding each purchase up to cents. No FX, spread, taxes
+  or other costs are modeled. Actual execution prices can differ.
+- Use the same account, policy and valuation checks as above. Sizing needs
+  known cash, dated classifications, verified US ETF closes in USD and
+  matching quantities and share dates for all current positions. Missing
+  or conflicting holding prices block all purchases. A missing or mismatched
+  quote for the optional `--candidate` blocks that listing alone. Eligibility
+  is for this personal policy review. It does not certify broker tradability,
+  legal identity or eligibility for a separate research simulation.
+- With cash included, measure gaps on account total plus the deposit. Spend
+  only above the upper cash target. With cash excluded, measure gaps on
+  invested value and grow that denominator with each purchase. An account
+  with no invested base then has no measurable drift. A class inside its
+  range or below the review threshold gets no addition.
+- Start with the largest initial shortfall to a class minimum. Break ties
+  by existing positions first, then smaller values and symbol. Visit each
+  eligible listing once. Stop at the class minimum, remaining budget or
+  applicable limit. Recheck headroom after fees, including earlier purchases.
+  The policy limits fund weights and position count when specified. Unverified
+  bond preference limits prevent bond purchases. A single pass can leave
+  cash even if a different order could invest more.
+- Before weights include the deposit. After weights include purchases and
+  fees. For example, on a synthetic 1,000 USD account holding 600 in equity,
+  300 in bonds and 100 in cash, a 500 deposit makes a 60/30/10 policy target
+  900, 450 and 150 respectively. At prices of 50 and 25 with zero fees
+  and sufficient room, six shares of each cost 450. The remaining 50 joins
+  the original 100 in cash. See the [offline test](../tests/test_contribution.py).
+
 ## Decisions and record
 
 Python computes the observations and limits the available actions. Codex

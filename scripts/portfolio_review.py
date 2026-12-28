@@ -8,9 +8,9 @@ import json
 from pathlib import Path
 import re
 
-from . import signals
+from . import contribution, signals
 from .build_portfolio import validate_fields
-from .diagnostic_evidence import look_through, price_check
+from .diagnostic_evidence import listing_quote, look_through, price_check
 from .investment_policy import HISTORY, bounds, policy_as_of, read_json, unique_fields
 from .portfolio_diagnostics import compare, position, snapshot, text
 from .portfolio_import import diagnostic_input
@@ -76,7 +76,7 @@ def account_gaps(account, policy, prices, check):
     return gaps
 
 
-def choices(row, candidate, comparison, rules):
+def choices(row, candidate, comparison, rules, *, new_cash=False):
     """Limit directions by dated facts. Codex can always decline to draw a conclusion."""
     kind = row["asset_class"]
     if not row["market"] or row["class_reason"]:
@@ -113,6 +113,8 @@ def choices(row, candidate, comparison, rules):
     if kind == "bond" and comparison["bond_limits"]:
         return None, "bond preference checks require additional evidence"
     cash = comparison["classes"]["cash"]["deviation_pp"]
+    if new_cash and rules["cash_treatment"] == "exclude":
+        return ("Buy" if candidate else "Add"), "underweight invested class with external funding"
     if cash is None or cash <= 0:
         return None, "no verified cash above the policy range to fund an increase"
     return ("Buy" if candidate else "Add"), "underweight class with cash above its policy range"
@@ -134,6 +136,8 @@ def prepare(path, as_of, history=HISTORY, version=None, section=None, prices=Non
         if new["symbol"] in {row["symbol"] for row in rows}:
             raise ValueError("Candidate already held. Review the existing position instead")
         rows.append(new)
+        if daily:
+            check["candidate"] = listing_quote(daily, new, account["currency"])
     rules = {key: rule["value"] for key, rule in policy["rules"].items()}
     checks = []
     for index, row in enumerate(rows, 1):
@@ -193,7 +197,8 @@ def main(argv=None, *, prog=None):
         prog=prog, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Example:
   etf-expert review-portfolio account.json --as-of 2026-12-11 --output data/runs/prep
-Output: evidence.json and worksheet.json, or review.json and review.md with --decisions.""")
+Output: evidence.json and worksheet.json, review.json and review.md with --decisions,
+or contribution.json and contribution.md with --contribution 500 --currency USD --prices FOLDER.""")
     parser.add_argument("snapshot", type=Path)
     parser.add_argument("--section", type=int, help="One-based section of an import record")
     parser.add_argument("--as-of", required=True)
@@ -202,16 +207,27 @@ Output: evidence.json and worksheet.json, or review.json and review.md with --de
     parser.add_argument("--prices", type=Path, help="Optional daily-prices close cross-check and trends vs IVV:P")
     parser.add_argument("--holdings-run", type=Path)
     parser.add_argument("--candidate", type=Path, help="One proposed new listing")
+    parser.add_argument("--contribution", help="Model this much new cash separately from the account")
+    parser.add_argument("--currency", help="Explicit contribution currency (USD for US ETF closes)")
+    parser.add_argument("--fee-per-buy", help="Flat fee per proposed purchase (default 0)")
     parser.add_argument("--decisions", type=Path, help="Completed worksheet for validation")
     parser.add_argument("--ledger", type=Path, help="Also archive this finalized review for forward tracking")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    scenario = args.contribution is not None
+    if scenario != (args.currency is not None) or (not scenario and args.fee_per_buy is not None):
+        parser.error("Use --contribution and --currency together, optionally with --fee-per-buy")
+    if scenario and args.decisions:
+        parser.error("Keep contribution scenarios separate from --decisions and --ledger")
     if args.ledger and not args.decisions:
         parser.error("--ledger requires --decisions")
     try:
         evidence = prepare(args.snapshot, args.as_of, args.history, args.version, args.section,
                            args.prices, args.holdings_run, args.candidate)
-        if args.decisions:
+        if scenario:
+            result = contribution.plan(evidence, args.contribution, args.currency, args.fee_per_buy, choices)
+            files = {"contribution.json": encode(result), "contribution.md": contribution.markdown(result)}
+        elif args.decisions:
             notes = read_json(args.decisions)
             validate(evidence, notes)
             record = dict(evidence=evidence, recorded_at_utc=datetime.now(UTC).isoformat(), **notes)
@@ -233,4 +249,4 @@ Output: evidence.json and worksheet.json, or review.json and review.md with --de
             print(archive)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.error(str(exc))
-    print(args.output / ("review.md" if args.decisions else "worksheet.json"))
+    print(args.output / ("contribution.md" if scenario else "review.md" if args.decisions else "worksheet.json"))
