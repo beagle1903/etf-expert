@@ -1,13 +1,13 @@
 {
   "name": "etf-expert",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Review brokerage positions, brief US ETF markets, assess saved portfolios or research new candidates.",
   "author": {"name": "Local"},
   "skills": "./skills/",
   "interface": {
     "displayName": "ETF Expert",
     "shortDescription": "Review ETF positions, brief markets or expand research",
-    "longDescription": "Review explains a decision for each brokerage position from a screenshot or saved account. Daily compares completed US sessions for benchmarks and a watchlist without a portfolio. Run assesses the saved pool and can refresh specified issuer evidence. Expand researches a bounded candidate batch and publishes validated research locally.",
+    "longDescription": "Review explains decisions for brokerage positions and models new cash contributions from a screenshot or saved account. Daily compares completed US sessions for benchmarks and a watchlist without a portfolio. Run assesses the saved pool and can refresh specified issuer evidence. Expand researches a bounded candidate batch and publishes validated research locally.",
     "developerName": "Local",
     "category": "Productivity",
     "capabilities": ["Interactive", "Read", "Write"],
