@@ -78,7 +78,7 @@ def mandate(row):
     return None
 
 
-def look_through(account, folder):
+def look_through(account, folder, alternatives=()):
     day = observation_date(account["as_of"])
     available, evidence = {}, None
     problem = "no holdings run supplied" if folder is None else "unknown snapshot date"
@@ -90,8 +90,10 @@ def look_through(account, folder):
             problem = f"holdings replay failed: {exc}"
 
     rows = account["positions"]
+    held = {r["symbol"] for r in rows}
+    extra = [r for r in alternatives if r["symbol"] not in held]
     sources, missing = {}, {}
-    for row in rows:
+    for row in [*rows, *extra]:
         symbol = row["symbol"]
         fund = available.get(symbol)
         if problem:
@@ -115,9 +117,15 @@ def look_through(account, folder):
         measured = pair(sources.get(a), sources.get(b))
         pairs.append(dict(symbols=[a, b], possible_shared_mandate=shared, **measured))
 
-    return dict(evidence=evidence, verified_funds=len(sources), missing=missing, pairs=pairs,
-                pairs_with_bounds=sum(p["upper_pct"] is not None for p in pairs),
-                sectors=equity_sectors(account, sources))
+    result = dict(evidence=evidence, verified_funds=len(held & sources.keys()), missing=missing, pairs=pairs,
+                  pairs_with_bounds=sum(p["upper_pct"] is not None for p in pairs),
+                  sectors=equity_sectors(account, sources))
+    if extra:
+        result["alternatives"] = {
+            r["symbol"]: {s: pair(sources.get(r["symbol"]), sources.get(s)) for s in sorted(held)}
+            for r in extra
+        }
+    return result
 
 
 def equity_sectors(account, sources):
