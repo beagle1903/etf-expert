@@ -84,6 +84,11 @@ fetch up to 22 completed sessions per symbol and save a dated briefing under
 `data/runs/daily/`. Add symbols to `data/runs/daily/watchlist.txt` or use
 `--symbols VTI SPY`. Use `etf-expert daily replay <run-folder>` offline.
 See [daily briefing](docs/daily.md) for alerts and data limitations.
+
+**Optional US context** uses `etf-expert macro collect data/runs/macro-1`.
+Pass `--macro data/runs/macro-1` to `daily collect` or `review-portfolio`
+for [dated rates, inflation, unemployment and IVV comparisons](docs/macro.md).
+These readings leave portfolio actions unchanged.
 Use `etf-expert signals <run-folder>/prices` to reproduce the [trend and
 momentum comparison](docs/signals.md) offline or select a different benchmark.
 

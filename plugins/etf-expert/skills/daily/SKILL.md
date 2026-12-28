@@ -17,6 +17,13 @@ jobs, delegate or trade.
   Append `--symbols VTI SPY` with the user's explicit symbols instead of the
   saved list, or `--watchlist PATH` for a supplied text list. Never overwrite
   a saved list. Pass a requested historical date via `--as-of YYYY-MM-DD`.
+- For requested US macro context, read `docs/macro.md` and add `--macro FOLDER`
+  with the supplied snapshot. For current live context without a snapshot,
+  first run `uv run --offline --no-sync etf-expert macro collect FOLDER`
+  once in a new dated folder under `data/runs/`. Keep partial results.
+  Never reconstruct a historical vintage from today's release.
+  Separate dated observations from interpretation. Explain conflicts,
+  uncertainty, reassessment conditions and exposure limits.
 - For offline use, run `uv run --offline --no-sync etf-expert daily replay FOLDER`
   on the requested briefing. If no folder was given, use the latest dated
   briefing under `data/runs/daily/`. Report absent or unverifiable evidence
