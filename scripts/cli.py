@@ -10,6 +10,7 @@ COMMANDS = {
     "daily": ("daily", "Brief the last completed US ETF session or replay a saved briefing"),
     "import-portfolio": ("portfolio_import", "Validate a brokerage transcription and save private account snapshots"),
     "review-portfolio": ("portfolio_review", "Review positions, compare replacements or model new cash"),
+    "monitor": ("monitor", "Compare a saved review with a later account or verified closing prices offline"),
     "recommendations": ("recommendations", "Inspect tracked reviews, record fills or measure forward outcomes"),
     "diagnose": ("portfolio_diagnostics", "Compare an investor account snapshot with a dated personal policy"),
     "policy": ("investment_policy", "Save personal review preferences or show the policy effective on a date"),

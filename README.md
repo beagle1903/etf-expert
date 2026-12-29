@@ -41,6 +41,7 @@ Choose a workflow in the local ETF Expert plugin.
 
 | Example prompt | Scope |
 | --- | --- |
+| `$etf-expert:monitor What changed since my last review?` | [Monitor](docs/monitor.md) one account using a dated update or verified closing prices. |
 | `$etf-expert:review` with a brokerage screenshot | [Review](plugins/etf-expert/skills/review/SKILL.md) each position and explain what would change the decision. |
 | `$etf-expert:review data/runs/import-1/snapshot.json section 1 as of 2026-12-11` | Review a saved account with its dated policy. |
 | `$etf-expert:review Where would a new 500 USD go in this account?` | Model a [buy-only contribution](docs/portfolio-review.md#new-cash-contributions) using a saved price run and the personal policy. |
@@ -61,8 +62,7 @@ codex plugin marketplace add .
 ```
 
 Select **ETF Expert** in **ETF Expert Local** in Codex and install or
-update the plugin. Version 0.7.0 adds [replacement comparisons](docs/portfolio-review.md#replacement-etfs)
-to position reviews.
+update the plugin. Version 0.9.0 adds the [personal portfolio monitor](plugins/etf-expert/skills/monitor/SKILL.md).
 Reload the desktop app after installation if the new skill has not appeared. This
 local plugin requires the project on the same machine. It
 uses `D:/cdx-dev/etf-expert` unless a checkout is supplied. Install the
