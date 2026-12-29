@@ -60,7 +60,14 @@ def window(daily, target, day):
     result = dict(return_pct=None, drawdown_pct=None, source=None)
     if not daily or daily["as_of"] != day or daily["expected_sessions"][-1] != day:
         return dict(result, gap="no matching completed price session")
-    days = daily["expected_sessions"][-21:]
+    return trailing_window(daily, target, day)
+
+
+def trailing_window(daily, target, day):
+    result = dict(return_pct=None, drawdown_pct=None, source=None)
+    days = [session for session in daily["expected_sessions"] if session <= day][-21:]
+    if not days or days[-1] != day:
+        return dict(result, gap="no matching completed price session")
     fund = daily["funds"].get(target["symbol"], {})
     result.update(source=fund.get("source"), errors=fund.get("errors"), sessions=days)
     values, gap = signals.series(daily, days, target)
