@@ -57,7 +57,7 @@ def bls(raw, key):
     return observations, None
 
 
-def h15(raw):
+def h15(raw, *, version=2):
     """Match the nominal row by its header relationship, never by row order."""
     page = raw.decode()
     month, day, year = re.search(r"Release date:\s+(\w+) (\d+), (\d{4})", page).groups()
@@ -67,7 +67,10 @@ def h15(raw):
     # Scheduled time only. Availability also requires actual receipt.
     scheduled = datetime.combine(released, time(16, 15), NEW_YORK)
     table = page.split('id="h15table"', 1)[1].split("</table>", 1)[0]
-    columns = re.findall(r'id="(col\d+)"[^>]*>(\d{4})<br>(\w+)<br>(\d+)</th>', table)
+    columns = re.findall(r'id="(col\d+)"[^>]*>(\d{4})<br>(\w+)<br>(\d+)(\*?)</th>', table)
+    if version == 1:
+        # Old runs counted only unmarked dates. Reproduce their original failure.
+        columns = [column for column in columns if not column[-1]]
     nominal, = re.findall(r'<th [^>]*id="([^"]+)"[^>]*>\s*Nominal\b', table)
     cells, = [body for headers, body in re.findall(
         r'<th [^>]*headers="([^"]+)"[^>]*>10-year</th>(.*?)</tr>', table, re.S)
@@ -76,17 +79,27 @@ def h15(raw):
     observations = {}
     if len(columns) != 5:
         raise ValueError("expected five H.15 dates")
-    for (col, year, month, day), (headers, cell) in zip(columns, values, strict=True):
+    for (col, year, month, day, marker), (headers, cell) in zip(columns, values, strict=True):
         observed = date(int(year), MONTHS.index(month[:3]) + 1, int(day))
         if col not in headers.split() or observed > released or str(observed) <= max(observations, default=""):
             raise ValueError("misaligned H.15 observations")
-        observations[str(observed)] = dict(value=number(unescape(cell).strip()))
+        value = number(unescape(cell).strip())
+        point = observations[str(observed)] = dict(value=value)
+        if marker:
+            if not re.search(r'<td\b[^>]*>\s*\*\s*</td>\s*<td\b[^>]*>\s*Markets closed\.\s*</td>', page):
+                raise ValueError("unconfirmed H.15 closure marker")
+            if value is not None:
+                raise ValueError("unexpected H.15 yield on a market closure")
+            point["market_closed"] = True
     return observations, scheduled.astimezone(UTC).isoformat()
 
 
 def replay(folder):
     raw = (folder / "requests.json").read_bytes()
     manifest = json.loads(raw)
+    version = manifest.get("h15_version", 1)
+    if version not in (1, 2):
+        raise ValueError("unsupported H.15 parser version")
     if list(manifest["requests"]) != list(URLS):
         raise ValueError("incomplete macro manifest")
     rows = {}
@@ -106,7 +119,7 @@ def replay(folder):
             item["error"] = f"unexpected HTTP {request['http_status']}"
             continue
         try:
-            observations, release = h15(body) if key == "rates" else bls(body, key)
+            observations, release = h15(body, version=version) if key == "rates" else bls(body, key)
         except (ValueError, KeyError, TypeError, IndexError, AttributeError, OverflowError) as exc:
             item["error"] = f"unusable {key} release ({exc})"
             continue
@@ -132,7 +145,7 @@ def verified_replay(folder):
 
 
 def collect(folder, previous=None):
-    manifest = dict(previous_sha256=None, baseline={}, requests={})
+    manifest = dict(h15_version=2, previous_sha256=None, baseline={}, requests={})
     if previous:
         prior = verified_replay(previous)
         manifest["previous_sha256"] = sha256(encode(prior)).hexdigest()

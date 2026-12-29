@@ -37,7 +37,7 @@ close pair.
 
 | Reading | Comparison | Pressure | Support |
 | --- | --- | ---: | ---: |
-| [Federal Reserve H.15](https://www.federalreserve.gov/releases/h15/) nominal 10-year Treasury constant maturity yield, percent per year | Last minus first of five displayed dates, multiplied by 100 for basis points | ≥ +5 bp | ≤ −5 bp |
+| [Federal Reserve H.15](https://www.federalreserve.gov/releases/h15/) nominal 10-year Treasury constant maturity yield, percent per year | Last minus first open date in the five displayed columns, multiplied by 100 for basis points | ≥ +5 bp | ≤ −5 bp |
 | [BLS CPI-U CUUR0000SA0](https://data.bls.gov/timeseries/CUUR0000SA0), US city average, all items, unadjusted, 1982–84 = 100 | 100 × (latest index / same month a year earlier − 1) | ≥ 3% | ≤ 2% |
 | [BLS LNS14000000](https://data.bls.gov/timeseries/LNS14000000), seasonally adjusted US unemployment rate, percent of labor force | Latest minus previous calendar month, in percentage points | ≥ +0.1 pp | ≤ −0.1 pp |
 | [IVV:P](daily-prices.md) adjusted closes in USD from Yahoo | [20-session return](signals.md) ending on the last completed session, requiring 21 consecutive closes | ≤ −1% | ≥ +1% |
@@ -77,6 +77,13 @@ No regime reading changes rankings, portfolio checks or allowed actions.
   receipt at or after that time. The BLS v1 responses give observation
   months without publication timestamps. Their release times remain null.
   UTC receipt bounds availability for each response.
+- Keep all five H.15 dates. A starred date with the Fed's “Markets closed.”
+  footnote and no yield stays null and is excluded from the comparison.
+  Require two distinct open dates. An unmarked missing endpoint blocks
+  the reading. For example, with December 25 closed, December 21–24
+  yields of 5.02% and 5.04% at the endpoints give +2 bp. Age the reading
+  from December 24. Snapshots collected before this change replay with
+  their original parsing rules, including any holiday errors.
 - Exclude a Treasury endpoint older than seven calendar days and a monthly
   endpoint more than 50 days past month-end. These tolerances allow for
   holidays and publication lag. Require closed months and exact endpoints.
