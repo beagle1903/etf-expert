@@ -13,6 +13,12 @@ It runs offline without a successful allocation, active pool or daily briefing.
 The issuer worksheet still uses `etf-expert review init` and `review export`.
 Keep account inputs and results private under Git-ignored `data/runs/`.
 
+For [optional US macro context](macro.md), add the same `--macro FOLDER`
+to preparation and finalization. This reads a local snapshot offline and
+binds the assessment to the worksheet. Class-level implications require
+dated classifications. Without aligned `--prices`, IVV remains unavailable.
+Use this option separately from contribution and replacement scenarios.
+
 ## Nine-position example
 
 Run from the repository root in PowerShell after the locked installation.

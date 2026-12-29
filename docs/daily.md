@@ -11,6 +11,12 @@ etf-expert daily collect --symbols VTI SPY
 etf-expert daily collect --watchlist my-list.txt --as-of 2026-12-25
 ```
 
+For [optional US macro context](macro.md), supply a saved snapshot with
+`--macro FOLDER`. The briefing freezes that input for offline replay. A
+historical run excludes later macro vintages and later-collected adjusted
+prices from the regime assessment. Check its coverage separately from the
+regular close and trend tables.
+
 ## Which funds are covered?
 
 Every run requests three US-listed equity ETFs as reference points. These

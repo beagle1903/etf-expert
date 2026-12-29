@@ -5,6 +5,7 @@ from importlib import import_module
 
 
 COMMANDS = {
+    "macro": ("macro", "Collect or replay dated US interest rates, inflation and labor data"),
     "signals": ("signals", "Measure ETF trends and relative returns offline from saved daily prices"),
     "daily": ("daily", "Brief the last completed US ETF session or replay a saved briefing"),
     "import-portfolio": ("portfolio_import", "Validate a brokerage transcription and save private account snapshots"),

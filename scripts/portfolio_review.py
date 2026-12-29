@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import re
 
-from . import contribution, replacements, signals
+from . import contribution, macro, regime, replacements, signals
 from .build_portfolio import validate_fields
 from .diagnostic_evidence import listing_quote, look_through, price_check
 from .investment_policy import HISTORY, bounds, policy_as_of, read_json, unique_fields
@@ -121,7 +121,7 @@ def choices(row, candidate, comparison, rules, *, new_cash=False):
 
 
 def prepare(path, as_of, history=HISTORY, version=None, section=None, prices=None, holdings_run=None,
-            candidate=None, *, replacement_targets=None):
+            candidate=None, *, replacement_targets=None, macro_run=None):
     policy = policy_as_of(history, as_of, version)
     reference, account, valid = read_account(path, section, as_of)
     comparison = compare(account, policy) if valid else None
@@ -154,6 +154,12 @@ def prepare(path, as_of, history=HISTORY, version=None, section=None, prices=Non
         targets = [dict(symbol=row["symbol"], venue=row["venue"], market=row["market"],
                         currency=account["currency"]) for row in rows]
         evidence["signals"] = signals.build(daily, targets)
+    if macro_run:
+        exposures = [(row["symbol"], row["asset_class"] if valid and account["as_of"] == as_of
+                      else "unknown") for row in rows]
+        evidence["paths"]["macro"] = macro_run
+        evidence["regime"] = regime.build(macro.verified_replay(macro_run), as_of,
+                                          evidence.get("signals"), exposures)
     if replacement_targets:
         evidence["replacement_windows"] = {
             key: replacements.window(daily, target, as_of) for key, target in replacement_targets.items()
@@ -211,6 +217,7 @@ or replacements.json and replacements.md with --replacements SCOPE.json --issuer
     parser.add_argument("--history", type=Path, default=HISTORY)
     parser.add_argument("--version")
     parser.add_argument("--prices", type=Path, help="Optional daily-prices close cross-check and trends vs IVV:P")
+    parser.add_argument("--macro", type=Path, help="Optional saved macro snapshot for dated context")
     parser.add_argument("--holdings-run", type=Path)
     parser.add_argument("--candidate", type=Path, help="One proposed new listing")
     parser.add_argument("--replacements", type=Path, help="Offline keep-or-switch scope and dated evidence")
@@ -223,6 +230,8 @@ or replacements.json and replacements.md with --replacements SCOPE.json --issuer
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     scenario = args.contribution is not None
+    if args.macro and (scenario or args.replacements):
+        parser.error("Use --macro with a directional review, separately from scenarios")
     if bool(args.replacements) != bool(args.issuer_snapshot):
         parser.error("Use --replacements and --issuer-snapshot together")
     if args.replacements and (args.candidate or scenario or args.decisions or args.ledger):
@@ -237,7 +246,8 @@ or replacements.json and replacements.md with --replacements SCOPE.json --issuer
         scope = read_json(args.replacements) if args.replacements else None
         targets = replacements.listings(scope) if args.replacements else None
         evidence = prepare(args.snapshot, args.as_of, args.history, args.version, args.section,
-                           args.prices, args.holdings_run, args.candidate, replacement_targets=targets)
+                           args.prices, args.holdings_run, args.candidate, replacement_targets=targets,
+                           macro_run=args.macro)
         if args.replacements:
             result = replacements.compare(evidence, scope, targets, args.issuer_snapshot)
             files = {"replacements.json": encode(result), "replacements.md": replacements.markdown(result)}
