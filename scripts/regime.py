@@ -19,11 +19,16 @@ RULES = {
 
 
 def endpoints(key, observations, day, collected):
-    last = max(observations)
     if key == "rates":
+        # Only Fed-confirmed closures can shorten the window. Keep ordinary gaps.
+        dates = sorted(d for d, point in observations.items() if not point.get("market_closed"))
+        if len(dates) < 2:
+            raise ValueError("need two open H.15 dates")
+        first, last = dates[0], dates[-1]
         end = date.fromisoformat(last)
-        first, limit = min(observations), 7
+        limit = 7
     else:
+        last = max(observations)
         start = date.fromisoformat(last + "-01")
         end = start.replace(day=monthrange(start.year, start.month)[1])
         first = (f"{start.year - 1:04}-{start.month:02}" if key == "inflation"
@@ -56,6 +61,9 @@ def observation(key, row, day, cutoff):
         return dict(result, error="scheduled release after collection")
     try:
         values = row["observations"]
+        closed = [d for d, point in values.items() if point.get("market_closed")]
+        if closed:
+            result["market_closed"] = closed
         first, last, value = endpoints(key, values, day, collected.astimezone(NEW_YORK).date())
     except ValueError as exc:
         return dict(result, error=str(exc))
@@ -204,6 +212,8 @@ def markdown(report):
                 comparison = (f"{len(row['revisions'])} changes in {row['compared']} overlapping periods"
                               if row["compared"] else "revisions unknown")
                 detail += f", {before['value']} to {after['value']} {row['raw_unit']}, {comparison}"
+        if row.get("market_closed"):
+            detail += ". Markets closed " + ", ".join(row["market_closed"])
         if source:
             detail += f". Collected {source.get('collected_at_utc', 'unavailable')}"
         if key != "market":

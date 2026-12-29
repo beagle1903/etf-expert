@@ -26,11 +26,11 @@ class Clock(datetime):
         return datetime.fromisoformat(cls.now_utc).astimezone(tz)
 
 
-def treasury():
+def treasury(days=(3, 4, 7, 8, 9), yields=(4, 4.01, 4.08, 4.04, 4.05)):
     days = "".join(f'<th id="col{i}">2026<br>Dec<br>{day}</th>'
-                   for i, day in enumerate([3, 4, 7, 8, 9], 1))
+                   for i, day in enumerate(days, 1))
     cells = "".join(f'<td headers="nom col{i}">&nbsp;{v}&nbsp;</td>'
-                    for i, v in enumerate([4, 4.01, 4.08, 4.04, 4.05], 1))
+                    for i, v in enumerate(yields, 1))
     return (f'4:15pm Release date: December 10, 2026 Yields in percent per annum'
             f'<table id="h15table">{days}<tr><th headers="real">10-year</th><td>2</td></tr>'
             f'<th id="nom">Nominal 9</th><tr><th headers="a nom">10-year</th>{cells}</tr></table>').encode()
@@ -69,6 +69,62 @@ def snapshot(tmp_path, releases):
 
 def assess(snapshot, day=DAY, cutoff=None):
     return regime.build(snapshot, day, None, [("BND", "bond"), ("X", "unknown")], cutoff_utc=cutoff)
+
+
+CLOSURE = b'<td width="1%" align="right">*</td><td>Markets closed.</td>'
+
+
+def test_christmas_closure_and_legacy_replay(tmp_path, releases):
+    Clock.now_utc = "2026-12-29T07:31:34Z"
+    page = treasury([21, 22, 23, 24, "25*"], [5.02, 5.02, 5.03, 5.04, ""])
+    releases["rates"] = page.replace(b"December 10", b"December 28") + CLOSURE
+    folder = tmp_path / "christmas"
+    snapshot = macro.collect(folder)
+    assert macro.verified_replay(folder) == snapshot
+    series = snapshot["series"]["rates"]
+    assert series["scheduled_release_utc"] == "2026-12-28T21:15:00+00:00"
+    assert series["observations"]["2026-12-25"] == dict(value=None, market_closed=True)
+    report = assess(snapshot, "2026-12-29")
+    row = report["observations"]["rates"]
+    assert (row["start"], row["end"], row["value"]) == ("2026-12-21", "2026-12-24", 2)
+    assert "rates" in report["assessment"]["neutral"]
+    assert "Markets closed 2026-12-25" in "\n".join(regime.markdown(report))
+    assert "stale through 2026-12-24" in assess(snapshot, "2027-01-01")["observations"]["rates"]["error"]
+    assert "vintage unavailable" in assess(snapshot, "2026-12-28")["observations"]["rates"]["error"]
+
+    # Pre-fix manifests had no parser version and recorded a partial release.
+    manifest = json.loads((folder / "requests.json").read_bytes())
+    del manifest["h15_version"]
+    write(folder / "requests.json", manifest)
+    old = macro.replay(folder)
+    assert old["series"]["rates"]["error"] == "unusable rates release (expected five H.15 dates)"
+    (folder / "macro.json").write_bytes(macro.encode(old))
+    assert macro.verified_replay(folder) == old
+
+
+@pytest.mark.parametrize("dates, values, expected", [
+    (["3*", 4, 7, 8, 9], ["", 4.01, 4.08, 4.04, 4.05], 4),
+    ([3, 4, "7*", 8, 9], [4, 4.01, "", 4.04, 4.05], 5),
+    ([3, 4, 7, 8, "9*"], [4, 4.01, 4.08, "", ""], None),
+    ([3, 4, 7, 8, 9], [4, 4.01, 4.08, 4.04, ""], None),
+])
+def test_only_exclude_confirmed_closures(tmp_path, releases, dates, values, expected):
+    releases["rates"] = treasury(dates, values) + CLOSURE
+    report = assess(macro.collect(tmp_path / "run"))
+    row = report["observations"]["rates"]
+    assert row["value"] == expected
+    if expected is None:
+        assert "missing endpoint" in row["error"]
+
+
+def test_reject_ambiguous_holiday_or_misaligned_column():
+    page = treasury([3, 4, 7, 8, "9*"])
+    with pytest.raises(ValueError, match="unconfirmed"):
+        macro.h15(page)
+    with pytest.raises(ValueError, match="unexpected H.15 yield"):
+        macro.h15(page + CLOSURE)
+    with pytest.raises(ValueError, match="misaligned"):
+        macro.h15(page.replace(b"nom col5", b"nom col4") + CLOSURE)
 
 
 def test_calendar_units_and_conflict(snapshot, tmp_path, monkeypatch):
