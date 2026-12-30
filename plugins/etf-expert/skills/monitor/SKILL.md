@@ -32,6 +32,10 @@ save new decisions or change the portfolio, ledger, policy or research pool.
    `docs/monitor.md`. For an estimate replace `--account UPDATE` with
    `--prices FOLDER`. For replay use the same inputs with `--verify FOLDER`
    in place of `--output NEW_FOLDER`.
+   For saved investment theses use `--theses LEDGER` as documented in
+   `docs/theses.md`, independently of fill tracking. Report coverage,
+   changed conditions, fired and cleared triggers, evidence gaps and due
+   manual checks. Leave recording new assessments to a requested review.
 5. Read both reports. Lead with the two dates, whether values are estimated,
    coverage and ranked changes. Explain affected positions against the saved
    limits, previous actions and reassessment conditions. Free-text conditions

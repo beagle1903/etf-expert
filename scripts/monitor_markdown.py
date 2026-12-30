@@ -3,6 +3,61 @@
 from .diagnostic_markdown import show
 
 
+def condition(rule):
+    if rule["kind"] == "manual":
+        details = rule["check"]
+    else:
+        details = (f"{rule['metric']} {rule['operator']} {rule['threshold']} for "
+                   f"{rule['window_days']} day(s) from {rule['source']}")
+    due = f", review {rule['review_on']}" if "review_on" in rule else ""
+    return show(details) + due
+
+
+def thesis_lines(reports):
+    lines = ["", "## Investment theses", "", "Triggers prompt review only. An unmet condition "
+             "does not confirm the thesis. Qualitative checks need human judgment."]
+    if reports["without_thesis"]:
+        lines.append("Outside thesis coverage — " + ", ".join(map(show, reports["without_thesis"])))
+    for symbol, report in reports["tracked"].items():
+        version = report["thesis"]
+        thesis, review = version["input"], version["result"]["review"]
+        lines.extend(["", f"### {show(symbol)} · effective {thesis['effective_from']}", "",
+                      f"**{show(thesis['role'])}** · {show(thesis['horizon'])}. {show(thesis['rationale'])}",
+                      f"- Invalidation — {show(thesis['invalidation'])}",
+                      f"- Original review ({review['review_as_of']}) — {show(review['reassess_when'])}",
+                      f"- Original counterargument — {show(review['counterargument'])}"])
+        assessment = report["assessment"]
+        notes = assessment["input"].get("evidence", []) if assessment else []
+        for label, items in (("Thesis", thesis["evidence"]), ("Assessment", notes)):
+            for note in items:
+                lines.append(f"- {label} evidence {note['stance']} — {show(note['note'])} "
+                             f"({show(note['source'])}, {note['as_of']}, collected {show(note['collected_at_utc'])})")
+        if not assessment:
+            lines.append("- No assessment for the requested date.")
+            for name, rule in thesis["triggers"].items():
+                lines.append(f"- {show(name)} — {condition(rule)}")
+            continue
+        result, data = assessment["result"], assessment["input"]
+        lines.append(f"- Previous assessment — {result['previous_as_of'] or 'none'}")
+        for key, change in result["thesis_changes"].items():
+            if key in ("review", "evidence"):
+                lines.append(f"- Thesis {key} changed. See monitor.json for both versions.")
+            else:
+                lines.append(f"- {key.title()} changed — {show(change['before'])} → {show(change['after'])}")
+        for name, check in result["checks"].items():
+            lines.append(f"- **{show(name)}** ({check['definition']}) — {check['previous_status'] or 'none'} "
+                         f"→ {check['status']}. {condition(check['rule'])}")
+            if check["previous_rule"]:
+                lines.append(f"  - Previous condition — {condition(check['previous_rule'])}")
+            for label, samples in (("Previous", result["previous_observations"]), ("Current", data["observations"])):
+                for sample in (samples or {}).get(name) or []:
+                    lines.append(f"  - {label} {show(sample.get('as_of'))} — {show(sample.get('value'))} "
+                                 f"({show(sample.get('source'))}, collected {show(sample.get('collected_at_utc'))})")
+        for name in result["removed"]:
+            lines.append(f"- Removed check — {show(name)}")
+    return lines
+
+
 def markdown(report):
     before, after = report["before"], report["after"]
     basis = "Estimate assuming unchanged shares and cash" if report["estimate"] else "Reported account update"
@@ -21,6 +76,8 @@ def markdown(report):
         lines.append(f"{i}. **{show(alert['subject'])}** — {show(alert['reason'])}")
     if report["status"] == "quiet":
         lines.append("No material changes under the saved policy on the available account evidence.")
+    if "theses" in report:
+        lines.extend(thesis_lines(report["theses"]))
     lines.extend([
         "", "## Account and concentration", "",
         "| Measure | Review | Later | Change |", "| --- | ---: | ---: | ---: |",

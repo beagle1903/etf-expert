@@ -32,6 +32,19 @@ valuations, the review digest and recording time, policy, source references,
 available collection dates, errors, excluded activity and comparisons.
 A normalized update has a file hash but no broker collection timestamp.
 
+## Include investment theses
+
+Add `--theses data/runs/ledger` to the command and verification to read
+[saved assessments](theses.md) for the requested date. This works with
+either valuation mode, independently of `--ledger` for fills. For an estimate
+the trigger date may follow the last completed price session. Each matching
+thesis shows the original rationale, supporting and conflicting observations,
+manual checks and changes since its own previous assessment. A first breach,
+continuing breach, clearance, revision or due review gets attention. Missing
+assessments, unassessed numeric checks and conflicting listings leave gaps.
+The report lists holdings outside thesis coverage. No assessment is created
+by monitoring.
+
 ## Estimate with unchanged holdings
 
 ```powershell
