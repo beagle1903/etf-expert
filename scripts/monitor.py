@@ -14,6 +14,8 @@ from .portfolio_diagnostics import compare, percent, snapshot
 from .portfolio_review import UNKNOWN, choices, encode, read_account, validate
 from .replacements import trailing_window
 from .screen_etfs import observation_date
+from .thesis import replay as replay_theses
+from .thesis_checks import review_due
 
 
 def baseline(record):
@@ -169,8 +171,49 @@ def attention(positions, old, new, rules, events, gaps):
     return sorted(alerts, key=lambda alert: (alert["priority"], alert["subject"]))
 
 
+def thesis_changes(folder, as_of, after, positions, gaps, alerts):
+    held = {item["symbol"]: item for item in positions if item["after"]}
+    tracked = {}
+    for report in replay_theses(folder, as_of):
+        thesis = report["thesis"]["input"]
+        identity = thesis["position"]
+        if identity["account"] != after["account"]:
+            continue
+        symbol = identity["symbol"]
+        item = held.get(symbol)
+        if (identity["currency"] != after["currency"] or not item or not item["linked"]
+                or any(identity[key] != item["after"][key] for key in ("market", "venue"))
+                or not item["after"]["value"] or item["after"]["quantity"] == 0):
+            gaps.append(f"{symbol} ({identity['market']}/{identity['venue']} {identity['currency']}): "
+                        "thesis excluded, no matching confirmed position")
+            continue
+        tracked[symbol] = report
+        assessment = report["assessment"]
+        if not assessment:
+            gaps.append(f"{symbol}: no thesis assessment on {as_of} (last: {report['last_assessed'] or 'none'})")
+            for name, rule in thesis["triggers"].items():
+                if review_due(rule, as_of):
+                    alerts.append(dict(priority=2, subject=symbol, reason=f"Thesis trigger {name}: review due"))
+            continue
+        result = assessment["result"]
+        if result["previous_version"] and result["previous_version"] != assessment["input"]["version"]:
+            alerts.append(dict(priority=2, subject=symbol, reason="Thesis revised since previous assessment"))
+        for name, check in result["checks"].items():
+            if check["gap"]:
+                gaps.append(f"{symbol}: thesis trigger {name} unassessed, {check['gap']}")
+            status = check["status"]
+            if check["breached"] or check["review_due"] or status == "cleared":
+                priority = 1 if status == "fired" else 3 if status == "cleared" else 2
+                due = ", review due" if check["review_due"] else ""
+                alerts.append(dict(priority=priority, subject=symbol, reason=f"Thesis trigger {name}: {status}{due}"))
+    if not tracked:
+        gaps.append("No matching effective thesis for this account")
+    alerts.sort(key=lambda alert: (alert["priority"], alert["subject"]))
+    return dict(tracked=tracked, without_thesis=sorted(held.keys() - tracked.keys()))
+
+
 def monitor(review, as_of, *, account=None, section=None, prices=None, confirm_basis=None,
-            events=None, ledger=None):
+            events=None, ledger=None, theses=None):
     record = read_json(review)
     before = baseline(record)
     proof = record["evidence"]
@@ -219,12 +262,16 @@ def monitor(review, as_of, *, account=None, section=None, prices=None, confirm_b
     bridge = reconcile(before, after, positions, documented, gaps)
     rules = {key: rule["value"] for key, rule in policy["rules"].items()}
     alerts = attention(positions, old, new, rules, documented["events"], gaps)
+    extra = {}
+    if theses:
+        extra["theses"] = thesis_changes(theses, as_of, after, positions, gaps, alerts)
     return dict(schema_version=1, as_of=as_of, account=before["account"], currency=before["currency"],
                 review_id=review_id, recorded_at_utc=record["recorded_at_utc"], priorities=record["priorities"],
                 review_source=proof["source"], update_source=reference, prices=check, policy=policy,
                 estimate=not account, before=before, after=after, prior_checks=old, checks=new,
                 risk=risk(before, after, old, new), positions=positions, activity=documented, reconciliation=bridge,
-                status="incomplete" if gaps else "attention" if alerts else "quiet", gaps=gaps, attention=alerts)
+                status="incomplete" if gaps else "attention" if alerts else "quiet", gaps=gaps, attention=alerts,
+                **extra)
 
 
 def main(argv=None, *, prog=None):
@@ -241,6 +288,7 @@ Output: monitor.json and monitor.md in a new folder. Repeat with --verify FOLDER
     parser.add_argument("--confirm-basis", help="Confirm all unchanged quantities on this close date after checking splits")
     parser.add_argument("--events", type=Path, help="Dated cash and trade evidence")
     parser.add_argument("--ledger", type=Path, help="Use tracked fills for this review instead of trade events")
+    parser.add_argument("--theses", type=Path, help="Read thesis assessments for the requested date from this ledger")
     destination = parser.add_mutually_exclusive_group(required=True)
     destination.add_argument("--output", type=Path)
     destination.add_argument("--verify", type=Path)

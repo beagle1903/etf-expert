@@ -255,3 +255,7 @@ successful run writes `review.md` and a UTC-stamped `review.json` with
 the decisions, evidence, policy version and sources. Preserve both files.
 For [forward tracking](recommendations.md), add `--ledger PATH` to the
 final command with `--decisions`. Keep this separate from policy `--history`.
+
+To turn a holding's `reassess_when` note into investor-defined checks,
+[save a versioned thesis](theses.md) against its tracked review. The original
+decision and counterargument stay in the ledger.

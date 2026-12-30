@@ -62,7 +62,8 @@ codex plugin marketplace add .
 ```
 
 Select **ETF Expert** in **ETF Expert Local** in Codex and install or
-update the plugin. Version 0.9.0 adds the [personal portfolio monitor](plugins/etf-expert/skills/monitor/SKILL.md).
+update the plugin. Version 0.10.0 adds [investment theses](docs/theses.md) to
+review and monitoring.
 Reload the desktop app after installation if the new skill has not appeared. This
 local plugin requires the project on the same machine. It
 uses `D:/cdx-dev/etf-expert` unless a checkout is supplied. Install the
@@ -78,6 +79,11 @@ To [track recommendations](docs/recommendations.md), add `--ledger data/runs/led
 when finalizing each review. Use `etf-expert recommendations show data/runs/ledger`
 to revisit decisions and `recommendations evaluate` to compare them with
 subsequent saved closes.
+
+Record why you hold a confirmed listing with `etf-expert thesis save`.
+Use `thesis assess` for dated trigger checks, `thesis replay` for earlier
+assessments and `monitor --theses data/runs/ledger` for changes that need
+review. See the [offline example](docs/theses.md).
 
 **Daily** works on a fresh checkout. Run `etf-expert daily collect` to
 fetch up to 22 completed sessions per symbol and save a dated briefing under

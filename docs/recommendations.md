@@ -28,6 +28,10 @@ and currency. Use unique, stable account labels. Incomplete or ambiguous
 identifiers cannot establish continuity. A listing match alone cannot
 establish legal identity or equivalent exposure.
 
+The same ledger can hold [investment theses and assessments](theses.md)
+in `theses/`. Use `thesis replay` for this history. Decision, fill and
+forward outcome reports stay separate.
+
 ## Compare later observations
 
 Use a [daily price run](daily-prices.md) covering the first eligible close
