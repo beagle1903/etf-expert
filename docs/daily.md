@@ -51,6 +51,11 @@ NYSE Arca. Check its separate coverage before interpreting a rank.
 An older gap can prevent a trend comparison even when the latest pair
 is complete. Earlier two-session briefings still replay as originally saved.
 
+For a separate [watchlist radar](radar.md), pass the saved briefing
+folder to `etf-expert radar`. It checks for a rebound after a pullback,
+using a compatible proxy for each listing. It keeps the original
+watchlist separate from benchmarks added for context.
+
 - **Price** compares USD market closes. **Adjusted** compares Yahoo adjusted
   closes for the same dates. For both, the percentage is 100 times the
   difference divided by the earlier value. A distribution can make these

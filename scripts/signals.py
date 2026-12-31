@@ -125,13 +125,17 @@ def numbers(point):
     return {k: round(float(v), 6) if v is not None else None for k, v in point.items()}
 
 
-def build(prices, targets=None, *, benchmark=DEFAULT_BENCHMARK, session=None):
-    """Targets are explicit account listings or every symbol in request order."""
+def session_window(prices, session):
     sessions = prices["expected_sessions"]
     if session is not None and session not in sessions:
         raise ValueError(f"{session} is not a completed session in this snapshot")
     end = len(sessions) if session is None else sessions.index(session) + 1
-    days = sessions[max(0, end - HISTORY):end]
+    return sessions[max(0, end - HISTORY):end]
+
+
+def build(prices, targets=None, *, benchmark=DEFAULT_BENCHMARK, session=None):
+    """Targets are explicit account listings or every symbol in request order."""
+    days = session_window(prices, session)
     (symbol, listing), = watchlist([benchmark]).items()
     if listing["venue"] is None and symbol in prices["funds"]:
         listing["venue"] = prices["funds"][symbol]["listing"]["venue"]

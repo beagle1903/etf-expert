@@ -189,14 +189,18 @@ def markdown(report):
     return ("\n".join(lines) + "\n").encode()
 
 
-def verified_replay(folder):
+def verified_briefing_and_prices(folder):
     prices = daily_prices.verified_replay(folder / "prices")
     inputs = json.loads((folder / "inputs.json").read_bytes())
     report = build(prices, inputs)
     if (encode(report) != (folder / "briefing.json").read_bytes()
             or markdown(report) != (folder / "briefing.md").read_bytes()):
         raise ValueError("briefing does not replay from saved evidence")
-    return report
+    return report, prices
+
+
+def verified_replay(folder):
+    return verified_briefing_and_prices(folder)[0]
 
 
 def baseline(history, as_of):
