@@ -91,6 +91,10 @@ fetch up to 22 completed sessions per symbol and save a dated briefing under
 `--symbols VTI SPY`. Use `etf-expert daily replay <run-folder>` offline.
 See [daily briefing](docs/daily.md) for alerts and data limitations.
 
+Run `etf-expert radar <run-folder>` on that briefing to check the
+[watchlist for rebounds](docs/radar.md) offline. It explains each flag,
+the evidence against it and any unresolved comparisons. No account is needed.
+
 **Optional US context** uses `etf-expert macro collect data/runs/macro-1`.
 Pass `--macro data/runs/macro-1` to `daily collect` or `review-portfolio`
 for [dated rates, inflation, unemployment and IVV comparisons](docs/macro.md).
