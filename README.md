@@ -75,6 +75,11 @@ See the [nine-position example](docs/portfolio-review.md#nine-position-example)
 and single-position follow-up. The separate `etf-expert review` command
 still handles issuer worksheets.
 
+Use [`etf-expert rebalance`](docs/portfolio-review.md#rebalancing-simulation)
+to compare holding, waiting for a contribution and trading existing ETFs now.
+It simulates partial sales and purchases offline, with configurable share
+increments, fees and spread.
+
 To [track recommendations](docs/recommendations.md), add `--ledger data/runs/ledger`
 when finalizing each review. Use `etf-expert recommendations show data/runs/ledger`
 to revisit decisions and `recommendations evaluate` to compare them with

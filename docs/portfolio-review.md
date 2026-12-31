@@ -226,6 +226,64 @@ ledger unchanged. Run `--decisions` separately. No orders are submitted.
   and sufficient room, six shares of each cost 450. The remaining 50 joins
   the original 100 in cash. See the [offline test](../tests/test_contribution.py).
 
+## Rebalancing simulation
+
+For a reconciled USD account, compare three alternatives at the same saved
+close. Supply the anticipated contribution in USD. Keep all inputs and
+outputs private under `data/runs/`.
+
+```powershell
+uv run --offline --no-sync etf-expert rebalance data/runs/import-1/snapshot.json --section 1 --as-of 2026-12-11 --prices data/runs/prices-1 --contribution 500 --fee-per-trade 1.00 --spread-bps 5 --share-step 1 --output data/runs/rebalance-1
+```
+
+You can also pass a normalized account file without `--section`. Use
+`--history PATH` and `--version VERSION` to pin the saved policy as in a
+review. The new directory contains `rebalance.md` and `rebalance.json`,
+including the source evidence, terms and exclusions. Missing prices,
+unreconciled cash, unconfirmed quantities, stale dates, missing classifications
+or incomplete rebalancing rules block sizing. No order, ledger entry or
+account update occurs.
+
+| Scenario | Funding and permitted trades |
+| --- | --- |
+| Hold | Keep today's positions and cash. |
+| Wait | Add the deposit. Leave it in cash or buy existing ETFs using only the deposit, including costs. |
+| Rebalance | Use current cash and net sale proceeds, with no deposit. |
+
+The simulation marks all shares at the verified close. It reports the
+difference from broker totals within the review's one-cent tolerance per
+position. The default is whole-share trades, zero fees and zero spread.
+`--share-step 0.01` permits hundredths, including partial trims. Existing
+fractions smaller than one step remain. Enter a one-way spread in integer
+basis points. Apply it to gross value on each side, round outlays up and
+receipts down to cents, then pay the flat fee once per traded fund.
+Tax lots and taxes are unknown and excluded. Sale proceeds are available
+immediately. The wait scenario assumes unchanged prices.
+
+The search aims to clear count, fund and equity caps and bring class drift
+strictly below the saved review threshold. It reports distance to the actual
+target or range separately. All checks use the post-cost policy denominator,
+including invested value for cash-excluded policies. Missing bond risk
+evidence blocks bond purchases when the policy limits duration or credit.
+Remaining unchecked bond limits give an unverified result.
+
+Among passing plans the search favors lower gross trading, then lower cost.
+Turnover divides gross sales plus purchases at close by starting value
+including any deposit. For example, take a synthetic 1,000 USD account
+with 14 equity shares at 50, eight bond shares at 25 and 100 cash. With
+60/30/10 targets, a 200 bp threshold, a 60% fund cap and zero costs, selling
+two equity shares funds four bond shares. Cash stays at 100 and turnover
+is 20%. See the [offline tests](../tests/test_rebalance.py).
+
+The search tries one net trade per held listing and keeps 12 alternatives
+per trade count, up to 6,000 trials per scenario. It samples larger lot
+ranges around policy and funding boundaries. It can miss a feasible plan
+or a lower-turnover solution. **Infeasible in search** shows the best
+funded attempt found, ranked by excess position count, cap excess, then
+drift at or above threshold. Check its remaining breaches before interpreting
+any trade quantities. The separate [contribution planner](#new-cash-contributions)
+still uses its original one-pass purchase rules.
+
 ## Decisions and record
 
 Python computes the observations and limits the available actions. Codex
