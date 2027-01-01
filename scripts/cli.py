@@ -11,6 +11,7 @@ COMMANDS = {
     "daily": ("daily", "Brief the last completed US ETF session or replay a saved briefing"),
     "import-portfolio": ("portfolio_import", "Validate a brokerage transcription and save private account snapshots"),
     "review-portfolio": ("portfolio_review", "Review positions, compare replacements or model new cash"),
+    "rebalance": ("rebalance", "Compare holding, waiting for a deposit and trading now offline"),
     "monitor": ("monitor", "Compare a saved review with a later account or verified closing prices offline"),
     "thesis": ("thesis", "Save, reassess or replay investment theses for tracked positions"),
     "recommendations": ("recommendations", "Inspect tracked reviews, record fills or measure forward outcomes"),
