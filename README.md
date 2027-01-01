@@ -90,6 +90,11 @@ dated account snapshots with actual activity, separate gain from new money
 and compare period returns with a supplied total-return benchmark. Use
 `performance replay` to verify a private report offline.
 
+Run [`etf-expert distributions collect`](docs/distributions.md) for a dated
+YMAX and YMAG calendar from the daily watchlist or explicit symbols.
+No account is required. Offline reports keep announced payments, modeled
+distributions and actual account credits separate.
+
 Record why you hold a confirmed listing with `etf-expert thesis save`.
 Use `thesis assess` for dated trigger checks, `thesis replay` for earlier
 assessments and `monitor --theses data/runs/ledger` for changes that need
