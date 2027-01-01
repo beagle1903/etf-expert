@@ -85,6 +85,11 @@ when finalizing each review. Use `etf-expert recommendations show data/runs/ledg
 to revisit decisions and `recommendations evaluate` to compare them with
 subsequent saved closes.
 
+Use [`etf-expert performance measure`](docs/performance.md) to reconcile two
+dated account snapshots with actual activity, separate gain from new money
+and compare period returns with a supplied total-return benchmark. Use
+`performance replay` to verify a private report offline.
+
 Record why you hold a confirmed listing with `etf-expert thesis save`.
 Use `thesis assess` for dated trigger checks, `thesis replay` for earlier
 assessments and `monitor --theses data/runs/ledger` for changes that need

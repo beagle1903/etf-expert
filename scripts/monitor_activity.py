@@ -64,7 +64,7 @@ def activity(before, after, path, ledger, review_id, listings, gaps):
     return dict(source=source, ledger=ledger, events=events, excluded=excluded, totals=totals), trades
 
 
-def summarize(events, start, end, listings, ledger):
+def summarize(events, start, end, listings, ledger, *, standalone_fees=False):
     ids = set()
     totals = dict.fromkeys(("deposit", "withdrawal", "distribution", "trade_cost", "fees"), Decimal(0))
     trades = defaultdict(lambda: dict(quantity=Decimal(0), cost=Decimal(0)))
@@ -78,6 +78,11 @@ def summarize(events, start, end, listings, ledger):
             if set(event) != fields | {"amount"} or not (value := amount(event["amount"], kind)):
                 raise ValueError("Expected a positive cash amount")
             totals[kind] += value
+        elif standalone_fees and kind == "fee":
+            if set(event) != fields | {"amount"} or not (value := amount(event["amount"], kind)):
+                raise ValueError("Expected a positive standalone fee")
+            if totals["fees"] is not None:
+                totals["fees"] += value
         elif kind in ("buy", "sell"):
             if ledger:
                 fields.update(("executed_at", "recorded_at_utc"))

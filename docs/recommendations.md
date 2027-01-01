@@ -124,3 +124,6 @@ Fills are stored separately in `transactions/`. An actual buy or sell can
 differ from the recommendation. No orders are placed or inferred. A fill
 alone cannot establish realized results, so those remain unknown and
 fills never enter hypothetical outcomes.
+
+With two dated snapshots and confirmed activity coverage, you can use
+these fills in a separate [account performance report](performance.md).
