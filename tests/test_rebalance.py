@@ -59,7 +59,7 @@ def simulate(tmp_path, monkeypatch, *, deposit="250", data=None, config=None, qu
 
 
 def test_installed_partial_trim_and_buy_with_immutable_inputs(tmp_path, monkeypatch):
-    source, history, folder = inputs(tmp_path, monkeypatch)
+    source, history, folder = inputs(tmp_path, monkeypatch, config=rules(risk_tolerance="high"))
     original = {path: path.read_bytes() for path in (source, *history.iterdir(), *folder.iterdir())}
     args = ["rebalance", source, "--history", history, "--prices", folder, "--as-of", DAY,
             "--contribution", "250", "--output", "out"]
@@ -153,6 +153,20 @@ def test_incomplete_evidence_blocks_all_sizing(tmp_path, monkeypatch, problem, r
     result = simulate(tmp_path, monkeypatch, data=data, quotes=quotes, config={} if problem == "policy" else None)
     assert reason in str(result["blockers"])
     assert reason in rebalance.markdown(result)
+
+
+def test_missing_caps_remain_unverified_even_at_target(tmp_path, monkeypatch):
+    config = rules()
+    del config["max_positions"], config["max_fund_weight_bps"]
+    report = simulate(tmp_path, monkeypatch, data=example(), config=config, deposit="100")
+    summary = rebalance.markdown(report)
+    for case in report["scenarios"].values():
+        assert not case["breaches"] and case["status"] == "unverified"
+        for limit in ("Position count", "AAA fund weight", "BBB fund weight", "Equity preference"):
+            note = f"{limit} — no limit specified"
+            assert note in case["unknown"]
+            assert summary.count(note) == 3
+    assert "within review limits" not in summary
 
 
 def test_unknown_bond_limits_do_not_pass(tmp_path, monkeypatch):

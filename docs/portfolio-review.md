@@ -265,7 +265,9 @@ strictly below the saved review threshold. It reports distance to the actual
 target or range separately. All checks use the post-cost policy denominator,
 including invested value for cash-excluded policies. Missing bond risk
 evidence blocks bond purchases when the policy limits duration or credit.
-Remaining unchecked bond limits give an unverified result.
+Each scenario lists unchecked bond limits and missing position, fund weight
+or equity preference limits. If measured breaches clear but any of these
+checks remain unknown, the result is **unverified**.
 
 Among passing plans the search favors lower gross trading, then lower cost.
 Turnover divides gross sales plus purchases at close by starting value

@@ -60,26 +60,32 @@ def assess(positions, cash, policy, trades, deposit):
     if not total or not checks["denominator"]:
         return None
     breaches = []
+    unknown = []
     count = checks["position_limit"]
     excess_count = 0
     if count["status"] == "breach":
         excess_count = len(active) - count["cap"]
         breaches.append(f"position count above {count['cap']}")
+    elif count["status"] == "unknown":
+        unknown.append(f"Position count — {count['reason']}")
     excess = drift = ZERO
     for row in active:
         cap = row["fund_limit_bps"]
         if cap["status"] == "breach":
             excess += row["policy_weight_pct"] * 100 - cap["cap"]
             breaches.append(f"{row['symbol']} above fund cap {cap['cap']} bp")
+        elif cap["status"] == "unknown":
+            unknown.append(f"{row['symbol']} fund weight — {cap['reason']}")
     equity = checks["equity_limit_bps"]
     if equity["status"] == "breach":
         excess += checks["classes"]["equity"]["policy_weight_pct"] * 100 - equity["cap"]
         breaches.append(f"equity above preference cap {equity['cap']} bp")
+    elif equity["status"] == "unknown":
+        unknown.append(f"Equity preference — {equity['reason']}")
     for kind, item in checks["classes"].items():
         if item["review_threshold_reached"]:
             breaches.append(f"{kind} at or beyond review threshold")
             drift += abs(item["deviation_pp"]) * 100
-    unknown = []
     if checks["bond_limits"] and checks["classes"]["bond"]["value"]:
         unknown.append("Bond risk evidence unavailable for " + ", ".join(checks["bond_limits"]))
     orders = list(trades.values())
