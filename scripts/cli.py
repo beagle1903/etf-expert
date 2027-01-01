@@ -5,6 +5,7 @@ from importlib import import_module
 
 
 COMMANDS = {
+    "distributions": ("distributions", "Collect ETF announcements and compare estimates with brokerage credits"),
     "radar": ("radar", "Check a saved ETF watchlist for pullbacks with evidence of a rebound"),
     "macro": ("macro", "Collect or replay dated US interest rates, inflation and labor data"),
     "signals": ("signals", "Measure ETF trends and relative returns offline from saved daily prices"),

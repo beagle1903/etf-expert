@@ -149,3 +149,8 @@ This detects changes against the saved reports and cannot authenticate
 a statement. Evidence gaps are report results. Malformed inputs, duplicate
 IDs, date or account mismatches, an existing destination and failed replay
 exit with code 2.
+
+To see the same credits alongside issuer announcements, supply the saved
+folder to [`distributions report --performance`](distributions.md). This
+reads the reconciled distribution total once. Never enter an announcement
+or estimate as a second credit.
