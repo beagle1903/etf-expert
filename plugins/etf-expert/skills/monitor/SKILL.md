@@ -36,6 +36,10 @@ save new decisions or change the portfolio, ledger, policy or research pool.
    `docs/theses.md`, independently of fill tracking. Report coverage,
    changed conditions, fired and cleared triggers, evidence gaps and due
    manual checks. Leave recording new assessments to a requested review.
+   For requested fund notices, add `--news FOLDER` with a supplied same-date
+   report per `docs/fund-news.md`. Flag search gaps, unmatched listings and
+   possible reasons to reassess. Keep the account offline and confirm fund
+   and share class before drawing conclusions from a listing match.
 5. Read both reports. Lead with the two dates, whether values are estimated,
    coverage and ranked changes. Explain affected positions against the saved
    limits, previous actions and reassessment conditions. Free-text conditions

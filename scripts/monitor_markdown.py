@@ -1,5 +1,6 @@
 """Render a private, read-only account comparison."""
 
+from . import fund_news
 from .diagnostic_markdown import show
 
 
@@ -78,6 +79,8 @@ def markdown(report):
         lines.append("No material changes under the saved policy on the available account evidence.")
     if "theses" in report:
         lines.extend(thesis_lines(report["theses"]))
+    if "news" in report:
+        lines.extend(fund_news.markdown(report["news"]))
     lines.extend([
         "", "## Account and concentration", "",
         "| Measure | Review | Later | Change |", "| --- | ---: | ---: | ---: |",

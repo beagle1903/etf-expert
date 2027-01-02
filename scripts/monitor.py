@@ -6,6 +6,7 @@ from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 
+from . import fund_news
 from .diagnostic_evidence import CACHE_ERRORS, price_check
 from .investment_policy import read_json
 from .monitor_activity import activity, change, reconcile
@@ -213,7 +214,7 @@ def thesis_changes(folder, as_of, after, positions, gaps, alerts):
 
 
 def monitor(review, as_of, *, account=None, section=None, prices=None, confirm_basis=None,
-            events=None, ledger=None, theses=None):
+            events=None, ledger=None, theses=None, news=None):
     record = read_json(review)
     before = baseline(record)
     proof = record["evidence"]
@@ -265,6 +266,17 @@ def monitor(review, as_of, *, account=None, section=None, prices=None, confirm_b
     extra = {}
     if theses:
         extra["theses"] = thesis_changes(theses, as_of, after, positions, gaps, alerts)
+    if news:
+        listings = [dict(p["after"], currency=after["currency"],
+                         venue=p["after"]["venue"] if p["linked"] else None)
+                    for p in positions if p["after"]]
+        extra["news"] = fund_news.context(fund_news.verified_replay(news), as_of, listings, before["as_of"])
+        for token, row in extra["news"]["listings"].items():
+            gaps.extend(f"{token} news - {gap}" for gap in row["gaps"])
+            for event in row["events"]:
+                alerts.append(dict(priority=2, subject=token, reason=f"Check {event['kind']} notice for "
+                                   f"{row['fund']} and verify share class before reassessing"))
+        alerts.sort(key=lambda alert: (alert["priority"], alert["subject"]))
     return dict(schema_version=1, as_of=as_of, account=before["account"], currency=before["currency"],
                 review_id=review_id, recorded_at_utc=record["recorded_at_utc"], priorities=record["priorities"],
                 review_source=proof["source"], update_source=reference, prices=check, policy=policy,
@@ -289,6 +301,7 @@ Output: monitor.json and monitor.md in a new folder. Repeat with --verify FOLDER
     parser.add_argument("--events", type=Path, help="Dated cash and trade evidence")
     parser.add_argument("--ledger", type=Path, help="Use tracked fills for this review instead of trade events")
     parser.add_argument("--theses", type=Path, help="Read thesis assessments for the requested date from this ledger")
+    parser.add_argument("--news", type=Path, help="Optional reviewed fund notices for the same as-of date")
     destination = parser.add_mutually_exclusive_group(required=True)
     destination.add_argument("--output", type=Path)
     destination.add_argument("--verify", type=Path)
