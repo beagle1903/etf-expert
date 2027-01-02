@@ -3,8 +3,8 @@
 Use two dated [normalized accounts](portfolio-diagnostics.md) from the
 [importer](portfolio-import.md) or manual records, plus dated activity
 for the entire interval. Keep all files, ledger and output private under
-Git-ignored `data/runs/`. The command runs offline. It prints private
-JSON to the terminal. Avoid sharing logs or uploading the report.
+Git-ignored `data/runs/`. Measurement and replay run offline and print
+private JSON to the terminal. Avoid sharing logs or uploading the report.
 
 ## Run a synthetic example
 
@@ -91,7 +91,7 @@ the synthetic index gave a $75 gain and a 5% time-weighted return.
   as standalone debits. Use trade-date accounting and execution order within
   each day. Include market and venue on trades if neither statement holds
   the symbol. Short positions, margin, in-kind transfers, split adjustments
-  and FX conversion are outside this method.
+  and in-account FX trades are outside this method.
 - Alternatively, add `--ledger data/runs/ledger` and omit **all** buys and
   sells from history. This uses validated [fills](recommendations.md) across
   tracked reviews of this account and currency, by New York execution date.
@@ -154,3 +154,83 @@ To see the same credits alongside issuer announcements, supply the saved
 folder to [`distributions report --performance`](distributions.md). This
 reads the reconciled distribution total once. Never enter an announcement
 or estimate as a second credit.
+
+## USD and nominal TRY
+
+For a USD account, collect public rates for both statement dates and **every
+deposit and withdrawal date**, even if transfers cancel. Only `collect-fx`
+uses the network. It requests the explicit dates, without opening account
+files. To run the synthetic example above with historical reference rates,
+use a fresh output file and report directory.
+
+```powershell
+$demo = 'data/runs'
+etf-expert performance collect-fx 2025-07-01 2025-07-02 2025-07-03 --output "$demo/fx.json"
+etf-expert performance measure "$demo/opening.json" "$demo/closing.json" --history "$demo/history.json" --fx "$demo/fx.json" --output "$demo/performance-try"
+etf-expert performance replay "$demo/performance-try"
+```
+
+The reference is the Central Bank of the Republic of Türkiye's
+[15:30 Istanbul indicative rate](https://tcmb.gov.tr/wps/wcm/connect/EN/TCMB%2BEN/Main%2BMenu/Core%2BFunctions/Exchange%2BRate%2BPolicy/Foreign%2BExchange%2Band%2BBanknotes%2BMarkets/Indicative%2BExchange%2BRates).
+In each [dated XML bulletin](https://www.tcmb.gov.tr/kurlar/202507/01072025.xml)
+use `ForexBuying` for one USD, in **TRY per USD**. Multiply USD by this
+rate. The account uses the statement close and the FX mark occurs earlier
+than the US close. This convention measures translation at different times
+of day. It cannot establish an executable price or intraday attribution.
+
+Match the calendar date exactly. A Turkish holiday, missing quote or
+retrieval failure leaves a gap even when US markets traded. Never roll,
+interpolate or substitute a broker fill. The collector saves the dated
+URL, UTC collection time, rate or null and any error. Inspect these even
+when the command succeeds. `nominal_try` lists unused dates, available
+values, signed transfers and any gaps. Missing required rates withhold
+TRY performance. USD reconciliation, returns and benchmark remain
+independent. Replay uses frozen evidence only. Omitting `--fx` preserves
+the original report format.
+
+### Observed conversions
+
+Optionally add `--broker-fx "$demo/broker.json"` to measurement with
+`--fx`. This example records a synthetic full conversion for event `a`.
+
+```json
+{
+  "account": "Demo", "source": "Synthetic broker conversion receipt",
+  "collected_at_utc": "2025-07-04T02:00:00Z", "quote": "TRY per USD",
+  "conversions": {
+    "a": {"date": "2025-07-02", "type": "deposit", "amount_usd": "500", "rate": "39.80"}
+  }
+}
+```
+
+Include only observed conversions matching the account, event ID, date,
+type and full positive USD amount. An invalid set is flagged and excluded.
+Reference returns always use the same fixing for values and cash flows.
+A separate gain uses observed rates where supplied and reference rates
+elsewhere. Its conversion effect equals signed reference contributions
+less signed adjusted contributions. A more expensive deposit reduces this
+gain. A withdrawal yielding more TRY increases it. The original account,
+trades, ledger and policy stay unchanged.
+
+### Reading attribution
+
+Both currencies use the same end-of-day flow convention. Translate each
+transfer before daily netting and each post-flow value at that day's rate.
+Compute money-weighted returns separately from the dated cash amounts.
+Attribution requires compatible **time-weighted** returns. A missing
+intermediate valuation can still leave money-weighted results available.
+
+For cumulative USD return `u` and currency return `f = final rate / initial rate - 1`,
+the linked nominal TRY return is `(1 + u)(1 + f) - 1 = u + f + u*f`.
+For example, 10% investment growth and a 20% USD rise give 32% in TRY,
+including 2 percentage points of interaction. Subperiod growth factors
+multiply. The residual shows any difference after rounding return components
+to 12 decimal places in percentage points.
+
+For TRY amounts, split at net transfers. In each interval use starting USD
+capital `V`, pre-transfer USD gain `G`, initial rate `S` and rate change `D`.
+Add `G*S` (investment), `V*D` (currency) and `G*D` (interaction) across
+intervals. Their sum reconciles to closing TRY less opening TRY and net
+reference contributions. The amount residual should be zero. New capital
+participates only after its deposit. These are nominal lira results.
+Purchasing power would require separate inflation evidence.
