@@ -15,7 +15,7 @@ COMMANDS = {
     "review-portfolio": ("portfolio_review", "Review positions, compare replacements or model new cash"),
     "rebalance": ("rebalance", "Compare holding, waiting for a deposit and trading now offline"),
     "monitor": ("monitor", "Compare a saved review with a later account or verified closing prices offline"),
-    "performance": ("performance", "Reconcile actual account performance and replay a saved report offline"),
+    "performance": ("performance", "Measure and replay account performance or collect USD/TRY rates"),
     "thesis": ("thesis", "Save, reassess or replay investment theses for tracked positions"),
     "recommendations": ("recommendations", "Inspect tracked reviews, record fills or measure forward outcomes"),
     "diagnose": ("portfolio_diagnostics", "Compare an investor account snapshot with a dated personal policy"),

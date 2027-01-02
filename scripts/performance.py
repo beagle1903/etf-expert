@@ -1,4 +1,4 @@
-"""Measure actual account performance offline from two snapshots and dated activity."""
+"""Measure and replay account performance offline or collect dated USD/TRY rates."""
 
 import argparse
 from collections import defaultdict
@@ -9,7 +9,7 @@ from itertools import groupby
 import json
 from pathlib import Path
 
-from . import recommendations
+from . import recommendations, usd_try
 from .account_returns import collection_date, compare_benchmark, period_returns
 from .build_portfolio import validate_fields
 from .investment_policy import unique_fields
@@ -40,9 +40,12 @@ def ledger_activity(folder, history):
     return dict(included=included, excluded=excluded)
 
 
-def capture(start, end, history, ledger):
+def capture(start, end, history, ledger, fx=None, broker_fx=None):
     evidence = dict(schema_version=1, hashes={})
-    for name, path in (("opening", start), ("closing", end), ("history", history)):
+    for name, path in (("opening", start), ("closing", end), ("history", history),
+                       ("fx", fx), ("broker_fx", broker_fx)):
+        if path is None:
+            continue
         raw = path.read_bytes()
         evidence["hashes"][name] = sha256(raw).hexdigest()
         evidence[name] = json.loads(raw.decode("utf-8-sig"), parse_float=str, object_pairs_hook=unique_fields)
@@ -190,13 +193,16 @@ def measure(evidence):
     else:
         returns = period_returns(start, end, opening, closing, flows, values)
     benchmark = compare_benchmark(history.get("benchmark"), history["currency"], start, end, opening, flows, returns)
-    return dict(schema_version=1, evidence_sha256=sha256(encode(evidence).encode()).hexdigest(),
-                account=history["account"], currency=history["currency"], source=history["source"],
-                collected_at_utc=history["collected_at_utc"], start=start, end=end, opening=opening, closing=closing,
-                totals=totals, external_flows=flows, net_contributions=net if not gaps else None,
-                investment_gain=gain, positions=list(positions.values()), reconciliation=reconciliation, gaps=gaps,
-                unused_valuations=sorted(set(values) - set(flows)), returns=returns, returns_gap=reason,
-                excluded_fills=ledger["excluded"] if ledger else [], hypothetical_benchmark=benchmark)
+    report = dict(schema_version=1, evidence_sha256=sha256(encode(evidence).encode()).hexdigest(),
+                  account=history["account"], currency=history["currency"], source=history["source"],
+                  collected_at_utc=history["collected_at_utc"], start=start, end=end, opening=opening, closing=closing,
+                  totals=totals, external_flows=flows, net_contributions=net if not gaps else None,
+                  investment_gain=gain, positions=list(positions.values()), reconciliation=reconciliation, gaps=gaps,
+                  unused_valuations=sorted(set(values) - set(flows)), returns=returns, returns_gap=reason,
+                  excluded_fills=ledger["excluded"] if ledger else [], hypothetical_benchmark=benchmark)
+    if "fx" in evidence:
+        report["nominal_try"] = usd_try.translate(report, events, values, evidence)
+    return report
 
 
 def markdown(report):
@@ -236,6 +242,8 @@ def markdown(report):
         for key, value in b["actual_minus_benchmark"].items():
             if value is not None:
                 lines.append(f"- Actual less benchmark ({key[:-3].replace('_', '-')}) — {value:+.4f} pp")
+    if "nominal_try" in r:
+        lines.extend(usd_try.markdown(r["nominal_try"], show, rates))
     return "\n".join(lines) + "\n"
 
 
@@ -249,19 +257,35 @@ def build(evidence):
 def main(argv=None, *, prog=None):
     parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    collect = commands.add_parser("collect-fx", help="Fetch public TCMB USD/TRY quotes for explicit dates")
+    collect.add_argument("dates", nargs="+", metavar="YYYY-MM-DD")
+    collect.add_argument("--output", type=Path, required=True, help="New reference FX JSON file")
     run = commands.add_parser("measure", help="Measure a single account from normalized account files")
     run.add_argument("opening", type=Path)
     run.add_argument("closing", type=Path)
     run.add_argument("--history", required=True, type=Path, help="Sourced activity and optional benchmark JSON")
     run.add_argument("--ledger", type=Path, help="Use verified ledger fills as the only trade source")
+    run.add_argument("--fx", type=Path, help="Add nominal TRY performance using saved collect-fx JSON")
+    run.add_argument("--broker-fx", type=Path, help="Observed conversions for external flows (requires --fx)")
     run.add_argument("--output", type=Path, required=True, help="New private report directory")
     commands.add_parser("replay", help="Verify frozen evidence and reports").add_argument("output", type=Path)
     args = parser.parse_args(argv)
     folder = args.output
     frozen = folder / "evidence.json"
     try:
+        if args.command == "collect-fx":
+            if folder.exists():
+                raise ValueError("Choose a new FX output file")
+            data = usd_try.collect(args.dates)
+            folder.parent.mkdir(parents=True, exist_ok=True)
+            with folder.open("x", encoding="utf-8") as output:
+                output.write(encode(data))
+            print(encode(data), end="")
+            return
         if args.command == "measure":
-            evidence = capture(args.opening, args.closing, args.history, args.ledger)
+            if args.broker_fx and not args.fx:
+                raise ValueError("--broker-fx requires --fx")
+            evidence = capture(args.opening, args.closing, args.history, args.ledger, args.fx, args.broker_fx)
             files = build(evidence)
             folder.mkdir(parents=True, exist_ok=False)
             frozen.write_bytes(encode(evidence).encode())

@@ -87,8 +87,10 @@ subsequent saved closes.
 
 Use [`etf-expert performance measure`](docs/performance.md) to reconcile two
 dated account snapshots with actual activity, separate gain from new money
-and compare period returns with a supplied total-return benchmark. Use
-`performance replay` to verify a private report offline.
+and compare period returns with a supplied total-return benchmark. For a
+USD account, [add nominal TRY results](docs/performance.md#usd-and-nominal-try)
+with `performance collect-fx` and `measure --fx` to see investment, currency
+and interaction effects. Use `performance replay` to verify a private report offline.
 
 Run [`etf-expert distributions collect`](docs/distributions.md) for a dated
 YMAX and YMAG calendar from the daily watchlist or explicit symbols.
