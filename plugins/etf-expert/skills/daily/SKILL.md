@@ -24,6 +24,12 @@ jobs, delegate or trade.
   Never reconstruct a historical vintage from today's release.
   Separate dated observations from interpretation. Explain conflicts,
   uncertainty, reassessment conditions and exposure limits.
+- For requested fund news, read `docs/fund-news.md`. Add `--news FOLDER`
+  with the supplied same-date report. For a requested fresh check, review
+  the bounded public watchlist and primary sources as documented there
+  and save a new news report first. Keep failed searches and amendments.
+  Identify publication and effective dates and separate facts from possible
+  implications. Never present the historical pilot as current coverage.
 - For offline use, run `uv run --offline --no-sync etf-expert daily replay FOLDER`
   on the requested briefing. If no folder was given, use the latest dated
   briefing under `data/runs/daily/`. Report absent or unverifiable evidence

@@ -62,8 +62,8 @@ codex plugin marketplace add .
 ```
 
 Select **ETF Expert** in **ETF Expert Local** in Codex and install or
-update the plugin. Version 0.10.0 adds [investment theses](docs/theses.md) to
-review and monitoring.
+update the plugin. Version 0.11.0 adds optional [fund notices](docs/fund-news.md)
+to daily briefings and monitoring.
 Reload the desktop app after installation if the new skill has not appeared. This
 local plugin requires the project on the same machine. It
 uses `D:/cdx-dev/etf-expert` unless a checkout is supplied. Install the
@@ -109,6 +109,11 @@ See [daily briefing](docs/daily.md) for alerts and data limitations.
 Run `etf-expert radar <run-folder>` on that briefing to check the
 [watchlist for rebounds](docs/radar.md) offline. It explains each flag,
 the evidence against it and any unresolved comparisons. No account is needed.
+
+**Fund notices** run offline from reviewed primary sources. Try
+`etf-expert news report docs/fund-news-pilot.json --as-of 2025-12-20 --output data/runs/news-1`.
+See [the four-listing pilot](docs/fund-news.md) for coverage, amendments,
+replay and the optional `--news` input.
 
 **Optional US context** uses `etf-expert macro collect data/runs/macro-1`.
 Pass `--macro data/runs/macro-1` to `daily collect` or `review-portfolio`

@@ -45,6 +45,16 @@ assessments, unassessed numeric checks and conflicting listings leave gaps.
 The report lists holdings outside thesis coverage. No assessment is created
 by monitoring.
 
+## Include fund notices
+
+Pass `--news FOLDER` to both the comparison and verification for an
+offline [fund news report](fund-news.md) with the same as-of date. Current
+positions with consistent US listings can prompt reassessment for newly
+published, upcoming or intervening changes. Search gaps on matching
+listings make the comparison incomplete. Other positions are listed
+outside news coverage. Confirm fund and class before acting. No thesis,
+decision or account data is written back.
+
 ## Estimate with unchanged holdings
 
 ```powershell

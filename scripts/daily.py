@@ -7,7 +7,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from . import daily_prices, macro, regime, signals
+from . import daily_prices, fund_news, macro, regime, signals
 from .daily_prices import encode, watchlist
 from .us_sessions import CLOSED, NEW_YORK, sessions
 
@@ -127,6 +127,11 @@ def build(prices, inputs):
                       and prices["funds"][s]["status"] != "failed" else "unknown") for s, row in rows.items()]
         report["regime"] = regime.build(inputs["macro"], report["as_of"], report["signals"],
                                         exposures, cutoff_utc=report["cutoff_utc"])
+    if "news" in inputs:
+        listings = [dict(row["listing"], venue=None) if row["status"] == "failed" else row["listing"]
+                    for row in rows.values()]
+        report["news"] = fund_news.context(inputs["news"], report["as_of"], listings,
+                                           report["previous_session"], report["cutoff_utc"])
     return report
 
 
@@ -182,6 +187,8 @@ def markdown(report):
         lines.extend(signals.markdown(report["signals"]))
     if "regime" in report:
         lines.extend(regime.markdown(report["regime"]))
+    if "news" in report:
+        lines.extend(fund_news.markdown(report["news"]))
     lines.extend(["", "## Yahoo Finance chart requests", ""])
     for symbol, row in rows.items():
         source = row["source"]
@@ -216,7 +223,7 @@ def baseline(history, as_of):
                          for s, row in report["symbols"].items()})
 
 
-def collect(history, as_of=None, symbols=None, path=None, macro_run=None):
+def collect(history, as_of=None, symbols=None, path=None, macro_run=None, news=None):
     cutoff = datetime.now(UTC)
     as_of = as_of or cutoff.astimezone(NEW_YORK).date()
     start = max(date(min(CLOSED), 1, 1), as_of - timedelta(days=45))
@@ -230,6 +237,10 @@ def collect(history, as_of=None, symbols=None, path=None, macro_run=None):
     inputs = dict(watchlist=selected, prior=baseline(history, as_of), benchmark=signals.DEFAULT_BENCHMARK)
     if macro_run:
         inputs["macro"] = macro.verified_replay(macro_run)
+    if news:
+        inputs["news"] = fund_news.verified_replay(news)
+        if inputs["news"]["as_of"] != str(as_of):
+            raise ValueError("Fund news must use the same as-of date")
     folder = history / f"{as_of}_{cutoff:%Y%m%dT%H%M%S%fZ}"
     first = date.fromisoformat(days[-signals.HISTORY:][0])
     prices = daily_prices.collect(folder / "prices", tokens, first, as_of, cutoff=cutoff)
@@ -247,6 +258,7 @@ def main(argv=None, *, prog=None):
     live.add_argument("--history", type=Path, default=Path("data/runs/daily"), help="Briefing history directory")
     live.add_argument("--as-of", type=date.fromisoformat, help="Defaults to today in New York")
     live.add_argument("--macro", type=Path, help="Optional saved macro snapshot for dated context")
+    live.add_argument("--news", type=Path, help="Optional reviewed fund notices for the same as-of date")
     group = live.add_mutually_exclusive_group()
     group.add_argument("--symbols", nargs="+", help="Explicit US ETF symbols, optionally SYMBOL:VENUE")
     group.add_argument("--watchlist", type=Path, help="Text file, defaults to watchlist.txt in history if present")
@@ -255,7 +267,7 @@ def main(argv=None, *, prog=None):
     args = parser.parse_args(argv)
     try:
         if args.action == "collect":
-            folder, report = collect(args.history, args.as_of, args.symbols, args.watchlist, args.macro)
+            folder, report = collect(args.history, args.as_of, args.symbols, args.watchlist, args.macro, args.news)
         else:
             folder = args.folder
             report = verified_replay(folder)

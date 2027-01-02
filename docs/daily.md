@@ -17,6 +17,12 @@ historical run excludes later macro vintages and later-collected adjusted
 prices from the regime assessment. Check its coverage separately from the
 regular close and trend tables.
 
+With `--news FOLDER`, a verified [fund news report](fund-news.md) for the
+same as-of date is frozen into the briefing. It shows notices published
+or effective after the previous session, including pending changes. A
+missing or unverified listing stays outside news coverage. Check search
+gaps separately from price alerts. Daily replay needs no news folder.
+
 ## Which funds are covered?
 
 Every run requests three US-listed equity ETFs as reference points. These
